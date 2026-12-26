@@ -34,10 +34,13 @@ Primera revisión, 26 de diciembre de 2026, realizada con un asistente de IA. No
 1. **Historias de V-E/F.** Sin fallos en 40.000 historias con filas aleatorias dentro de los sucesos usados en la cota y datos arbitrarios fuera del cono. Pendiente de revisión humana.
 2. **Regla modal de V-G.** Sin violaciones en cálculos exactos con anillos de 2 a 5 agentes y 2 a 4 estados. Se precisaron los supuestos: un solo mensaje inicial rompe la simetría y deja la cota sin efecto.
 3. **Extensión a $Q$ clases.** Se precisó como partición preservada y se cubrieron los horizontes cortos. Sin fallos en 2.100 casos sobre grafos aleatorios con $d^Q\le16$.
+4. **Lectura acumulada de V-D.** Las dos desigualdades de los contadores se cumplen en todas las entradas posibles del cono hasta $T=7$. Con conos independientes y ruido aproximado del 30 % y del 40 %, medido hasta $T=28$ y $T=52$, los incrementos de $-\ln P_{\rm err}$ crecen de forma compatible con $T^2$. La constante de la demostración es muy inferior a la observada, unas 30 veces en una estimación aproximada. Con ruido del 30 %, la cota demostrada no es informativa hasta $T$ del orden de mil. Por debajo, el apoyo es solo numérico.
 
 Decisión provisional: mantener la cota V-G para anillos cerrados con configuración inicial simétrica. La extensión por clases sigue siendo candidata.
 
-Siguiente prioridad: intentar refutar V-D, de la que dependen los ejemplos que alcanzan el objetivo.
+V-D se mantiene como derivación candidata. Los ejemplos que alcanzan el objetivo siguen dependiendo de ella.
+
+Siguiente prioridad: contrastar con la bibliografía si los resultados de V-D a V-G, o versiones equivalentes, ya son conocidos.
 
 ## Antecedentes para contraste
 
