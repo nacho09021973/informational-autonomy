@@ -35,12 +35,19 @@ Primera revisión, 26 de diciembre de 2026, realizada con un asistente de IA. No
 2. **Regla modal de V-G.** Sin violaciones en cálculos exactos con anillos de 2 a 5 agentes y 2 a 4 estados. Se precisaron los supuestos: un solo mensaje inicial rompe la simetría y deja la cota sin efecto.
 3. **Extensión a $Q$ clases.** Se precisó como partición preservada y se cubrieron los horizontes cortos. Sin fallos en 2.100 casos sobre grafos aleatorios con $d^Q\le16$.
 4. **Lectura acumulada de V-D.** Las dos desigualdades de los contadores se cumplen en todas las entradas posibles del cono hasta $T=7$. Con conos independientes y ruido aproximado del 30 % y del 40 %, medido hasta $T=28$ y $T=52$, los incrementos de $-\ln P_{\rm err}$ crecen de forma compatible con $T^2$. La constante de la demostración es muy inferior a la observada, unas 30 veces en una estimación aproximada. Con ruido del 30 %, la cota demostrada no es informativa hasta $T$ del orden de mil. Por debajo, el apoyo es solo numérico.
+5. **Simplificación de V-D.** Los contadores acoplados no son necesarios para la escala $e^{-cT^2}$. Basta desplazar el estado de cada fila hacia el lector y sumar los signos recibidos, como se describe en [Recuperación](RECUPERACION.md). La regla local coincidió con el cálculo directo en 61.480 comparaciones.
+
+**Contraste bibliográfico de V-D, preliminar.** La mayoría bidimensional mediante autómatas finitos y la escala cuadrática del error no son nuevas por separado. Savage construye un autómata que decide la mayoría de una matriz $n\times m$ en tiempo $2(n+m)$, con fronteras señalizadas y lectura en una esquina. Con ruido independiente y la desigualdad de Hoeffding, de ahí se deduce un error $e^{-cT^2}$ para esa arquitectura. Bušić et al. clasifican la densidad en $\mathbb Z^2$ sin origen marcado mediante la regla de Toom, y en una dimensión usan partículas que se aniquilan y memoria del último evento.
+
+La regla de Toom no alcanza la escala cuadrática. Si las $T+1$ celdas consecutivas de una fila que empiezan en el lector y siguen hacia su vecino consultado son erróneas, el lector sigue fallando en el paso $T$. Eso ocurre con probabilidad $\varepsilon^{T+1}$, luego su error no decae más rápido que una exponencial en $T$.
+
+No se ha localizado un resultado con el contrato completo de V-D. Esto no acredita novedad, y la versión simplificada combina ingredientes con antecedentes conocidos.
 
 Decisión provisional: mantener la cota V-G para anillos cerrados con configuración inicial simétrica. La extensión por clases sigue siendo candidata.
 
 V-D se mantiene como derivación candidata. Los ejemplos que alcanzan el objetivo siguen dependiendo de ella.
 
-Siguiente prioridad: contrastar con la bibliografía si los resultados de V-D a V-G, o versiones equivalentes, ya son conocidos.
+Siguiente prioridad: comprobar si las cotas de V-E a V-G se adaptan a la fuente simplificada. Queda pendiente su contraste bibliográfico.
 
 ## Antecedentes para contraste
 
@@ -53,6 +60,8 @@ Selección inicial, sin revisión bibliográfica exhaustiva. Las fuentes motivan
 - [Gács, Hilaire y Törmä, erosión de islas y regla de Toom](https://cs-web.bu.edu/faculty/gacs/papers/eroders-talk-BU-2017f.pdf).
 - [Castelnovo y Chamon, orden topológico clásico](https://doi.org/10.1103/PhysRevB.76.174416).
 - [Cox, coalescencia y consenso en el toro](https://www.stat.berkeley.edu/~aldous/260-FMIE/Papers/cox_1989.pdf). Comprobar diferencias de actualización antes de trasladar tiempos de consenso.
+- [Savage, mayoría en una malla unidireccional, manuscrito de 1987](https://repository.lib.ncsu.edu/server/api/core/bitstreams/80607dda-6957-40fa-9c66-adcbff9f5a7d/content).
+- [Bušić, Fatès, Mairesse y Marcovici, clasificación de densidad en retículos infinitos y árboles](https://arxiv.org/abs/1111.4582).
 - [Análisis de funciones booleanas, base de paridades](https://assets.cambridge.org/97811070/38325/excerpt/9781107038325_excerpt.pdf).
 - [Fukś, clasificación de densidad mediante dos reglas](https://doi.org/10.1103/PhysRevE.55.R2081).
 - [Hellman, aprendizaje con memoria finita](https://www-ee.stanford.edu/~hellman/publications/01.pdf) y [Cover y Hellman, algoritmos deterministas y aleatorios](https://isl.stanford.edu/~cover/papers/paper020.pdf).
