@@ -29,11 +29,15 @@ Versión inicial · 25 de diciembre de 2026. Las pruebas analíticas son propues
 
 ## Auditoría adversarial prioritaria
 
-1. Rehacer de forma independiente el conteo del cono vertical en V-E. Intentar que una trampa horizontal o un vecino omitido invalide una historia, especialmente durante la transición A→B.
-2. Verificar los cuantificadores de la regla modal. Probar un anillo con mensajes en tránsito, distinguiendo memoria incluida en el estado de recursos adicionales.
-3. Intentar refutar la extensión a Q clases. Precisar si se trata de equivalencia de vistas, partición estable o simetría de grafo. Auditar toda constante que pueda depender del tamaño.
+Primera revisión, 26 de diciembre de 2026, realizada con un asistente de IA. No equivale a una auditoría independiente. Su código no está incluido en este repositorio.
 
-La primera decisión es mantener o retirar la cota V-G para anillos cerrados. No promover la fórmula por clases a resultado general antes de esa revisión.
+1. **Historias de V-E/F.** Sin fallos en 40.000 historias con filas aleatorias dentro de los sucesos usados en la cota y datos arbitrarios fuera del cono. Pendiente de revisión humana.
+2. **Regla modal de V-G.** Sin violaciones en cálculos exactos con anillos de 2 a 5 agentes y 2 a 4 estados. Se precisaron los supuestos: un solo mensaje inicial rompe la simetría y deja la cota sin efecto.
+3. **Extensión a $Q$ clases.** Se precisó como partición preservada y se cubrieron los horizontes cortos. Sin fallos en 2.100 casos sobre grafos aleatorios con $d^Q\le16$.
+
+Decisión provisional: mantener la cota V-G para anillos cerrados con configuración inicial simétrica. La extensión por clases sigue siendo candidata.
+
+Siguiente prioridad: intentar refutar V-D, de la que dependen los ejemplos que alcanzan el objetivo.
 
 ## Antecedentes para contraste
 

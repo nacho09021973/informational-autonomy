@@ -64,12 +64,16 @@ Por tanto el objetivo cuadrático exigiría $M=\Omega(T)$. Es una condición nec
 
 ### Extensión por clases funcionales
 
-Si hay una partición inicial en $Q$ clases preservada por el mapa modal ante entradas comunes, el autómata cociente tiene como máximo $K=d^Q$ estados. La candidata es
+Sea una partición de los agentes en $Q$ clases, uniforme en el estado inicial completo, mensajes incluidos, y preservada por el mapa modal ante entradas comunes. El autómata cociente tiene como máximo $K=d^Q$ estados. La candidata es
 
 $$
--\ln P_{\rm err}\le C_{\varepsilon,d}T(M+d^{2Q}).
+-\ln P_{\rm err}\le C_{\varepsilon,d}\,T(M+d^{2Q}).
 $$
 
-Para el argumento por historias debe verificarse $T\ge n+K+2K^2$, o tratar el régimen de horizontes cortos aparte. Si $M=o(T)$, el umbral sugerido para el objetivo es $Q\ge(\ln T)/(2\ln d)-O(1)$. Esta cantidad cuenta clases de una partición compatible con la dinámica, no roles observados a posteriori. Una partición arbitraria, un grafo abierto, monedas comunes o una fuente que reacciona al lector requieren nuevas demostraciones.
+Para $T\ge n+K+2K^2$ se aplica el argumento por historias. Para $T$ menor, como $n\le K+1$, se tiene $T<n+K+2K^2\le 2K+1+2K^2\le5K^2$, luego $K^2>T/5$. El cono contiene $T(T+M-1)$ datos, e invertirlos todos cambia la verosimilitud como máximo en un factor $[(1-\varepsilon)/\varepsilon]^{T(T+M-1)}$. Por tanto $P_{\rm err}\ge\tfrac12[\varepsilon/(1-\varepsilon)]^{T(T+M-1)}$, y la misma forma de la cota vale con otra constante. Se mantiene $T+M<L$.
+
+Si $M=o(T)$, el objetivo exige $Q\ge(\ln T)/(2\ln d)-O(1)$. Si se admite V-D, el anillo con un mensaje inicial alcanza ese orden con $Q=M=\lceil\log_2(T+1)\rceil$. No se afirma que la constante sea óptima.
+
+$Q$ no cuenta tipos iniciales de agente ni roles observados a posteriori. Ese anillo empieza con dos tipos, pero su partición preservada más gruesa tiene $M$ clases. Las órbitas de simetría y la equivalencia de vistas sirven si respetan estados iniciales, reglas y desempates. Un grafo abierto, monedas comunes o una fuente que reacciona al lector requieren nuevas demostraciones.
 
 **Pregunta pendiente.** ¿Qué obstrucción subsiste si una región abierta recibe entradas adicionales desde su frontera? Antes de generalizar, intentar refutar la construcción probabilística en el contrato cerrado.
