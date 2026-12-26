@@ -87,6 +87,6 @@ $$
 
 La cota vale en cada posición. Por unión sobre las $L^3$ posiciones basta $T=O(\sqrt{\ln L})$, que es el orden óptimo según V-B. Las filas se usan una sola vez y no hace falta comparar dos corrientes.
 
-Esta versión no sustituye automáticamente a las corrientes $A$ y $B$ de V-E a V-G. Esas cotas están formuladas para la fuente de V-D y su adaptación queda pendiente.
+Las cotas de V-E a V-G están formuladas para las corrientes de V-D. Su adaptación a esta fuente se describe en [Observadores](OBSERVADORES.md).
 
 [Continuar con las cotas para observadores](OBSERVADORES.md).

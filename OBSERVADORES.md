@@ -76,4 +76,17 @@ Si $M=o(T)$, el objetivo exige $Q\ge(\ln T)/(2\ln d)-O(1)$. Si se admite V-D, el
 
 $Q$ no cuenta tipos iniciales de agente ni roles observados a posteriori. Ese anillo empieza con dos tipos, pero su partición preservada más gruesa tiene $M$ clases. Las órbitas de simetría y la equivalencia de vistas sirven si respetan estados iniciales, reglas y desempates. Un grafo abierto, monedas comunes o una fuente que reacciona al lector requieren nuevas demostraciones.
 
+### Las cotas con la fuente simplificada
+
+Las cotas de V-E a V-G valen también si el lector recibe el signo $g_i(t)=f_{i+t}(t)$ de la [versión simplificada](RECUPERACION.md), en lugar de las dos corrientes. Se identifican A con $+$ y B con $-$, y se conservan $n$, $k$ y $P$. Las palabras $+^{T-k}-^k$ y $+^n-^{T-n}$ vuelven a terminar en el mismo estado.
+
+Sean $M$ sensores en filas contiguas de una misma columna. Entre todos observan $T+M-1$ filas. La fila de posición relativa $r$ se observa en los pasos de $\max(1,r-M+1)$ a $\min(r,T)$, siempre con la misma palabra horizontal.
+
+* Mundo positivo. Sólo las $M+k-1$ filas con $r>T-k$ necesitan la palabra completa con $a=T-k$, de probabilidad al menos $\varepsilon^T$ por fila. En las demás basta que el paseo no sea nunca negativo, con probabilidad al menos $b$.
+* Mundo negativo. Sólo las filas con $r\le M+n-1$ necesitan el prefijo alternante de longitud $n$ y el posterior mantenimiento negativo, con probabilidad al menos $\varepsilon^{n+1}b$ por fila. En las demás basta que el paseo no sea nunca positivo, con probabilidad al menos $b$.
+
+Ambos costes negativos logarítmicos son $O_\varepsilon((M+K^2)T)$ en el régimen $T\ge n+K+2K^2$. El coste de las monedas en V-G no cambia, y tampoco el número de datos usado en los horizontes cortos. Se mantienen por tanto $K=\Omega(\sqrt T)$, $M=\Omega(T)$ en el anillo simétrico y el umbral para $Q$. El contador con puerto y el anillo con un mensaje inicial funcionan contando por separado los signos $+$ y $-$ de un sensor.
+
+La cota exige del orden de $\sqrt T$ estados y el contador usa un número polinómico en $T$. No se ha determinado el orden óptimo.
+
 **Pregunta pendiente.** ¿Qué obstrucción subsiste si una región abierta recibe entradas adicionales desde su frontera? Antes de generalizar, intentar refutar la construcción probabilística en el contrato cerrado.
