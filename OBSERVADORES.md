@@ -110,4 +110,58 @@ Para $d\ge2$ fijo se mantienen la necesidad de $M=\Omega(T)$ bajo simetría rota
 
 Aquí $K$ cuenta los estados del lector completo. Con $M$ sensores la necesidad general es $M+K^2=\Omega(T)$. En la cota para $Q$, el término acotado puede depender de $\varepsilon,d,A,a$. Si $2T<L$ pero $T+M\ge L$, entonces $M\ge L-T>T$. En ese régimen la conclusión lineal ya se cumple sin aplicar el argumento de filas distintas.
 
+## Teorema candidato para emisiones de filas independientes
+
+Esta formulación cubre los récords desplazados y la regla 184 con memoria. Las corrientes acopladas originales requieren su propio argumento. La revisión de Claude sobre c85512a es anterior a este enunciado.
+
+### Fuente y observación
+
+Sea $S$ un signo equiprobable. Para $T\ge5$ y $M\ge1$ tomamos $N=T+M-1$ filas distintas. Cada fila $r$ genera una palabra binaria $Y_r(1),\ldots,Y_r(T)$ con símbolos $+,-$. En el paso $t$, el sensor $j=0,\ldots,M-1$ recibe exclusivamente $Y_{j+t}(t)$. La fuente no recibe información del lector. Las constantes siguientes son uniformes en fila, horizonte y número de sensores.
+
+1. Condicionado a $S$, las palabras de filas distintas son independientes. Dentro de una fila se permite dependencia temporal arbitraria.
+2. Para cada signo $s$, la palabra constante $s^T$ tiene probabilidad al menos $c>0$ bajo $S=s$.
+3. Para cada corte par $4\le a<T$, la palabra $+^a-^{T-a}$ tiene probabilidad al menos $e^{-bT}$ bajo cada uno de los dos signos, con $b>0$.
+4. Sólo para la construcción superior, suponemos $P(Y_r(t)\ne s\mid S=s)\le B e^{-\lambda t}$ con $B\ge1$ y $\lambda>0$.
+
+### Obstrucción bajo 1–3
+
+Sea un lector determinista, con estado inicial fijo independiente de la fuente, transición invariante en el tiempo y decisión basada en el estado final. Basta que bajo entradas comunes a todos los sensores su evolución se reduzca a una máquina de a lo sumo $K$ estados que determine la decisión. Entonces, para alguna constante $C$ que sólo depende de $b,c$,
+
+$$
+-\ln P_{\rm err}\le C T(M+K^2).
+$$
+
+**Demostración.** Sea $n$ el menor par al menos $\max(K,4)$. Si $T\ge n+K+2K^2$, aplicamos la colisión de V-E a las dos entradas unánimes. Los cortes $a_+=T-k$ y $a_-=n$ son pares, al menos cuatro y menores que $T$. Ambas historias terminan en el mismo estado.
+
+Bajo $S=+$ imponemos el cambio en $a_+$ a las filas $r>a_+$ y el signo constante favorable al resto. Bajo $S=-$ imponemos el cambio en $n$ a las filas $r\le M+n-1$ y el signo constante favorable al resto. La fila $r$ sólo se lee entre $\max(1,r-M+1)$ y $\min(r,T)$. Por tanto cada sensor recibe la historia prescrita, incluso cuando varios comparten una fila.
+
+En cada mundo hay $h$ filas con cambio, respectivamente $M+k-1$ y $M+n-1$. El suceso cuesta a lo sumo $(N-h)\ln(1/c)+bTh$ en logaritmo negativo. Como $k<K+2K^2$ y $n\le K+3$, ambos costes son $O_{b,c}(T(M+K^2))$. El error medio es al menos la mitad de la menor probabilidad de los dos sucesos, incluso con una decisión final aleatoria que sólo dependa del estado.
+
+Si $5\le T<n+K+2K^2$, imponemos en todas las filas la palabra con corte 4 bajo ambos signos. El lector recibe exactamente la misma entrada y $P_{\rm err}\ge e^{-bTN}/2$. Como $T<7K^2$, se obtiene la misma cota. Para $T<5$ las hipótesis no garantizan solapamiento.
+
+### Monedas privadas y clases
+
+Bajo el contrato cerrado de V-G, cada sitio tiene a lo sumo $d$ resultados locales completos, incluidos mensajes. El estado inicial es determinista. Las actualizaciones son independientes entre sitios condicionado al pasado y a la entrada, con monedas privadas nuevas en cada paso. Se elige el modo con desempate local fijo. Si la partición inicial en $Q$ clases se conserva ante entradas comunes por ese mapa, la configuración modal se determina por a lo sumo $d^Q$ estados conjuntos. Condicionada a cada historia de la fuente, la trayectoria modal tiene probabilidad al menos $d^{-MT}$. Aplicando el argumento anterior a las dos trayectorias,
+
+$$
+-\ln P_{\rm err}\le C T(M+d^{2Q}) + MT\ln d.
+$$
+
+Para error $\le A e^{-\alpha T^2}$ con $A,\alpha>0$ fijos se necesita $M+K^2=\Omega(T)$ en el caso determinista. Con $d\ge2$ fijo se necesita $M=\Omega(T)$ en el anillo inicialmente simétrico ($Q=1$), y $Q\ge(\ln T)/(2\ln d)-O(1)$ si $M=o(T)$. El término acotado depende de $b,c,d,A,\alpha$. No se afirma que la dependencia en $K$ sea óptima.
+
+### Recuperación bajo 1 y 4
+
+Para un único sensor los $T$ signos proceden de filas distintas. La mayoría falla, incluyendo empates, sólo si hay al menos $m=\lceil T/2\rceil$ errores. Cada conjunto de $m$ instantes tiene suma de índices al menos $m(m+1)/2$. Por independencia condicional y unión,
+
+$$
+P_{\rm err}\le \binom{T}{m}B^m e^{-\lambda m(m+1)/2}
+\le (2B)^T e^{-\lambda T^2/8}.
+$$
+
+El acumulador usa $O(\log T)$ bits. Bajo las cuatro hipótesis, con un sensor, la cota inferior $K=\Omega(\sqrt T)$ da $\Omega(\log T)$ bits. Con un puerto distinguido y lectura global final, V-F alcanza así el orden óptimo en componentes de tamaño fijo suficiente. La suficiencia para un anillo completamente simétrico sigue abierta.
+
+### Aplicaciones
+
+En los récords desplazados, la palabra alternante de longitud par $a$ seguida de negativos cuesta a lo sumo $T\ln(1/\varepsilon)$ en logaritmo negativo bajo ambos signos. En la regla 184 el bloque anterior da $2T\ln(1/\varepsilon)$. Las historias constantes se justifican en las secciones respectivas y las tasas individuales en [Recuperación](RECUPERACION.md). Se mantienen las restricciones geométricas de cada modelo.
+
 **Pregunta pendiente.** ¿Qué obstrucción subsiste si una región abierta recibe entradas adicionales desde su frontera? Antes de generalizar, intentar refutar la construcción probabilística en el contrato cerrado.
