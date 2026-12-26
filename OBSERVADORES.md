@@ -49,7 +49,7 @@ En un anillo cerrado homogéneo, con estados idénticos y entradas iguales por p
 
 ## V-G. Monedas privadas
 
-Supuestos adicionales: anillo inicialmente sincronizado, estados que incluyen toda memoria y mensajes persistentes, kernel local idéntico y fijo, monedas privadas independientes entre agentes y pasos condicionado al pasado y a las entradas, sin retroacción sobre la fuente de las corrientes. La respuesta se calcula de la configuración final.
+Supuestos adicionales: anillo cuya configuración inicial completa, incluidos los mensajes en tránsito, es invariante por rotación; $d$ cuenta los estados internos y el contenido de los canales, y no depende de $T$ ni de $M$; kernel local idéntico y fijo, monedas privadas independientes entre agentes y pasos condicionado al pasado y a las entradas, sin retroacción sobre la fuente de las corrientes. La respuesta se calcula de la configuración final.
 
 En cada vista local elija un sucesor de máxima probabilidad con desempate fijo. Tiene probabilidad al menos $1/d$. La probabilidad condicional de seguir esa regla en todos los sitios durante $T$ pasos es al menos $d^{-MT}$ por la regla del producto. En las dos historias sincronizadas la regla modal se reduce a un autómata de $d$ estados. Elegidos $n,k$ para ese autómata, se llega a la misma configuración final. Combinando los costes,
 
