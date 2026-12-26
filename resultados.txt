@@ -28,6 +28,7 @@ V-D. T, posiciones, fallos con empate adverso y última emisión 8 9248 653 730
 V-D. T, posiciones, fallos con empate adverso y última emisión 16 34848 29 376
 V-D. T, posiciones, fallos con empate adverso y última emisión 32 135200 0 55
 V-D. T, posiciones, fallos con empate adverso y última emisión 64 532512 0 0
+V-D/G. Regla 184, conos, historias constantes y cambios 349524 45102 4753
 V-E. Historias individuales, con repeticiones 1454
 V-F. Historias de grupos, con repeticiones 3790
 V-F. Palabras para el contador 131070

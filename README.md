@@ -33,7 +33,7 @@ El programa no requiere red, GPU ni datos externos. Las aserciones deben estar a
 
 ## Estado actual
 
-Se han propuesto extensiones de V-E a V-G a la fuente simplificada y al clasificador de Bušić et al. Queda pendiente la revisión independiente de las demostraciones. La desigualdad general sobre diferenciación funcional sigue siendo una conjetura. No hay una reivindicación de prioridad científica.
+Se han propuesto extensiones de V-E a V-G a la fuente simplificada y a la regla 184 con memoria. Los controles básicos de esta variante están en `verificar.py`. Queda pendiente la revisión independiente de las demostraciones. La desigualdad general sobre diferenciación funcional sigue siendo una conjetura. No hay una reivindicación de prioridad científica.
 
 El proyecto es independiente de [qca-causal-cones](https://github.com/nacho09021973/qca-causal-cones) y [limite](https://github.com/nacho09021973/limite). Comparte con ellos el interés por la localidad y el coste físico de observar. Estas notas no establecen una extensión unitaria o relativista.
 

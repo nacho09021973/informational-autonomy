@@ -1,6 +1,6 @@
 # V-E a V-G · Memoria, simetría y fiabilidad
 
-**Derivaciones candidatas.** El objeto es la estimación de un signo de plano a partir de las dos corrientes de [V-D](RECUPERACION.md). El objetivo fuerte es error $\le A e^{-aT^2}$ con $A,a>0$ uniformes. La regla no recibe el reloj, las entradas horizontales crudas ni el estado de otros canales. Se trabaja antes de envolver el toro, con $T+M<L$ suficiente para los segmentos verticales usados.
+**Derivaciones candidatas.** El objeto es la estimación de un signo de plano a partir de las dos corrientes de [V-D](RECUPERACION.md). El objetivo fuerte es error $\le A e^{-aT^2}$ con $A,a>0$ uniformes. El signo es equiprobable y $0<\varepsilon<1/2$ es fijo. El lector empieza en un estado determinista independiente del signo y de los datos. Su regla es invariante en el tiempo y no recibe el reloj, las entradas horizontales crudas ni el estado de otros canales. Se trabaja antes de envolver el toro, con $T+M<L$ suficiente para los segmentos verticales usados.
 
 ## V-E. Observador determinista de K estados
 
@@ -43,7 +43,7 @@ $$
 V=\sum_i 2^i(b_i+c_i)
 $$
 
-crece en el valor de la entrada, por $x+y=(x\oplus y)+2xy$. Hay cuatro estados por posición y canal. Bastan $\lceil\log_2(T+1)\rceil$ posiciones y tantos pasos adicionales sin entradas para vaciar los acarreos. El control de enteros en el código empaqueta los registros como bits paralelos. La arquitectura presupone un puerto y una lectura final del valor distribuido.
+crece en el valor de la entrada, por $x+y=(x\oplus y)+2xy$. Hay cuatro estados por posición y canal. Bastan $\lceil\log_2(T+1)\rceil$ posiciones. La lectura global de bits y acarreos da $V$ exactamente en $T$. Vaciar los acarreos con ceros sólo sirve para obtener la representación binaria ordinaria si se permiten pasos adicionales. El control de enteros en el código empaqueta los registros como bits paralelos. La arquitectura presupone un puerto y una lectura final del valor distribuido.
 
 En un anillo cerrado homogéneo, con estados idénticos y entradas iguales por paso, la configuración diagonal permanece diagonal por inducción. Su capacidad accesible está acotada por $\log_2 d$ bits. Si recibe $M$ pares de corrientes contiguas, las dos historias anteriores sincronizan el anillo. Para $d$ fijo sus costes negativos logarítmicos son $O_{\varepsilon,d}((M+1)T)$. Esto ya impide el objetivo con $M=O(\log T)$ en ese contrato determinista.
 
@@ -51,7 +51,7 @@ En un anillo cerrado homogéneo, con estados idénticos y entradas iguales por p
 
 Supuestos adicionales: anillo cuya configuración inicial completa, incluidos los mensajes en tránsito, es invariante por rotación; $d$ cuenta los estados internos y el contenido de los canales, y no depende de $T$ ni de $M$; kernel local idéntico y fijo, monedas privadas independientes entre agentes y pasos condicionado al pasado y a las entradas, sin retroacción sobre la fuente de las corrientes. La respuesta se calcula de la configuración final.
 
-En cada vista local elija un sucesor de máxima probabilidad con desempate fijo. Tiene probabilidad al menos $1/d$. La probabilidad condicional de seguir esa regla en todos los sitios durante $T$ pasos es al menos $d^{-MT}$ por la regla del producto. En las dos historias sincronizadas la regla modal se reduce a un autómata de $d$ estados. Elegidos $n,k$ para ese autómata, se llega a la misma configuración final. Combinando los costes,
+En cada vista local elija un sucesor de máxima probabilidad con desempate fijo que sólo depende de esa vista, sin usar la identidad del agente. Tiene probabilidad al menos $1/d$. La probabilidad condicional de seguir esa regla en todos los sitios durante $T$ pasos es al menos $d^{-MT}$ por la regla del producto. En las dos historias sincronizadas la regla modal se reduce a un autómata de $d$ estados. Elegidos $n,k$ para ese autómata, se llega a la misma configuración final. Combinando los costes,
 
 $$
 P_{\rm err}\ge \tfrac12 e^{-C_{\varepsilon,d}(M+1)T}d^{-MT}
@@ -89,11 +89,11 @@ Ambos costes negativos logarítmicos son $O_\varepsilon((M+K^2)T)$ en el régime
 
 La cota exige del orden de $\sqrt T$ estados y el contador usa un número polinómico en $T$. No se ha determinado el orden óptimo.
 
-### Las cotas con el clasificador de Bušić et al.
+### Las cotas con la regla 184 y memoria
 
-**Derivación candidata.** En la [variante con la regla 184](RECUPERACION.md) observamos exclusivamente el bit de memoria tras cada actualización y desplazamiento. Suponemos $2T<L$ y $T+M<L$. Usamos los mismos sensores contiguos y los mismos contratos de V-E a V-G. Se necesitan dos sucesos por fila.
+**Derivación candidata.** En la [variante con la regla 184](RECUPERACION.md) observamos exclusivamente el bit de memoria tras cada actualización y desplazamiento. Suponemos $2T<L$ y $T+M<L$. Los sensores leen simultáneamente filas contiguas de una misma columna y plano. Quedan fuera el bit de tráfico, los sensores dispersos y la aleatoriedad común. Se necesitan dos sucesos por fila.
 
-1. **Signo constante favorable.** Bajo signo positivo exigimos $x_0=x_1=1$ y sumas parciales no negativas de los incrementos $2x_i-1$ al recorrer cada mitad del cono desde el centro hacia fuera. Basta imponer esa condición también a las colas que siguen a los dos unos. Por independencia y ruina del paseo sesgado, la probabilidad es al menos $c_\varepsilon=(1-\varepsilon)^2(1-\varepsilon/(1-\varepsilon))^2$. Entonces $H(-u)\le0\le H(u)$ para todo $1\le u\le T$. Por la comparación de máximos de Recuperación, el primer paso escribe 1 y ningún paso posterior escribe 0. Por simetría se obtiene la historia negativa bajo signo negativo.
+1. **Signo constante favorable.** Bajo signo positivo exigimos sumas parciales no negativas de los incrementos $2x_i-1$ al recorrer cada mitad del cono desde el centro hacia fuera. Los primeros incrementos ya fuerzan $x_0=x_1=1$. No reiniciamos las sumas tras esos incrementos. Por independencia y ruina del paseo sesgado, la probabilidad es al menos $c_\varepsilon=(1-\varepsilon/(1-\varepsilon))^2$. Entonces $H(-u)\le0\le H(u)$ para todo $1\le u\le T$. Por la comparación de máximos de Recuperación, el primer paso escribe 1 y ningún paso posterior escribe 0. Por simetría se obtiene la historia negativa bajo signo negativo.
 2. **Cambio en un instante prescrito.** Para $3\le a<T$ imponemos en las posiciones $1-T,\ldots,T$ la palabra $0^{T-1}1^{a-1}0^{T-a+2}$. Su probabilidad bajo cualquiera de los signos es al menos $\varepsilon^{2T}$. El bloque de $b=a-1$ unos empieza en la posición 0. En la prolongación por ceros, el vehículo de posición inicial $i$ empieza a moverse en la actualización $b-i$ y avanza en todas las siguientes, por inducción desde el extremo derecho. Así, antes de actualizar, el par en 0 y 1 es 11 en tiempos $0,\ldots,b-2$, luego 10, luego 01 y finalmente 00 desde el tiempo $b+1$. La memoria emite exactamente $+^a-^{T-a}$. La prolongación es válida porque hasta el paso $T$ sólo intervienen los $2T$ bits impuestos.
 
 Tomamos $n$ como el menor par al menos $\max(K,4)$ y mantenemos $P,k$ de V-E. Si $T\ge n+K+2K^2$, la colisión sigue valiendo y ambos cortes $T-k,n$ son admisibles. En el mundo positivo imponemos el segundo suceso con $a=T-k$ en las $M+k-1$ filas de índice relativo $r>T-k$. En el negativo lo imponemos con $a=n$ en las $M+n-1$ filas con $r\le M+n-1$. En cada mundo basta el primer suceso en las demás filas. Imponer la historia completa garantiza compatibilidad entre sensores que leen la misma fila en tiempos distintos.
@@ -107,5 +107,7 @@ $$
 $$
 
 Para $d\ge2$ fijo se mantienen la necesidad de $M=\Omega(T)$ bajo simetría rotacional completa y la de $Q\ge(\ln T)/(2\ln d)-O(1)$ si $M=o(T)$.
+
+Aquí $K$ cuenta los estados del lector completo. Con $M$ sensores la necesidad general es $M+K^2=\Omega(T)$. En la cota para $Q$, el término acotado puede depender de $\varepsilon,d,A,a$. Si $2T<L$ pero $T+M\ge L$, entonces $M\ge L-T>T$. En ese régimen la conclusión lineal ya se cumple sin aplicar el argumento de filas distintas.
 
 **Pregunta pendiente.** ¿Qué obstrucción subsiste si una región abierta recibe entradas adicionales desde su frontera? Antes de generalizar, intentar refutar la construcción probabilística en el contrato cerrado.

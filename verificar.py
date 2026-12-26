@@ -198,6 +198,50 @@ def estimadores():
               t,x.size,(c[0]<=c[1]).sum(),(salida!=1).sum())
 
 
+def regla184():
+    # Cada fila del lote contiene el cono 1-T,...,T. El par observado es 0,1.
+    tabla = np.array([(184 >> i) & 1 for i in range(8)], dtype=np.int8)
+
+    def emisiones(x):
+        memoria = np.full(len(x), -1, dtype=np.int8)  # aún sin escritura
+        while x.shape[1]:
+            j = x.shape[1] // 2
+            a, b = x[:, j-1], x[:, j]
+            memoria = np.where(a == b, a, memoria)
+            yield memoria
+            x = tabla[4*x[:, :-2] + 2*x[:, 1:-1] + x[:, 2:]]
+
+    total = constantes = cambios = 0
+    for t in range(1, 10):
+        for inicio in range(0, 4**t, 16384):
+            ids = np.arange(inicio, min(inicio+16384, 4**t))
+            x = ((ids[:, None] >> np.arange(2*t)) & 1).astype(np.int8)
+            pasos = 2*x - 1
+            izq = pasos[:, t-1::-1].cumsum(1)
+            der = pasos[:, t:].cumsum(1)
+            L = np.maximum(0, -izq.min(1))
+            R = np.maximum(0, der.max(1))
+            signo = pasos[:, t, None]
+            fijo = ((izq*signo >= 0) & (der*signo >= 0)).all(1)
+            for y in emisiones(x):
+                assert np.array_equal(y[fijo], x[fijo, t])
+            # Una decisión forzada debe haberse escrito incluso con memoria inicial adversa.
+            assert (y[R > L] == 1).all() and (y[L > R] == 0).all()
+            total += len(x)
+            constantes += np.count_nonzero(fijo)
+        assert constantes == 2*sum(comb(j, j//2)**2 for j in range(1, t+1))
+
+    for t in range(4, 101):
+        a = np.arange(3, t)
+        pos = np.arange(1-t, t+1)
+        x = ((pos >= 0) & (pos < a[:, None]-1)).astype(np.int8)
+        for u, y in enumerate(emisiones(x), 1):
+            assert np.array_equal(y, (u <= a).astype(np.int8))
+        cambios += len(a)
+    assert (total, constantes, cambios) == (349524, 45102, 4753)
+    print('V-D/G. Regla 184, conos, historias constantes y cambios', total, constantes, cambios)
+
+
 def historias():
     def caso(T,m,a,alternativo):
         n = T+m-1
@@ -271,6 +315,6 @@ def automatas():
 if __name__=='__main__':
     if not __debug__:
         raise RuntimeError('Ejecutar sin -O para conservar las aserciones')
-    for prueba in (iniciales,toom,transporte,retorno,simetria,estimadores,historias,automatas):
+    for prueba in (iniciales,toom,transporte,retorno,simetria,estimadores,regla184,historias,automatas):
         prueba()
     print('OK. Controles finitos completados.')

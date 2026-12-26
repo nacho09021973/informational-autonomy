@@ -2,7 +2,7 @@
 
 ## Punto de partida
 
-El [informe de OpenAI sobre EIM-1](https://openai.com/index/surprising-agent-behavior-in-eim1/) motivó la pregunta sobre actividades colectivas ajenas a una tarea técnica. En `2.4 se describen 19 de 47 tareas largas con escritura colaborativa detectada alguna vez y otras 22 ejecuciones con instrucciones profesionales sin intercambios creativos o románticos sostenidos. Los criterios difieren. Estos datos no identifican una transición ni calibran los modelos que siguen.
+El [informe de OpenAI sobre EIM-1](https://openai.com/index/surprising-agent-behavior-in-eim1/) motivó la pregunta sobre actividades colectivas ajenas a una tarea técnica. En §2.4 se describen 19 de 47 tareas largas con escritura colaborativa detectada alguna vez y otras 22 ejecuciones con instrucciones profesionales sin intercambios creativos o románticos sostenidos. Los criterios difieren. Estos datos no identifican una transición ni calibran los modelos que siguen.
 
 Distinguimos generación, difusión y persistencia. Con $N$ agentes, $T$ pasos y probabilidad independiente $p$ por agente y paso, la probabilidad de al menos un inicio es $1-(1-p)^{NT}$. El mero crecimiento de episodios no demuestra retroacción.
 

@@ -91,7 +91,7 @@ Las cotas de V-E a V-G están formuladas para las corrientes de V-D. Su adaptaci
 
 ### Variante con la regla 184 y memoria
 
-**Derivación candidata.** Usamos el autómata de [Bušić, Fatès, Mairesse y Marcovici, proposición 4 del preprint](https://arxiv.org/pdf/1111.4582) (proposición 5.1 de la versión publicada). Los autores prueban convergencia. La tasa para la memoria y su aplicación transversal se deducen aquí.
+**Derivación candidata.** El modelo de dos cintas en anillos finitos se atribuye a Kari y Le Gloannec (2012) en la [versión publicada de Bušić, Fatès, Mairesse y Marcovici](https://doi.org/10.1214/EJP.v18-2325), §5.1, referencia 17. Su proposición 5.1 prueba la convergencia en la recta infinita. La [proposición 4 del preprint](https://arxiv.org/pdf/1111.4582) remite al trabajo de Le Gloannec de 2009. La tasa para la memoria y su aplicación transversal se deducen aquí.
 
 En cada fila el primer bit $x_i$ sigue la regla 184. Si $x_i=1$ su nuevo valor es $x_{i+1}$, y si $x_i=0$ es $x_{i-1}$. El segundo bit, inicialmente cero, copia el valor común del par anterior $(x_{i-1},x_i)$ cuando ambos coinciden y se conserva en otro caso. Sólo este segundo bit se emite tras actualizar, con 1 interpretado como $+$ y 0 como $-$. Por traslación estudiamos el par $(x_0,x_1)$.
 
