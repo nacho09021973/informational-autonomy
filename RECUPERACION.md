@@ -67,4 +67,26 @@ En consecuencia, $C_j^+(T)\ge T-t_0-2b$ y $C_j^-(T)\le t_0+b$. Para $b\le T/8$ g
 
 El signo de $C_j^+-C_j^-$ se lee con $O(\log T)$ bits. Guardar sólo la última emisión exclusiva es otra regla, probada numéricamente. Los 711.808 registros del ensayo con sesgo positivo y ruido del 30 % comparten conos. No equivalen a observaciones independientes.
 
+### Versión simplificada, sin contadores acoplados
+
+La misma escala se obtiene sin $C^+$ ni $C^-$. Cada fila ejecuta la máquina de récords de V-C y, en cada paso, todo el estado local se desplaza además una fila en sentido transversal. La regla combinada es homogénea, determinista, de estados finitos y de radio 1 en norma máxima. No usa marcas ni fronteras.
+
+Una celda fija situada en la fila $i$ observa en el paso $t$
+
+$$
+g_i(t)=f_{i+t}(t),
+$$
+
+es decir, el último récord de longitud $t$ de la fila $i+t$. El lector acumula $S_i(T)=\sum_{t=1}^{T}g_i(t)$ con $O(\log T)$ bits y responde con su signo. Un empate cuenta como fallo.
+
+Para $T<L$ las filas $i+1,\ldots,i+T$ son distintas, luego $g_i(1),\ldots,g_i(T)$ son independientes. Por V-C, cada una es errónea con probabilidad a lo sumo $Ae^{-at}$. Un fallo exige al menos $m=\lceil T/2\rceil$ errores, y la suma de $m$ índices distintos es al menos $m(m+1)/2\ge T^2/8$. Por unión sobre los subconjuntos de $m$ índices,
+
+$$
+P_{\rm err}\le 2^T\max(1,A)^T e^{-aT^2/8}.
+$$
+
+La cota vale en cada posición. Por unión sobre las $L^3$ posiciones basta $T=O(\sqrt{\ln L})$, que es el orden óptimo según V-B. Las filas se usan una sola vez y no hace falta comparar dos corrientes.
+
+Esta versión no sustituye automáticamente a las corrientes $A$ y $B$ de V-E a V-G. Esas cotas están formuladas para la fuente de V-D y su adaptación queda pendiente.
+
 [Continuar con las cotas para observadores](OBSERVADORES.md).
