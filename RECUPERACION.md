@@ -89,4 +89,29 @@ La cota vale en cada posición. Por unión sobre las $L^3$ posiciones basta $T=O
 
 Las cotas de V-E a V-G están formuladas para las corrientes de V-D. Su adaptación a esta fuente se describe en [Observadores](OBSERVADORES.md).
 
+### Variante con la regla 184 y memoria
+
+**Derivación candidata.** Usamos el autómata de [Bušić, Fatès, Mairesse y Marcovici, proposición 4 del preprint](https://arxiv.org/pdf/1111.4582) (proposición 5.1 de la versión publicada). Los autores prueban convergencia. La tasa para la memoria y su aplicación transversal se deducen aquí.
+
+En cada fila el primer bit $x_i$ sigue la regla 184. Si $x_i=1$ su nuevo valor es $x_{i+1}$, y si $x_i=0$ es $x_{i-1}$. El segundo bit, inicialmente cero, copia el valor común del par anterior $(x_{i-1},x_i)$ cuando ambos coinciden y se conserva en otro caso. Sólo este segundo bit se emite tras actualizar, con 1 interpretado como $+$ y 0 como $-$. Por traslación estudiamos el par $(x_0,x_1)$.
+
+Sea $H(0)=0$ y $H(i)-H(i-1)=2x_i(0)-1$. Con $H_0=H$, la evolución
+
+$$
+H_{s+1}(i)=\max\{H_s(i-1),H_s(i+1)\}
+$$
+
+reproduce la regla 184 en las pendientes, como se comprueba en los ocho triples. Por inducción $H_s(i)$ es el máximo inicial a distancia a lo sumo $s$ de $i$ y de paridad $i+s$. En el paso $u$ la memoria toma el signo de $H_{u-1}(1)-H_{u-1}(-1)$ si es distinto de cero. Los dos máximos comparados comparten los índices interiores de $-u,-u+2,\ldots,u$ y sólo difieren en los extremos $u$ y $-u$.
+
+Sean $R_t=\max_{0\le j\le t}H(j)$ y $L_t=\max_{-t\le j\le0}H(j)$. Si $R_t>L_t$, sea $j$ el primer índice positivo que alcanza $R_t$. En el paso $j$ gana estrictamente el extremo derecho. En cada paso posterior hasta $t$ el máximo derecho incluye $H(j)$ o $H(j-1)=R_t-1$ según la paridad. El extremo izquierdo vale a lo sumo $L_t\le R_t-1$, de modo que no puede sobrescribir la decisión. Por reflexión de las alturas, $L_t>R_t$ fuerza la salida negativa. No hace falta decidir los empates de máximos para esta cota.
+
+Con signo positivo, un fallo implica $L_t\ge H(t)$. Para $\rho=2\sqrt{\varepsilon(1-\varepsilon)}<1$, Chernoff aplicado a los $t+k$ incrementos independientes entre $-k$ y $t$ da
+
+$$
+P_{\rm err}^{(1D)}(t)\le\sum_{k=0}^t P(H(t)-H(-k)\le0)
+\le \frac{\rho^t}{1-\rho}.
+$$
+
+El signo negativo se trata por reflexión e intercambio de bits. Para $2T<L$ los $2t$ datos de cada fila son distintos. Al desplazar ambos registros una fila por paso como en la versión simplificada, el lector recibe estimaciones de filas independientes condicionado al signo. Con $A=(1-\rho)^{-1}$ y $D=-\ln\rho$, la misma unión sobre subconjuntos da $P_{\rm err}\le 2^T A^T e^{-DT^2/8}$. Se mantienen cuatro estados por celda, radio uno en norma máxima y $O(\log T)$ bits en el lector.
+
 [Continuar con las cotas para observadores](OBSERVADORES.md).

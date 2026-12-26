@@ -36,6 +36,7 @@ Primera revisión, 26 de diciembre de 2026, realizada con un asistente de IA. No
 3. **Extensión a $Q$ clases.** Se precisó como partición preservada y se cubrieron los horizontes cortos. Sin fallos en 2.100 casos sobre grafos aleatorios con $d^Q\le16$.
 4. **Lectura acumulada de V-D.** Las dos desigualdades de los contadores se cumplen en todas las entradas posibles del cono hasta $T=7$. Con conos independientes y ruido aproximado del 30 % y del 40 %, medido hasta $T=28$ y $T=52$, los incrementos de $-\ln P_{\rm err}$ crecen de forma compatible con $T^2$. La constante de la demostración es muy inferior a la observada, unas 30 veces en una estimación aproximada. Con ruido del 30 %, la cota demostrada no es informativa hasta $T$ del orden de mil. Por debajo, el apoyo es solo numérico.
 5. **Simplificación de V-D.** Los contadores acoplados no son necesarios para la escala $e^{-cT^2}$. Basta desplazar el estado de cada fila hacia el lector y sumar los signos recibidos, como se describe en [Recuperación](RECUPERACION.md). La regla local coincidió con el cálculo directo en 61.480 comparaciones.
+6. **Regla 184 con memoria.** Control con IA fuera del repositorio. Hasta nueve pasos, en 349.524 configuraciones del cono, no se observaron violaciones de la decisión por máximos estrictamente desiguales. En 45.102 de esas configuraciones se cumplían las condiciones de signo constante y se comprobó toda la historia. Las 4.753 palabras de cambio con $3\le a<T\le100$ dieron las emisiones previstas. Estos controles no forman parte de verificar.py ni sustituyen la revisión independiente.
 
 **Contraste bibliográfico de V-D, preliminar.** La mayoría bidimensional mediante autómatas finitos y la escala cuadrática del error no son nuevas por separado. Savage construye un autómata que decide la mayoría de una matriz $n\times m$ en tiempo $2(n+m)$, con fronteras señalizadas y lectura en una esquina. Con ruido independiente y la desigualdad de Hoeffding, de ahí se deduce un error $e^{-cT^2}$ para esa arquitectura. Bušić et al. clasifican la densidad en $\mathbb Z^2$ sin origen marcado mediante la regla de Toom, y en una dimensión usan partículas que se aniquilan y memoria del último evento.
 
@@ -47,7 +48,7 @@ Decisión provisional: mantener la cota V-G para anillos cerrados con configurac
 
 V-D se mantiene como derivación candidata. Los ejemplos que alcanzan el objetivo siguen dependiendo de ella.
 
-Siguiente prioridad: comprobar si las cotas de V-E a V-G se adaptan a la fuente simplificada. Queda pendiente su contraste bibliográfico.
+Siguiente prioridad: auditar independientemente la tasa unidimensional y la transferencia de V-E a V-G al clasificador de Bušić et al. Las derivaciones para la fuente simplificada ya figuran en Observadores. Queda pendiente su contraste bibliográfico.
 
 ## Antecedentes para contraste
 

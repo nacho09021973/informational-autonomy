@@ -89,4 +89,23 @@ Ambos costes negativos logarítmicos son $O_\varepsilon((M+K^2)T)$ en el régime
 
 La cota exige del orden de $\sqrt T$ estados y el contador usa un número polinómico en $T$. No se ha determinado el orden óptimo.
 
+### Las cotas con el clasificador de Bušić et al.
+
+**Derivación candidata.** En la [variante con la regla 184](RECUPERACION.md) observamos exclusivamente el bit de memoria tras cada actualización y desplazamiento. Suponemos $2T<L$ y $T+M<L$. Usamos los mismos sensores contiguos y los mismos contratos de V-E a V-G. Se necesitan dos sucesos por fila.
+
+1. **Signo constante favorable.** Bajo signo positivo exigimos $x_0=x_1=1$ y sumas parciales no negativas de los incrementos $2x_i-1$ al recorrer cada mitad del cono desde el centro hacia fuera. Basta imponer esa condición también a las colas que siguen a los dos unos. Por independencia y ruina del paseo sesgado, la probabilidad es al menos $c_\varepsilon=(1-\varepsilon)^2(1-\varepsilon/(1-\varepsilon))^2$. Entonces $H(-u)\le0\le H(u)$ para todo $1\le u\le T$. Por la comparación de máximos de Recuperación, el primer paso escribe 1 y ningún paso posterior escribe 0. Por simetría se obtiene la historia negativa bajo signo negativo.
+2. **Cambio en un instante prescrito.** Para $3\le a<T$ imponemos en las posiciones $1-T,\ldots,T$ la palabra $0^{T-1}1^{a-1}0^{T-a+2}$. Su probabilidad bajo cualquiera de los signos es al menos $\varepsilon^{2T}$. El bloque de $b=a-1$ unos empieza en la posición 0. En la prolongación por ceros, el vehículo de posición inicial $i$ empieza a moverse en la actualización $b-i$ y avanza en todas las siguientes, por inducción desde el extremo derecho. Así, antes de actualizar, el par en 0 y 1 es 11 en tiempos $0,\ldots,b-2$, luego 10, luego 01 y finalmente 00 desde el tiempo $b+1$. La memoria emite exactamente $+^a-^{T-a}$. La prolongación es válida porque hasta el paso $T$ sólo intervienen los $2T$ bits impuestos.
+
+Tomamos $n$ como el menor par al menos $\max(K,4)$ y mantenemos $P,k$ de V-E. Si $T\ge n+K+2K^2$, la colisión sigue valiendo y ambos cortes $T-k,n$ son admisibles. En el mundo positivo imponemos el segundo suceso con $a=T-k$ en las $M+k-1$ filas de índice relativo $r>T-k$. En el negativo lo imponemos con $a=n$ en las $M+n-1$ filas con $r\le M+n-1$. En cada mundo basta el primer suceso en las demás filas. Imponer la historia completa garantiza compatibilidad entre sensores que leen la misma fila en tiempos distintos.
+
+Con $N=T+M-1$ y $h$ igual al número de filas forzadas en cada mundo, la probabilidad condicional de la historia común es al menos $c_\varepsilon^{N-h}\varepsilon^{2Th}$. Como $h=O(M+K^2)$, el coste es $O_\varepsilon(T(M+K^2))$. En horizontes cortos $T<n+K+2K^2\le7K^2$ y el argumento de verosimilitudes se aplica a un máximo de $2TN$ bits iniciales.
+
+Se obtiene $K=\Omega(\sqrt T)$ para un lector determinista de una sola emisión por paso. El contador con puerto alcanza el orden $\Theta(\log T)$ en componentes de tamaño fijo. En V-G el coste adicional de seguir el mapa modal sigue acotado por $MT\ln d$. Con $K=d^Q$ resulta
+
+$$
+-\ln P_{\rm err}\le C_{\varepsilon,d} T(M+d^{2Q}).
+$$
+
+Para $d\ge2$ fijo se mantienen la necesidad de $M=\Omega(T)$ bajo simetría rotacional completa y la de $Q\ge(\ln T)/(2\ln d)-O(1)$ si $M=o(T)$.
+
 **Pregunta pendiente.** ¿Qué obstrucción subsiste si una región abierta recibe entradas adicionales desde su frontera? Antes de generalizar, intentar refutar la construcción probabilística en el contrato cerrado.
