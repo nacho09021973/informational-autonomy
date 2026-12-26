@@ -1,0 +1,276 @@
+"""Reproducción de los controles finitos de informational-autonomy."""
+from itertools import product
+from math import comb, lcm
+import numpy as np
+
+
+def iniciales():
+    resultados = []
+    for k in range(7):
+        total = bien = 0
+        for s, a, b, c in product((-1, 1), repeat=4):
+            for mask in product((-1, 1), repeat=6):
+                if mask.count(-1) != k:
+                    continue
+                x = [v*m for v,m in zip((a,a*s,b,b*s,c,c*s), mask)]
+                bien += s*sum(x[j]*x[j+1] for j in (0,2,4)) > 0
+                total += 1
+        resultados.append((bien,total))
+    assert [r[0] for r in resultados] == [16,96,48,192,48,96,16]
+    print('I-III. Recuperaciones y casos por peso', resultados)
+
+
+def toom():
+    for L,periodico in [(4,False),(3,True),(4,True)]:
+        n = L**2
+        x = np.arange(2**n,dtype=np.int64)
+        pesos = np.array([int(i).bit_count() for i in x])
+        mascara = 2**n-1
+        columna = mascara//(2**L-1)
+        pasos = np.zeros_like(x)
+        for _ in range(2*L-1):
+            pasos += x!=0
+            e, u = (x & ~columna)>>1, x>>L
+            if periodico:
+                e |= (x & columna)<<(L-1)
+                u |= (x<<(n-L)) & mascara
+            x = (x&e)|(x&u)|(e&u)
+        if not periodico:
+            h = np.bincount(pasos).tolist()
+            assert not x.any() and h == [1,523,4486,9548,14436,14850,12446,9246]
+            print('IV-A. Histograma de tiempos',h)
+        else:
+            assert not x[pesos<L].any()
+            # Aquí se informa de supervivencia al corte, no de todo el futuro.
+            print('IV-B. L, primer peso no borrado, casos', L,
+                  pesos[x!=0].min(), np.count_nonzero(x[pesos==L]))
+
+
+def transporte():
+    for L in range(3,9):
+        bits = np.array(list(product((-1,1), repeat=L)))
+        q,p = np.repeat(bits,len(bits),axis=0), np.tile(bits,(len(bits),1))
+        s = q.prod(axis=1)
+        v = p.copy()
+        registro = np.zeros(len(p),dtype=int)
+        espera = np.full(len(p),-1)
+        for t in range(2*L):
+            if t<L:
+                registro = 2*registro+(v[:,0]>0)
+            espera[(v[:,0]>0)&(espera==-1)] = t+1
+            v = np.roll(v*q,1,axis=1)
+            if t==L-1:
+                assert np.array_equal(v,p*s[:,None])
+                for signo in (-1,1):
+                    assert (np.bincount(registro[s==signo])==2**(L-1)).all()
+        assert np.array_equal(v,p)
+        assert np.all(espera[s==-1]>0) and espera[s==-1].max()==L+1
+        assert (espera==-1).sum()==2**(L-1)
+        print('IV-C/D. L, historias, bloqueos + y -',L,len(p),
+              ((espera==-1)&(s==1)).sum(),((espera==-1)&(s==-1)).sum())
+
+
+def retorno():
+    for L in (4,6,8):
+        s = np.repeat(np.array(list(product((-1,1),repeat=L)),dtype=np.int8),4,axis=0)
+        base = s[:,:,None,None]
+        q = np.broadcast_to(base,(len(s),L,L,L)).copy()
+        p = np.zeros_like(q)
+        idx = np.arange(len(s))
+        for j,k in product(range(0,L,2),repeat=2):
+            q[idx,((idx%4)*(j+1)+k*k+j*k)%L,j,k] *= -1
+        for t in range(2*L+3):
+            errores = (q!=base).sum(axis=(1,2,3))
+            assert np.all(errores==np.where((t>L)&(s.prod(axis=1)<0),0,L*L//4))
+            d = (q!=np.roll(q,-1,2)) & (q!=np.roll(q,-1,3))
+            nuevo = np.roll(q*np.where(np.roll(d,1,2),-1,p),1,1)
+            q = np.where(d & (np.roll(p,-1,2)==1),-q,q)
+            p = nuevo
+        print('IV-E. L, simulaciones',L,len(s))
+
+
+def simetria():
+    x = np.array(list(product((0,1),repeat=9)),dtype=np.int16).reshape(-1,3,3)
+    deriva = np.zeros((512,512),dtype=np.int16)
+    cambios = np.zeros_like(deriva)
+    for eje in (1,2):
+        for paso in (-1,1):
+            w = 1+2*(x if paso==-1 else np.roll(x,1,eje))
+            flujo = (np.roll(x,paso,eje)-x)[:,None]*w[None]
+            deriva += flujo.sum(axis=(2,3),dtype=np.int16)
+            cambios += abs(flujo).sum(axis=(2,3),dtype=np.int16)
+    assert not deriva.any() and (cambios==0).sum()==1024
+    adm = [f for f in range(256) if all((f>>u ^ f>>(u^(1<<j)))&1
+           for u in range(8) for j in range(3))]
+    assert len(adm)==2
+    print('IV-F/V. Pares, absorbentes, tablas booleanas admisibles',deriva.size,
+          (cambios==0).sum(),adm)
+    for L in (101,1001,10001,1000001):
+        cotas = []
+        for t in range(4):
+            m=(2*t+1)**2
+            e=sum(comb(m,j)*.1**j*.9**(m-j) for j in range(m//2+1,m+1))
+            cotas.append(round((1+(1-2*e)**L)/2,10))
+        print('V-B. L, cotas para T de 0 a 3',L,cotas)
+
+
+def record(w):
+    alto = bajo = h = 0
+    eventos = []
+    for i,x in enumerate(w,1):
+        h += int(x)
+        if h>alto or h<bajo:
+            eventos.append((i,int(x)))
+        alto,bajo = max(alto,h), min(bajo,h)
+    return eventos
+
+
+def particulas(x,n,frente):
+    B,L,_ = x.shape
+    mov = np.stack([x==1,x==-1])
+    trampa = ~mov
+    if frente:
+        v = np.zeros((2,B,L),bool)
+        pared = v.copy()
+        marca = np.zeros((B,L),bool)
+        marca[:,0]=True
+        h = np.ones((B,L),int)
+        salida = np.ones(B,int)
+    else:
+        h = np.zeros_like(x)
+        c = np.zeros(mov.shape,int)
+        d = c.copy()
+        salida = h.copy()
+    for _ in range(n*2 if frente else n):
+        mov = np.roll(mov,-1,axis=3)
+        observado = mov[:,:,:,0] if frente else mov
+        h = np.where(observado[0],1,np.where(observado[1],-1,h))
+        mov,trampa = mov&~trampa,trampa&~mov
+        if frente:
+            v = np.roll(v,-1,axis=2)
+            salida = np.where(v[0,:,0],1,np.where(v[1,:,0],-1,salida))
+            v[:,:,0] = False
+            v,pared = v&~pared,pared&~v
+            marca = np.roll(marca,1,axis=1)
+            w = np.stack([h==1,h==-1])
+            v |= marca&w
+            pared |= marca&~w
+        else:
+            u = d<np.stack([h,-h])
+            c += u
+            d += u.astype(int)-np.roll(u.astype(int),-1,axis=2)
+            assert d.min()>=-2 and d.max()<=1
+            assert np.array_equal(d,c-np.roll(c,-1,axis=2))
+            salida = np.where(u[0]^u[1],np.where(u[0],1,-1),salida)
+    return salida if frente else (c,salida)
+
+
+def estimadores():
+    for n in range(1,15):
+        for w in product((-1,1),repeat=n):
+            eventos = []
+            for s in (-1,1):
+                trampas = 0
+                for j,x in enumerate(w,1):
+                    if x!=s:
+                        trampas += 1
+                    elif trampas:
+                        trampas -= 1
+                    else:
+                        eventos.append((j,s))
+            assert sorted(eventos)==record(w)
+    print('V-C. Palabras horizontales',2**15-2)
+    for n in (4,5,8,12,16,24,32):
+        B,L = (1024 if n==4 else 500),2*n+1
+        x = np.random.default_rng(42).choice([-1,1],(B,L,L))
+        if n==4:
+            i,j = np.tril_indices(n)
+            x[:,i+1,j+1] = list(product((-1,1),repeat=10))
+        a = particulas(x,n,True)
+        b = [record([record(z[j,1:j+1])[-1][1] for j in range(1,n+1)])[-1][1] for z in x]
+        assert np.array_equal(a,b)
+        print('V-C. Profundidad, casos',n,B)
+    rng = np.random.default_rng(42)
+    for t in (8,16,32,64):
+        x = rng.choice([-1,1],(32,2*t+1,2*t+1),p=[.3,.7])
+        c,salida = particulas(x,t,False)
+        print('V-D. T, posiciones, fallos con empate adverso y última emisión',
+              t,x.size,(c[0]<=c[1]).sum(),(salida!=1).sum())
+
+
+def historias():
+    def caso(T,m,a,alternativo):
+        n = T+m-1
+        x = np.ones((n,T),int)
+        h = n if alternativo else m+T-a-1
+        x[:h,1:a:2] = -1
+        x[:h,a:] = -1
+        s = x.cumsum(1)
+        top = np.maximum.accumulate(np.maximum(s,0),1)
+        low = np.minimum.accumulate(np.minimum(s,0),1)
+        flag = np.where(np.diff(top,axis=1,prepend=0)>0,1,
+                        np.where(np.diff(low,axis=1,prepend=0)<0,-1,0))
+        f,d = np.zeros(n,int),np.zeros((2,n),int)
+        for t in range(T):
+            f = np.where(flag[:,t]!=0,flag[:,t],f)
+            u = d<np.stack((f,-f))
+            assert (u[0,:m]==(t<a)).all() and (u[1,:m]==(t>=a)).all()
+            d += u.astype(int)-np.roll(u.astype(int),-1,axis=1)
+    total = 0
+    for T in range(4,27):
+        for n in range(2,T,2):
+            for a in range(n,T,2):
+                caso(T,1,n,True)
+                caso(T,1,a,False)
+                total += 2
+    print('V-E. Historias individuales, con repeticiones',total)
+    total = 0
+    for T in range(4,41):
+        for m,a,b in product((1,2,3,5,9),range(2,T,2),(False,True)):
+            caso(T,m,a,b)
+            total += 1
+    print('V-F. Historias de grupos, con repeticiones',total)
+
+
+def contador(w):
+    b = c = 0
+    for entrada in w:
+        b,c = b^(c|entrada),(b&(c|entrada))<<1
+    return b,c
+
+
+def automatas():
+    for n in range(1,17):
+        for w in product((0,1),repeat=n):
+            assert sum(contador(w))==sum(w)
+            assert contador(w+(0,)*n.bit_length())==(sum(w),0)
+    print('V-F. Palabras para el contador',2**17-2)
+    for K in range(1,5):
+        n = K+K%2
+        inicio = 2*K*K+2*K+1
+        def orbita(f,x):
+            estados = [x]
+            for _ in range(inicio+100):
+                estados.append(f[estados[-1]])
+            p = next(i for i in range(1,K+1) if estados[K+i]==estados[K])
+            return estados,p
+        pares = 0
+        for A,B in product(product(range(K),repeat=K),repeat=2):
+            u,p = orbita(A,0)
+            v,q = orbita(B,u[n])
+            P = 2*lcm(p,q)
+            for T in [n+K,n+K+1,51,100,*range(inicio,inicio+24)]:
+                k = K+(T-n-K)%P
+                assert (T-k)%2==0 and u[T-k]==u[n] and v[k]==v[T-n]
+                if inicio<=T<inicio+24:
+                    assert T-k>n
+            pares += 1
+        print('V-E/G. Estados, pares, serie corta, serie ampliada',K,pares,4*pares,24*pares)
+
+
+if __name__=='__main__':
+    if not __debug__:
+        raise RuntimeError('Ejecutar sin -O para conservar las aserciones')
+    for prueba in (iniciales,toom,transporte,retorno,simetria,estimadores,historias,automatas):
+        prueba()
+    print('OK. Controles finitos completados.')

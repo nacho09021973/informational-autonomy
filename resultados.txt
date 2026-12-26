@@ -1,0 +1,38 @@
+I-III. Recuperaciones y casos por peso [(16, 16), (96, 96), (48, 240), (192, 320), (48, 240), (96, 96), (16, 16)]
+IV-A. Histograma de tiempos [1, 523, 4486, 9548, 14436, 14850, 12446, 9246]
+IV-B. L, primer peso no borrado, casos 3 3 9
+IV-B. L, primer peso no borrado, casos 4 4 12
+IV-C/D. L, historias, bloqueos + y - 3 64 4 0
+IV-C/D. L, historias, bloqueos + y - 4 256 8 0
+IV-C/D. L, historias, bloqueos + y - 5 1024 16 0
+IV-C/D. L, historias, bloqueos + y - 6 4096 32 0
+IV-C/D. L, historias, bloqueos + y - 7 16384 64 0
+IV-C/D. L, historias, bloqueos + y - 8 65536 128 0
+IV-E. L, simulaciones 4 64
+IV-E. L, simulaciones 6 256
+IV-E. L, simulaciones 8 1024
+IV-F/V. Pares, absorbentes, tablas booleanas admisibles 262144 1024 [105, 150]
+V-B. L, cotas para T de 0 a 3 101 [0.5000000001, 0.9175823342, 0.9999836298, 0.9999999999]
+V-B. L, cotas para T de 0 a 3 1001 [0.5, 0.5838806793, 0.9998377808, 0.9999999994]
+V-B. L, cotas para T de 0 a 3 10001 [0.5, 0.500000009, 0.9983816283, 0.9999999944]
+V-B. L, cotas para T de 0 a 3 1000001 [0.5, 0.5, 0.8615646594, 0.9999994388]
+V-C. Palabras horizontales 32766
+V-C. Profundidad, casos 4 1024
+V-C. Profundidad, casos 5 500
+V-C. Profundidad, casos 8 500
+V-C. Profundidad, casos 12 500
+V-C. Profundidad, casos 16 500
+V-C. Profundidad, casos 24 500
+V-C. Profundidad, casos 32 500
+V-D. T, posiciones, fallos con empate adverso y última emisión 8 9248 653 730
+V-D. T, posiciones, fallos con empate adverso y última emisión 16 34848 29 376
+V-D. T, posiciones, fallos con empate adverso y última emisión 32 135200 0 55
+V-D. T, posiciones, fallos con empate adverso y última emisión 64 532512 0 0
+V-E. Historias individuales, con repeticiones 1454
+V-F. Historias de grupos, con repeticiones 3790
+V-F. Palabras para el contador 131070
+V-E/G. Estados, pares, serie corta, serie ampliada 1 1 4 24
+V-E/G. Estados, pares, serie corta, serie ampliada 2 16 64 384
+V-E/G. Estados, pares, serie corta, serie ampliada 3 729 2916 17496
+V-E/G. Estados, pares, serie corta, serie ampliada 4 65536 262144 1572864
+OK. Controles finitos completados.
