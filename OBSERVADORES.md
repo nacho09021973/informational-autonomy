@@ -60,6 +60,8 @@ $$
 
 Por tanto el objetivo cuadrático exigiría $M=\Omega(T)$. Es una condición necesaria. No se ha construido un anillo que alcance esa escala. No es una comparación a igualdad de topología, puertos y número de sensores con el contador anterior.
 
+**La simetría inicial es necesaria.** Si un único enlace contiene un mensaje al empezar, el agente que lo recibe queda marcado y actúa como origen del contador de V-F. La regla sigue siendo local, idéntica y determinista, con $d$ constante. Bastan $M=\lceil\log_2(T+1)\rceil$ agentes para contar ambas corrientes sin error. Si se admite V-D, se alcanza el objetivo cuadrático con $M=O(\log T)$. No contradice la cota, porque la configuración inicial no es invariante por rotación.
+
 ### Extensión por clases funcionales
 
 Si hay una partición inicial en $Q$ clases preservada por el mapa modal ante entradas comunes, el autómata cociente tiene como máximo $K=d^Q$ estados. La candidata es
