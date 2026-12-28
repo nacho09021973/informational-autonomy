@@ -15,6 +15,7 @@ El caso de estudio distribuye un signo por plano de una red cúbica. Su producto
 | [Modelos y derivaciones](MODELOS.md) | Origen de la pregunta, coordinación, niveles I–IV-F, clasificación espectral y ruido |
 | [Tiempo de recuperación](RECUPERACION.md) | V-B a V-D. Cono causal, partículas y estimador sin marcas |
 | [Observadores y simetría](OBSERVADORES.md) | V-E a V-G. Historias adversas, memoria, contador distribuido y obstrucción estocástica |
+| [Identificabilidad interna](IDENTIFICABILIDAD.md) | VI. Registro finito dentro de un universo reversible, error al distinguir su ley y cota candidata |
 | [Estado y auditoría](AUDITORIA.md) | Qué se ha comprobado, errores corregidos, contratos pendientes y antecedentes |
 | [Código](verificar.py) · [Salida](resultados.txt) | Reconstrucción ejecutable de los controles finitos |
 
