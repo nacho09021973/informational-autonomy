@@ -10,6 +10,7 @@
 \fancyfoot[L]{\footnotesize\sffamily Research draft \quad / \quad Priority open}
 \fancyfoot[R]{\small\thepage}
 \newtheorem{thm}{Theorem}
+\newtheorem{prop}{Proposition}
 \newtheorem{lem}[thm]{Lemma}
 \newcommand{\tr}{\operatorname{Tr}}
 \newcommand{\mat}{\mathbb M}
@@ -169,6 +170,59 @@ Their expected absolute difference is therefore at most
 $2\ell/\sqrt2=(\sqrt2-1)/2<1/2$.
 
 \newpage
+\section{Rank-one refinement and its limit}
+For a finite POVM $A$ omit zero effects and write
+$\mathcal F_A(P)=\sum_j A_j\tr(PA_j)/\tr(A_j)$.
+We ask only for equality of this matrix at one specified input. Simulation
+of all outcome probabilities by projective measurements and classical
+processing \cite{sim} is a different question.
+
+\begin{prop}
+For each effect $P$, there is a rank-one refinement $B$ of $A$ with
+$\mathcal F_B(P)=\mathcal F_A(P)$. The refined effects need not have equal trace.
+\end{prop}
+\begin{proof}
+For each $A_j$ let $c_j=\tr(PA_j)/\tr(A_j)$. On its support the matrix
+$A_j^{1/2}(P-c_j I)A_j^{1/2}$ has trace zero. Apply a discrete Fourier
+matrix to an eigenbasis. Every diagonal entry in the resulting basis
+$(e_r)$ is the mean eigenvalue, hence zero. The rank-one effects
+$B_{jr}=A_j^{1/2}e_re_r^*A_j^{1/2}$ sum to $A_j$ and satisfy
+$\tr(PB_{jr})=c_j\tr(B_{jr})$. Summing their contributions proves the claim.
+\end{proof}
+
+\begin{prop}
+In dimension three, even for a rank-one projection $P$, a rank-one
+equal-trace POVM can yield $\mathcal F_A(P)$ outside the convex hull of
+all orthonormal-basis dephasings $\mathcal D_U(P)$ on that same space.
+\end{prop}
+\begin{proof}
+Set $P=\mathrm{diag}(0,0,1)$, $M=\mathrm{diag}(16/25,1,0)$ and
+$\zeta_r=\exp(2\pi i/r)$. Take one third of the projector onto each vector
+\[
+ u_k=\tfrac{\sqrt3}{2}e_1+\tfrac12\zeta_4^k e_3\quad(0\le k<4),
+ \qquad
+ v_k=\sqrt{3/5}\,e_2+\sqrt{2/5}\,\zeta_5^k e_3\quad(0\le k<5).
+\]
+The two groups sum to $\mathrm{diag}(1,0,1/3)$ and
+$\mathrm{diag}(0,1,2/3)$ by cancellation of the phases. Weighting them by
+$1/4$ and $2/5$ gives $\mathcal F_A(P)=\mathrm{diag}(1/4,2/5,7/20)$,
+with ordinary trace score $\tr(M\mathcal F_A(P))=14/25$.
+
+For a unit vector with squared moduli $(x,y,z)$ put
+$D=x+4y+9z-z(16x+25y)$. Since $x+y+z=1$,
+\[
+ (1-z)D=x(4z-1)^2+y(5z-2)^2.
+\]
+At $z=1$ we have $D=9$. Thus $D\ge0$, with equality only at
+$(3/4,0,1/4)$ or $(0,3/5,2/5)$. Summing over the columns of a unitary
+gives $14-25\tr(M\mathcal D_U(P))\ge0$. Equality would require
+$4/3$ columns of the first type for the first row to have norm one.
+Compactness gives a strict gap for the maximum and hence for all mixtures.
+\end{proof}
+This separates attainable outputs at fixed input and dimension. It leaves
+the sharp constants of Theorem~\ref{main} unchanged.
+
+\newpage
 \section{Single-time identification on an infinite chain}
 Consider identical finite-dimensional cells on $\mathbb Z$ with product
 normalized trace $\tau$. A law is a translation-invariant automorphism
@@ -263,6 +317,7 @@ This AI-assisted draft has not undergone human peer review. Bibliographic priori
 \bibitem{scott} A. J. Scott. Tight informationally complete quantum measurements. \arx{quant-ph/0604049}.
 \bibitem{height} T. Heinosaari, M. A. Jivulescu and I. Nechita. Order preserving maps on quantum measurements. \arx{2202.00725}.
 \bibitem{gnvw} D. Gross, V. Nesme, H. Vogts and R. F. Werner. Index theory of one dimensional quantum walks and cellular automata. \arx{0910.3675}.
+\bibitem{sim} M. Oszmaniec, L. Guerini, P. Wittek and A. Ac\'in. Simulating positive-operator-valued measures with projective measurements. \arx{1609.06139}.
 \end{thebibliography}
 \endgroup
 \end{document}
