@@ -1,0 +1,94 @@
+# Registros e identificabilidad cuántica
+
+29 de diciembre de 2026 · Exploración sin revisión independiente ni reivindicación de prioridad. [Contrato clásico VI](IDENTIFICABILIDAD.md) · [Controles](verificar.py) · [Salida](resultados.txt)
+
+**Resultado central (Q4).** Con las mismas dos leyes locales reversibles y el mismo entorno tracial, el error óptimo al leer un registro de dos cúbits es $1/2$ si se prepara un vector de la base computacional y $3/8$ para una superposición específica. Ambas preparaciones son puras. Esto compara preparaciones para un par fijo de leyes. La optimización sobre leyes sigue abierta.
+
+Los ejemplos Q1–Q4 tienen contratos diferentes. Q1 trata de compatibilidad. Q2 muestra una ambigüedad por falta de acceso. Q3 compara dos instrumentos posibles con intervenciones. Q4 elimina las intervenciones intermedias. Ninguno deriva una geometría, selecciona un resultado individual ni construye un agente que implemente por sí mismo la lectura óptima.
+
+## Motivación y criterio de compatibilidad
+
+[Stoica, arXiv:2612.41271v1](https://arxiv.org/abs/2612.41271v1), pp. 18–19, propone asignar observables progresivamente. Su ecuación (18) exige ortogonalidad de los subespacios evolucionados para tiempos distintos. Para un vector unitario del subespacio inicial, la continuidad fuerte da $\langle\psi(t)|\psi(t+\epsilon)\rangle\to1$. La ortogonalidad exacta para todo $\epsilon\ne0$ es incompatible con ese límite. Aquí estudiamos qué se puede inferir de registros concretos.
+
+Sea $V$ una isometría de preparación y evolución. Un registro exacto de $A$ satisface $RV=VA$ en toda la entrada admisible. Si $SV=VB$ y $[R,S]=0$, entonces $V[A,B]=[R,S]V=0$ y $[A,B]=0$. Basta un par de representantes que conmuten. Para deducirlo de la localidad hay que comprobar la separación **entre** familias.
+
+## Q1. Registros que se cruzan
+
+Numeramos un cuadrado de cuatro cúbits por filas. Usamos Pauli $X,Z$ y la codificación $V|0\rangle=|\Phi^+\rangle^{\otimes2}$, $V|1\rangle=|\Phi^-\rangle^{\otimes2}$, con $|\Phi^\pm\rangle=(|00\rangle\pm|11\rangle)/\sqrt2$.
+
+- Las filas $X_1X_2,X_3X_4$ representan $Z$ lógico.
+- Las columnas $Z_1Z_3,Z_2Z_4$ representan $X$ lógico.
+- Cada fila comparte un cúbit con cada columna. Los operadores cruzados anticonmutan.
+
+Con $H=Z_1Z_2+2Z_3Z_4+3X_1X_3+5X_2X_4$ los cuatro operadores conmutan con $H$. Por ello las identidades de registro persisten para $V_t=e^{-itH}V$, aunque la imagen de $V$ no sea invariante. Son paridades disponibles para lectura, sin cuatro lectores autónomos. El solapamiento impide deducir compatibilidad de la redundancia sola. Véase [Riedel, PRL 118, 120402 (2017)](https://doi.org/10.1103/PhysRevLett.118.120402) y, para el contexto, [Ollivier, Poulin y Zurek](https://arxiv.org/abs/quant-ph/0408125).
+
+## Q2. Un portador y dos memorias
+
+En una línea con fuente $(a,b)$ en 0 y memorias $m,n$ en 1 y 2, un portador avanza una posición por paso. Antes de avanzar, en 0 hace $c\gets c\oplus a$, en 1 hace $m\gets m\oplus c$ y en 2 hace $n\gets n\oplus c$. El vacío no actúa. La inversa retrocede y repite la puerta local. La permutación se extiende linealmente a una unitaria.
+
+Desde $m=n=c=0$ y posición 0, tras tres pasos los valores son $(a,b,a,a,a)$ y las memorias ya no cambian. Para superposiciones se conserva la combinación lineal de esas salidas. Se registra $Z_A$, sin copiar un estado cuántico arbitrario. Las extensiones maximales generadas por $(Z_A,Z_B)$ y $(Z_A,X_B)$ coinciden en la información registrada. Una Hadamard sobre el sector inaccesible $B$ las relaciona. Este ejemplo deja intacta la pregunta de unicidad módulo simetrías. La pista inicialmente vacía con un único portador es una preparación extra que [VI-E](IDENTIFICABILIDAD.md#vi-e-límites) excluye.
+
+## Q3. Dos pares inequivalentes de bases
+
+Usamos la base computacional y las columnas de
+
+$$
+U_z=\frac12\begin{pmatrix}
+1&1&1&1\\
+1&z&-1&-z\\
+1&-1&1&-1\\
+1&-z&-1&z
+\end{pmatrix},\qquad z\in\{1,i\}.
+$$
+
+Se prepara un vector computacional. En cada paso se elige entre las dos bases del modelo y se realiza una medición proyectiva de rango uno con actualización de Lüders. Repetir base repite resultado y cambiar de base da una distribución uniforme. Multiplicar estas probabilidades condicionales prueba igualdad de todas las historias finitas, incluso si las elecciones dependen del registro clásico anterior.
+
+Para $M=2U_z$, los productos $M_{ij}M_{kl}\overline{M_{il}M_{kj}}$ forman los conjuntos $\{1,-1\}$ y $\{1,-1,i,-i\}$. El [invariante de Haagerup](https://chaos.if.uj.edu.pl/~karol/hadamard/d/haagerup-set.html) cancela fases de filas y columnas y admite sus permutaciones. La conjugación tampoco identifica estos conjuntos. Así, con la referencia computacional fijada como conjunto, los pares son inequivalentes incluso bajo antiunitarias.
+
+Los ocho proyectores tienen rango lineal conjunto 7. Los productos $P_jQ_k$ de proyectores de bases distintas generan linealmente las 16 dimensiones complejas de las matrices, pues son múltiplos no nulos de $|j\rangle\langle u_k|$. Poder medir por separado los proyectores no proporciona acceso coherente a esos productos. Preparar $v=(|0\rangle+|1\rangle)/\sqrt2$ rompe la equivalencia. La segunda columna tiene probabilidad $1/2$ o $1/4$. Aquí $|j\rangle$ etiqueta los cuatro estados computacionales desde cero.
+
+## Q4. Registro interno y entorno tracial
+
+Cada celda de $\mathbb Z$ contiene un registro estacionario de dimensión cuatro y un control móvil de dimensión cuatro. El registro del origen empieza en $\rho$. Todos los demás factores, incluidos los controles, están en el estado producto máximamente mezclado, independiente de la ley. El paso común a todas las celdas desplaza los controles una posición a la derecha y después aplica localmente
+
+$$
+G_z=\sum_{k=0}^3 |k\rangle\langle k|\otimes W_z^k,\qquad
+W_z=U_z\,\mathrm{diag}(1,i,-1,-i)\,U_z^\dagger .
+$$
+
+Es una regla unitaria de radio uno en tiempo discreto. La inversa aplica $G_z^\dagger$ y deshace el desplazamiento. No hay reinicialización ni intervenciones posteriores. Los controles llegan uniformes e independientes porque parten diagonales, conservan su etiqueta y sólo han cruzado registros máximamente mezclados. No vuelven al origen.
+
+Para la lectura del registro estacionario del origen en un solo instante, la evolución reducida es
+
+$$
+\mathcal E_z(\rho)=\frac14\sum_{k=0}^3 W_z^k\rho W_z^{-k}
+=\sum_{j=0}^3 Q_j\rho Q_j,\qquad Q_j=U_z|j\rangle\langle j|U_z^\dagger .
+$$
+
+La suma de las cuatro raíces de la unidad anula los elementos fuera de la diagonal en esa base. Por tanto $\mathcal E_z^t=\mathcal E_z$ para todo entero $t\ge1$. La pérdida de fase es local. La evolución global sigue siendo reversible.
+
+Para cualquier estado diagonal computacional la salida es $I_4/4$ en ambas leyes. Para $v$ de Q3 las salidas tienen diferencia
+
+$$
+\Delta=\mathcal E_1(|v\rangle\langle v|)-\mathcal E_i(|v\rangle\langle v|)
+=\frac18\begin{pmatrix}
+0&1&0&-1\\
+1&0&-1&0\\
+0&-1&0&1\\
+-1&0&1&0
+\end{pmatrix}.
+$$
+
+Sus autovalores son $-1/4,0,0,1/4$. Con leyes equiprobables el error óptimo es $1/2-\|\Delta\|_1/4=3/8$. El proyector sobre $(1,1,-1,-1)^T/2$ obtiene probabilidades $1/2$ y $1/4$ y alcanza ese error al elegir la primera ley si se detecta. Es una lectura diferente de la de Q3.
+
+**Alcance.** Se optimiza la medición final del registro indicado. No se entrega la trayectoria de los controles ni memoria externa. La coherencia se define respecto de la base computacional. La comparación no demuestra que haga falta entrelazamiento, que cualquier superposición mejore el error o que toda región ampliada dé la misma respuesta.
+
+## Pregunta para continuar en local
+
+Para $m$ cúbits preparados en un mismo estado puro bajo ambas leyes, entorno tracial producto y lectura final sólo de esos cúbits, determinar el ínfimo sobre pares de reglas unitarias locales homogéneas reversibles y preparaciones comunes del límite superior temporal del error óptimo equiprobable. Fijar una regla por ley para todos los tiempos. ¿Coincide con $2^{-(m+1)}$ de VI o puede ser menor?
+
+La construcción clásica VI-C de desplazamiento y XOR se implementa con desplazamiento y CNOT sobre entradas diagonales. Da una cota superior para ese ínfimo. Con $m=2$ alcanza $1/8$, mejor que $3/8$. La cota inferior cuántica queda pendiente. Una prueba basada sólo en el retorno a un vector debe controlar también las coherencias de las dos salidas.
+
+## Reproducción
+
+Ejecutar **python verificar.py** desde la raíz con NumPy y sin optimización. Las funciones **registros_cuanticos** e **identificabilidad_cuantica** comprueban Q1–Q4. Q2 ensaya 288 inversiones y cuatro entradas durante 100 pasos. Q4 contrasta las dos formas del canal y su idempotencia sobre las 16 unidades matriciales. Las identidades analíticas anteriores son exactas. Los controles de matrices complejas usan tolerancia absoluta de $10^{-13}$ y rango numérico de NumPy. Los ensayos finitos no demuestran las afirmaciones para todo tiempo.

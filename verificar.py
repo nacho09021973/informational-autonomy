@@ -312,9 +312,105 @@ def automatas():
         print('V-E/G. Estados, pares, serie corta, serie ampliada',K,pares,4*pares,24*pares)
 
 
+def registros_cuanticos():
+    from functools import reduce
+
+    I = np.eye(2)
+    X, Z = I[::-1], np.diag([1, -1])
+
+    def par(op, i, j):
+        return reduce(np.kron, [op if k in (i, j) else I for k in range(4)])
+
+    filas = [par(X, 0, 1), par(X, 2, 3)]
+    columnas = [par(Z, 0, 2), par(Z, 1, 3)]
+    H = par(Z, 0, 1) + 2*par(Z, 2, 3) + 3*par(X, 0, 2) + 5*par(X, 1, 3)
+    V = np.zeros((16, 2))
+    V[[0, 3, 12, 15]] = np.array([[1, 1], [1, -1], [1, -1], [1, 1]]) / 2
+    assert np.array_equal(V.T @ V, I)
+    for op, logico in zip(filas + columnas, [Z, Z, X, X]):
+        assert np.array_equal(op @ V, V @ logico)
+        assert np.array_equal(H @ op, op @ H)
+    for r, c in product(filas, columnas):
+        assert np.array_equal(r @ c, -c @ r)
+    assert np.any(H @ V != V @ (V.T @ H @ V))
+
+    def paso(estado, atras=False):
+        a, b, m, n, carga, x = estado
+        x -= int(atras)
+        if carga != 2:  # 2 representa vacío
+            if x == 0:
+                carga ^= a
+            if x == 1:
+                m ^= carga
+            if x == 2:
+                n ^= carga
+        return a, b, m, n, carga, x + int(not atras)
+
+    casos = 0
+    for s in product(range(2), range(2), range(2), range(2), range(3), range(-1, 5)):
+        assert paso(paso(s), True) == paso(paso(s, True)) == s
+        casos += 1
+    for a, b in product(range(2), repeat=2):
+        s = (a, b, 0, 0, 0, 0)
+        for t in range(1, 101):
+            s = paso(s)
+            if t >= 3:
+                assert s == (a, b, a, a, a, t)
+    print('Q1-Q2. Cuatro registros conservados. Casos de inversión del portador', casos)
+
+
+def identificabilidad_cuantica():
+    def proy(v):
+        return np.outer(v, v.conj())
+
+    def igual(a, b):
+        np.testing.assert_allclose(a, b, atol=1e-13, rtol=0)
+
+    I = np.eye(4)
+    entrada = proy(I[0] + I[1]) / 2
+    lectura = proy(np.array([1, 1, -1, -1])) / 4
+    salidas = []
+    for z, prob in [(1, 0.5), (1j, 0.25)]:
+        M = np.array([[1, 1, 1, 1], [1, z, -1, -z],
+                      [1, -1, 1, -1], [1, -z, -1, z]], dtype=complex)
+        U = M / 2
+        igual(U.conj().T @ U, I)
+        igual(abs(U)**2, np.ones((4, 4)) / 4)
+        invariantes = {M[i,j]*M[k,l]*(M[i,l]*M[k,j]).conjugate()
+                       for i,j,k,l in product(range(4), repeat=4)}
+        assert invariantes == ({1, -1} if z == 1 else {1, -1, 1j, -1j})
+        P = [proy(v) for v in I]
+        Q = [proy(v) for v in U.T]
+        assert np.linalg.matrix_rank(np.array(P + Q).reshape(8, 16)) == 7
+        assert np.linalg.matrix_rank(np.array([p @ q for p in P for q in Q]).reshape(16, 16)) == 16
+        igual(np.trace(Q[1] @ entrada), prob)
+
+        W = U @ np.diag([1, 1j, -1, -1j]) @ U.conj().T
+        igual(np.linalg.matrix_power(W, 4), I)
+        potencias = [np.linalg.matrix_power(W, k) for k in range(4)]
+
+        def canal(rho):
+            return sum(w @ rho @ w.conj().T for w in potencias) / 4
+
+        for i, j in product(range(4), repeat=2):
+            E = np.outer(I[i], I[j])
+            igual(canal(E), sum(q @ E @ q for q in Q))
+            igual(canal(canal(E)), canal(E))
+        for p in P:
+            igual(canal(p), I / 4)
+        salida = canal(entrada)
+        igual(np.trace(lectura @ salida), prob)
+        salidas.append(salida)
+    espectro = np.linalg.eigvalsh(salidas[0] - salidas[1])
+    igual(espectro, [-0.25, 0, 0, 0.25])
+    igual(0.5 - sum(abs(espectro)) / 4, 3/8)
+    print('Q3-Q4. Rangos 7 y 16. Error óptimo en el registro, base 1/2, superposición 3/8')
+
+
 if __name__=='__main__':
     if not __debug__:
         raise RuntimeError('Ejecutar sin -O para conservar las aserciones')
-    for prueba in (iniciales,toom,transporte,retorno,simetria,estimadores,regla184,historias,automatas):
+    for prueba in (iniciales,toom,transporte,retorno,simetria,estimadores,regla184,historias,automatas,
+                   registros_cuanticos,identificabilidad_cuantica):
         prueba()
     print('OK. Controles finitos completados.')
