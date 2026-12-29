@@ -1,0 +1,2 @@
+Identidades y cúbit exactos. Techo clásico con esos espectros: -1/2 + sqrt(2)/2
+180 familias complejas. Covarianza, diferencias temporales y dos cotas OK.

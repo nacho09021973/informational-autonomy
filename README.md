@@ -8,6 +8,12 @@
 
 El caso de estudio distribuye un signo por plano de una red cúbica. Su producto es invisible para quien desconozca un plano completo. Estudiamos qué recursos necesita una dinámica local para conservarlo, leerlo y distinguir historias que terminarían confundiendo a un observador finito.
 
+## Manuscrito Q6
+
+[A Noncommutative Dubins–Pitman Inequality and the Limits of Internal Identification of Quantum Dynamics](manuscrito/Q6.pdf) · [LaTeX](manuscrito/Q6.tex) · [Investigación de prioridad](investigaciones/Q6/prioridad.md)
+
+Borrador en inglés sin arbitraje humano ni reivindicación de prioridad. Las dos revisiones de Claude Opus 5.6 examinaron las pruebas en español. La versión inglesa y la reducción al operador de Scott no han recibido revisión externa.
+
 ## Mapa de lectura
 
 | Documento | Contenido |
@@ -17,10 +23,11 @@ El caso de estudio distribuye un signo por plano de una red cúbica. Su producto
 | [Observadores y simetría](OBSERVADORES.md) | V-E a V-G. Historias adversas, memoria, contador distribuido y obstrucción estocástica |
 | [Identificabilidad interna](IDENTIFICABILIDAD.md) | VI. Registro finito dentro de un universo reversible, error al distinguir su ley y cota candidata |
 | [Registros e identificabilidad cuántica](CUANTICA.md) | Q1–Q5. Redundancia, acceso y efecto de la preparación en dos leyes unitarias locales |
+| [Q6 · Lectura ampliada](Q6.md) | Cota candidata para mediciones conjuntas en cualquier región finita fija que contiene el registro. [Antecedentes y segunda prueba](investigaciones/Q6/README.md). |
 | [Estado y auditoría](AUDITORIA.md) | Qué se ha comprobado, errores corregidos, contratos pendientes y antecedentes |
 | [Código](verificar.py) · [Salida](resultados.txt) | Reconstrucción ejecutable de los controles finitos |
 
-La investigación nació de una pregunta sobre la persistencia de actividades colectivas en agentes artificiales. Los niveles I–VI estudian modelos clásicos. Q1–Q5 exploran modelos cuánticos por separado. No se han utilizado trazas internas de EIM-1 ni se infieren conciencia, intención o selección biológica. Cada cambio de regla introduce un modelo distinto. Las conclusiones no se acumulan automáticamente.
+La investigación nació de una pregunta sobre la persistencia de actividades colectivas en agentes artificiales. Los niveles I–VI estudian modelos clásicos. Q1–Q6 exploran modelos cuánticos por separado. No se han utilizado trazas internas de EIM-1 ni se infieren conciencia, intención o selección biológica. Cada cambio de regla introduce un modelo distinto. Las conclusiones no se acumulan automáticamente.
 
 ## Reproducción
 
@@ -31,7 +38,20 @@ python verificar.py > nueva_salida.txt
 diff -u resultados.txt nueva_salida.txt
 ```
 
-El programa no requiere red, GPU ni datos externos. Las aserciones deben estar activas. Las pruebas anteriores usan la semilla 42 y Q5 usa la 591. Las ejecuciones reconstruyen los ensayos de las notas, sin atribuirles la condición de artefactos originales ni de revisión externa.
+El programa no requiere red, GPU ni datos externos. Las aserciones deben estar activas. Las pruebas anteriores usan la semilla 42 y Q5 usa la 591 y Q6 la 692. Las ejecuciones reconstruyen los ensayos de las notas, sin atribuirles la condición de artefactos originales ni de revisión externa.
+
+### Controles adicionales de Q6
+
+Con NumPy y SymPy, desde la raíz y con las aserciones activas, se pueden reproducir los controles exactos y los dos lotes numéricos.
+
+```bash
+set -eo pipefail
+python comprobar_q6.py
+python investigaciones/Q6/verificar_covarianza.py | diff -u investigaciones/Q6/resultados.txt -
+python investigaciones/Q6/verificar_marcos.py | diff -u investigaciones/Q6/resultados_marcos.txt -
+```
+
+La búsqueda exploratoria opcional en `explorar_q6.py` requiere SciPy. Para compilar el manuscrito con referencias resueltas se ejecuta dos veces `pdflatex -output-directory=manuscrito manuscrito/Q6.tex`.
 
 ## Estado actual
 

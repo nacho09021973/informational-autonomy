@@ -459,10 +459,56 @@ def cota_cuantica():
     print('Q5. 9 controles matriciales y 24 enumeraciones de VI-C.')
 
 
+def lectura_ampliada():
+    """Q6. Proyecciones complejas, desfasajes y lectura de ambas pistas."""
+    rng = np.random.default_rng(692)
+    for n, r in [(4, 2), (8, 2), (12, 3), (16, 2), (6, 5)]:
+        a = r/n
+        identity = np.eye(n)
+        P = np.diag([1.]*r + [0.]*(n-r))
+        def K(M):
+            return a*(1-a)*(P@M+M@P) + a*a*(M-identity+P)
+        for _ in range(12):
+            states = []
+            for law in range(2):
+                U, _ = np.linalg.qr(rng.normal(size=(n,n))+1j*rng.normal(size=(n,n)))
+                vals = np.diag(U.conj().T@P@U).real
+                states.append((U*vals)@U.conj().T)
+            eig, vec = np.linalg.eigh(states[1]-states[0])
+            W = vec[:, eig > 0]
+            M = W@W.conj().T
+            for B, F in zip((M, identity-M), states):
+                for u in (0., a, 1., rng.random()):
+                    D = a*a*(1-u)+(1-a)**2*u
+                    H = u*B+a*a*(1-u)/D*(P-u*identity)-K(B)
+                    X = D*B-a*(1-a)*P+a*(u-a)*identity
+                    assert np.linalg.norm(H-X@X/D) < 1e-13
+                vals, U = np.linalg.eigh(F)
+                h = a*a*(1-vals)/(a*a+(1-2*a)*vals)
+                assert abs(np.trace((P-F)@((U*h)@U.conj().T))) < 1e-13
+                assert np.trace(B@F-K(B)).real >= -1e-13
+            assert np.linalg.norm(K(M)+K(identity-M)-2*a*P+a*a*identity) < 1e-13
+            assert .5-np.abs(eig).sum()/(4*r) >= a/2-1e-13
+
+    # x contiene los controles iniciales desde 1-t hasta m-1.
+    # Se observan x_1(t),...,x_m(t) y los m objetivos en ambas leyes.
+    for m in range(1, 5):
+        d = 2**m
+        for t in range(1, 7):
+            counts = np.zeros((2, d, d), dtype=int)
+            for x in product((0, 1), repeat=m+t-1):
+                visible = sum(x[i] << i for i in range(m))
+                y = sum((sum(x[i:i+t]) % 2) << i for i in range(m))
+                counts[0, visible, 0] += 1
+                counts[1, visible, y] += 1
+            assert np.minimum(*counts).sum()/(2*counts[0].sum()) == 1/(2*d)
+    print('Q6. 60 pares de desfasajes complejos y 24 lecturas ampliadas con controles visibles.')
+
+
 if __name__=='__main__':
     if not __debug__:
         raise RuntimeError('Ejecutar sin -O para conservar las aserciones')
     for prueba in (iniciales,toom,transporte,retorno,simetria,estimadores,regla184,historias,automatas,
-                   registros_cuanticos,identificabilidad_cuantica,cota_cuantica):
+                   registros_cuanticos,identificabilidad_cuantica,cota_cuantica,lectura_ampliada):
         prueba()
     print('OK. Controles finitos completados.')

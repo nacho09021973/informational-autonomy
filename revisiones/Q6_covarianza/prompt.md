@@ -1,0 +1,4 @@
+---
+Objetivo: refutar o verificar la segunda prueba de Q6 y la extensión matricial a n resultados. Audita prueba.md. El segundo documento sólo proporciona hipótesis y definiciones. Comprueba (A), (B), trazas con dimensiones distintas, positividad sin positividad completa, adjuntos, constantes óptimas y saturación, discriminación frente a exclusión, extracción de tiempos comunes, ejemplo de marginales y relación con el cuadrado. Busca el contraejemplo más pequeño posible. Resultado esperado: dictamen razonado por afirmación, separando error, laguna y precisión, con reparación si procede. Una ronda. Cierre al dictaminar si basta o identificar la obligación matemática pendiente. No evalúes prioridad ni código.
+---
+Fuente investigaciones/Q6/covarianza.md 8–187, revisiones/Q6/Q6.md 5–71 y CUANTICA.md 86–214. Herramientas 4a4fcca.

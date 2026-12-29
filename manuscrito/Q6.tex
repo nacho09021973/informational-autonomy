@@ -1,0 +1,268 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{174862}
+\usepackage[colorlinks=true,allcolors=ink,pdftitle={A Noncommutative Dubins-Pitman Inequality and the Limits of Internal Identification of Quantum Dynamics}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}INFORMATIONAL AUTONOMY\quad / \quad Q6}
+\fancyhead[R]{\small\sffamily Working paper \quad 29 December 2026}
+\fancyfoot[L]{\footnotesize\sffamily Research draft \quad / \quad Priority open}
+\fancyfoot[R]{\small\thepage}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\mat}{\mathbb M}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\parskip}{3pt}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink} A Noncommutative Dubins--Pitman Inequality\\[4pt]
+and the Limits of Internal Identification\\[4pt] of Quantum Dynamics\par}
+\end{center}
+\begin{abstract}
+How well can a finite register distinguish two laws of motion if the reader
+can also examine its surroundings? We prove sharp bounds on the scores
+of a joint measurement applied to transforms of a common effect. The
+constants coincide with those of the classical Dubins--Pitman inequality.
+For a reversible infinite chain, prepare $m$ qubits in a common pure state
+and leave the rest in the product tracial state. For any fixed finite
+readout region containing the register, the least achievable limit superior
+of the optimal binary error is $2^{-(m+1)}$. A common sequence of time
+differences connects the matrix inequality to single-time measurements.
+A translation-invariant circuit attains the bound.
+\end{abstract}
+
+\section{The matrix problem}
+Dubins and Pitman \cite{dp} bounded the expected maximum of $n$ conditional
+expectations of one random variable in $[0,1]$. The conditioning fields need
+not be nested. For two conditional probabilities with mean $a$, this gives
+an expected absolute difference at most $2a(1-a)$ \cite[Cor.~2.5]{bp}.
+A quantum reader can choose a collective measurement even when the candidate
+outputs have no common eigenbasis. The score of this measurement provides
+a precise replacement for pointwise selection.
+
+Write $\mat_d$ for complex $d\times d$ matrices, $\tau_d=\tr/d$ and
+$\langle A,B\rangle_d=\tau_d(A^*B)$. We suppress dimension subscripts
+when unambiguous. An effect satisfies $0\le P\le I$.
+\begin{thm}[Sharp measurement bounds]\label{main}
+Fix an effect $P\in\mat_d$, $a=\tau_d(P)$, and $n\ge2$.
+Let $T_i:\mat_d\to\mat_{k_i}$ be positive unital linear maps preserving
+normalized traces. For any positive operators $M_i$ in $\mat_d$ summing to
+$I$, the score $X=\sum_i\tau_{k_i}(T_i(P)T_i(M_i))$ satisfies
+\begin{equation}\label{bounds}
+\boxed{\displaystyle
+\frac{a^2}{1+(n-2)(1-a)}\le X\le\frac{a(n-a)}{1+(n-2)a}.}
+\end{equation}
+Both constants are optimal over finite dimensions at each fixed $a,n$.
+\end{thm}
+The maps may have different output dimensions. The adjoints below always
+use normalized traces. In particular $F_i=T_i^*T_i(P)$ lies in the common
+input algebra and $X=\sum_i\tau_d(F_iM_i)$.
+
+\newpage
+\section{Proof and sharpness}
+\begin{lem}[One map]\label{one}
+For effects $P,M$ and a map $T$ as in Theorem~\ref{main}, set
+\[
+z=\tau(PM),\qquad x=\tau(T(P)T(M)),\qquad
+y=\tau(T(I-P)T(I-M)).
+\]
+Then $|z-x|\le\sqrt{xy}$.
+\end{lem}
+\begin{proof}
+Choose an orthonormal eigenbasis $(e_j)$ of $T(P)$ and define states
+$\omega_j(B)=\langle e_j,T(B)e_j\rangle$. Put $u_j=\omega_j(P)$
+and $v_j=\omega_j(M)$. Applying Cauchy--Schwarz in each state to the
+centered effects, and using $P^2\le P$ and $M^2\le M$, gives
+\[
+|\omega_j(PM)-u_jv_j|
+\le\sqrt{u_jv_j}\sqrt{(1-u_j)(1-v_j)}.
+\]
+The mean of $\omega_j(PM)$ is $z$ by trace preservation. In this basis
+the means of $u_jv_j$ and $(1-u_j)(1-v_j)$ are exactly $x$ and $y$.
+The triangle inequality followed by Cauchy--Schwarz for the uniform
+average proves the claim. Only $T(P)$ was diagonalized.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Apply Lemma~\ref{one} to each pair $P,M_i$ with its own map $T_i$.
+Since $\sum_i z_i=a$ and $\sum_i y_i=n(1-a)-1+X$, another
+Cauchy--Schwarz inequality gives
+\[
+(a-X)^2\le\left(\sum_i\sqrt{x_i y_i}\right)^2
+\le X\big[n(1-a)-1+X\big].
+\]
+Cancel $X^2$ to obtain the lower bound. Replacing $P$ by $I-P$ sends
+$(a,X)$ to $(1-a,1-X)$, giving the upper bound.
+
+For sharpness take rational $0<a<1$ and partition a finite uniform space
+into $A$ of mass $a$ and $n-1$ equal parts $B_j$ of its complement.
+Use $P=1_A$ and the classical construction of \cite[Example~1]{dp}.
+One map keeps the diagonal, and each other map averages the diagonal
+on $A\cup B_j$ and separately on its complement, omitting empty blocks.
+These maps are self-adjoint idempotents. Select the first index on $A$
+and the index for $B_j$ on that part. The score is
+\[
+a+(1-a)\frac{a}{a+(1-a)/(n-1)}
+=\frac{a(n-a)}{1+(n-2)a}.
+\]
+Complementation yields lower extremizers. For irrational $a$, take rational
+$r\downarrow a$ and rescale the upper extremizer of mean $r$ by $a/r$.
+Linearity and continuity give the supremum, and complementation the
+infimum. The endpoints are immediate.
+\end{proof}
+This proves dimension-independent sharpness. It does not assert attainment
+in each fixed matrix size.
+
+\newpage
+\section{The outputs seen by the reader}
+By trace duality $T_i^*$ is positive, unital and normalized-trace preserving.
+Thus each $F_i$ is an effect of trace $\tau_d(F_i)=a$. A trace-preserving
+conditional expectation onto a subalgebra is an orthogonal projection
+for the tracial inner product, so in that case $F_i=T_i(P)$. For general
+maps the adjoint matters. Two unitary conjugations can send one pure state
+to orthogonal states, whereas each conjugation followed by its adjoint
+returns the input.
+
+\paragraph{Decision errors.}
+For $a>0$, use ordinary density matrices $\rho_i=F_i/(da)$ with equal
+priors. The same number $X/(na)$ is the success probability when outcome
+$i$ names the state and the failure probability when it excludes that
+state \cite[Eq.~(3)]{exclusion}. Optimizing the two tasks separately gives
+\[
+p_{\rm discr}\ge\frac{a(n-1)^2}{n[1+(n-2)a]},\qquad
+p_{\rm excl}\ge\frac{a}{n[1+(n-2)(1-a)]}.
+\]
+For two outcomes, selecting the positive spectral subspace of $F_1-F_2$
+gives $\max X=a+\tau_d(|F_1-F_2|)/2$. Consequently
+\begin{equation}
+\tau_d(|F_1-F_2|)\le 2a(1-a).
+\end{equation}
+
+\paragraph{Relation to measurement frames.}
+Fix $P$ and one map $T:\mat_d\to\mat_k$. Let $Q_j$ be the rank-one
+projections of an eigenbasis of $T(P)$. Then $A_j=T^*(Q_j)$ sum to $I$
+and have ordinary trace $d/k$. Since the corresponding eigenvalue is
+$k\tau_d(PA_j)$, we obtain the action of Scott's frame superoperator
+\cite[Eq.~(31)]{scott} on this input.
+\[
+T^*T(P)=\sum_j A_j\frac{\tr(PA_j)}{\tr(A_j)}.
+\]
+The measurement can depend on $P$. Conversely, for any equal-trace
+measurement $(A_j)$, the diagonal map with entries
+$\tr(BA_j)/\tr(A_j)$ satisfies the hypotheses and realizes this formula
+for all $B$. In the terminology of \cite[Eqs.~(22)--(24)]{height},
+$d\max X$ is the height of the output matrices $F_i$. This differs from taking the
+height of the superoperators themselves.
+
+\paragraph{Why the spectra alone do not suffice.}
+For Pauli matrices $X_0,Z_0$ put $P=(I+(X_0+Z_0)/\sqrt2)/2$.
+Dephasing by $B\mapsto(B+WBW)/2$ for $W=X_0,Z_0$ gives two
+noncommuting outputs $(I+W/\sqrt2)/2$. The maps commute. The normalized
+trace norm of their difference in (2) is $1/2$. Both spectral distributions put equal
+weight on $\ell=(1-1/\sqrt2)/2$ and $1-\ell$. If two classical posteriors
+of the same event had these marginals, each threshold decision at $1/2$
+would err with probability $\ell$. Disagreement implies at least one error.
+Their expected absolute difference is therefore at most
+$2\ell/\sqrt2=(\sqrt2-1)/2<1/2$.
+
+\newpage
+\section{Single-time identification on an infinite chain}
+Consider identical finite-dimensional cells on $\mathbb Z$ with product
+normalized trace $\tau$. A law is a translation-invariant automorphism
+of the quasi-local algebra with bounded propagation radius in both
+directions. We use the direction that evolves densities. These laws
+preserve $\tau$ because the restriction of any tracial state to a local
+full matrix algebra is its normalized trace.
+
+Prepare one designated qubit in each of $m\ge1$ consecutive cells jointly
+in the same pure state $v$ under both hypotheses. Leave all other factors
+in the product tracial state. Write $P=|v\rangle\langle v|\otimes I$
+and $a=\tau(P)=2^{-m}$. Under law $\alpha_i$, the probability of effect
+$M$ at time $t$ is $\tau(M\alpha_i^t(P))/a$. The reader knows $t$ and
+measures a fixed finite set $R$ of cells containing the register once.
+There are no intermediate interventions. Let $p^*(t;R)$ be the minimum
+error for two equally likely laws.
+\begin{thm}\label{dynamic}
+Allowing finite auxiliary tracks in each cell, for every such $R$,
+\[
+\inf_{\alpha_0,\alpha_1,v}\ \limsup_{t\to\infty}p^*(t;R)=2^{-(m+1)}.
+\]
+Each pair acts on the same chain and is fixed for all times.
+\end{thm}
+\begin{proof}[Proof of Theorem~\ref{dynamic}]
+Each $\alpha_i$ induces a unitary $U_i$ on the tracial Hilbert space
+obtained by completing local matrices in the norm defined by $\|B\|_2^2=\tau(B^*B)$.
+This space is separable. By diagonal extraction of matrix coefficients
+on a countable dense set and uniform boundedness, there are increasing
+integers $n_j$ with $(U_0\oplus U_1)^{n_j}$ converging in the weak operator
+topology to $S_0\oplus S_1$.
+
+For both laws form one tuple of the images of a Hermitian basis of $R$
+and of $P$ at $n_j$, and subtract its weak limit. The resulting bounded
+weakly null sequence has a subsequence whose $k$th term has inner products
+of modulus at most $1/k$ with each earlier term. Expanding the squared norm of the average gives
+$\|\frac1N\sum_{k\le N}z_{j_k}\|^2=O(N^{-1})$, where $z_j$ denotes
+the centered tuple. Hence
+\[
+T_{i,N}(B)=N^{-1}\sum_{k=1}^N\alpha_i^{n_{j_k}}(B)
+\longrightarrow S_i B\quad\text{in norm 2}
+\]
+on the readout algebra. Each average is positive, unital and trace preserving, with finite joint support by locality. For $M_0+M_1=I$ with $M_i$
+the effect of an error under law $i$, Theorem~\ref{main} gives
+\begin{equation}\label{limit}
+\sum_{i=0}^1\langle S_iM_i,S_iP\rangle
+=\lim_N\sum_{i=0}^1\tau(T_{i,N}(M_i)T_{i,N}(P))\ge a^2 .
+\end{equation}
+\newpage
+\noindent\textit{Passage to individual times.}
+For each fixed $B$ and either law, unitarity yields
+\[
+\lim_{k\to\infty}\lim_{l\to\infty}
+\langle B,U_i^{n_l-n_k}P\rangle
+=\lim_{k\to\infty}\langle U_i^{n_k}B,S_iP\rangle
+=\langle S_i B,S_i P\rangle .
+\]
+For each $k$ choose $l(k)>k$ with $t_k=n_{l(k)}-n_k\ge k$ so that
+the inner limit is approximated within $1/k$ simultaneously for the
+finite basis of $R$ and both laws. Both reduced density matrices then
+converge in trace norm along these same times. The inequality
+$|\tr(MD)|\le\|D\|_1$ for effects makes convergence of the error uniform
+over the measurements. Thus \eqref{limit} bounds the limiting optimized
+error from below by $a^2/(2a)=a/2$, proving the lower bound on the
+limit superior.
+
+\noindent\textit{Attainment.}
+Take qubit tracks $x,y,z$, with the prepared $y_1,\ldots,y_m$ in
+$0^m$. Both laws shift $x$ right and $z$ left. Swap $x_i$ with $z_i$
+in each cell, then $z_i$ with $x_{i+1}$ on every bond. The opposite
+shifts give a finite-depth implementation consistent with the index
+criterion in \cite[Thm.~9]{gnvw}. Only the second law then applies a
+controlled NOT from $x_i$ to $y_i$ in each cell. All inputs are diagonal.
+Under the first law the register stays zero. Under the second,
+$y_i(t)=\bigoplus_{r=1}^t x_{i-r}(0)$. For $t\ge1$, the bit $x_{i-1}(0)$
+is absent from all earlier rows, so the $m$ parities are independent and
+uniform. Declaring the first law exactly on the all-zero outcome has
+error $2^{-(m+1)}$ for every positive time, even when the reader ignores
+all additional cells.
+\end{proof}
+
+\paragraph{Scope.}
+The result allows any fixed finite $R$. A growing window, a history of
+measurements and autonomous implementation of the optimal reader are
+outside the proof. Extra cells may help for a particular pair of laws.
+This AI-assisted draft has not undergone human peer review. Bibliographic priority remains open.
+
+\begingroup\small
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
+\bibitem{dp} L. E. Dubins and J. Pitman. \href{https://doi.org/10.1007/BF00538887}{A maximal inequality for skew fields}. Z. Wahrscheinlichkeitstheorie verw. Gebiete 52, 219--227 (1980).
+\bibitem{bp} K. Burdzy and J. Pitman. Bounds on the probability of radically different opinions. \arx{1903.07773}.
+\bibitem{exclusion} S. Bandyopadhyay, R. Jain, J. Oppenheim and C. Perry. Conclusive exclusion of quantum states. \arx{1306.4683}.
+\bibitem{scott} A. J. Scott. Tight informationally complete quantum measurements. \arx{quant-ph/0604049}.
+\bibitem{height} T. Heinosaari, M. A. Jivulescu and I. Nechita. Order preserving maps on quantum measurements. \arx{2202.00725}.
+\bibitem{gnvw} D. Gross, V. Nesme, H. Vogts and R. F. Werner. Index theory of one dimensional quantum walks and cellular automata. \arx{0910.3675}.
+\end{thebibliography}
+\endgroup
+\end{document}

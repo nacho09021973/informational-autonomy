@@ -237,6 +237,8 @@ la hipótesis de red infinita, explicita el circuito y deriva el caso finito.
 La revisión de IA no equivale a arbitraje humano. Véase el
 [contraste bibliográfico](ANTECEDENTES_Q5.md).
 
+[Q6](Q6.md) estudia la lectura conjunta del registro y una región finita fija del entorno.
+
 ## Reproducción
 
 Ejecutar **python verificar.py** desde la raíz con NumPy y sin optimización. Las funciones **registros_cuanticos** e **identificabilidad_cuantica** comprueban Q1–Q4. Q2 ensaya 288 inversiones y cuatro entradas durante 100 pasos. Q4 contrasta las dos formas del canal y su idempotencia sobre las 16 unidades matriciales. Las identidades analíticas anteriores son exactas. Los controles de matrices complejas usan tolerancia absoluta de $10^{-13}$ y rango numérico de NumPy. Para Q5, **cota_cuantica** comprueba la desigualdad del paso 1 mediante el promedio adjunto y enumera las entradas de VI-C para uno a cuatro cúbits y uno a seis pasos. También comprueba los intercambios y el retorno en anillos sobre una base binaria. Los ensayos finitos no demuestran las afirmaciones para todo tiempo.

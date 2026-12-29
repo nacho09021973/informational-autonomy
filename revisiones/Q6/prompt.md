@@ -1,0 +1,4 @@
+---
+Objetivo: auditar la validez matemática del teorema Q6. Intenta refutarlo y busca el primer paso injustificado. Se adjunta Q5 como contexto de hipótesis y saturación. Verifica independientemente la identidad (1), la compresión y cancelación sin conmutatividad, la extracción simultánea del idempotente, el cálculo funcional en los aproximantes, los límites y la optimización dependiente del tiempo. Comprueba los cuantificadores sobre regiones y reglas. Resultado esperado: dictamen motivado por paso, distinguiendo errores, lagunas y precisiones expositivas. Si hay un defecto, aporta contraejemplo o reparación si puedes. Una ronda. Cierre al dictaminar si la prueba basta o identificar la obligación matemática pendiente. No evalúes prioridad ni código.
+---
+Q6.md y CUANTICA.md líneas 86–214. Herramientas 4a4fcca.
