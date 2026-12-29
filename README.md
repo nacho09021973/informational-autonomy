@@ -26,6 +26,7 @@ Borrador en inglés sin arbitraje humano ni reivindicación de prioridad. Las do
 | [Q6 · Lectura ampliada](Q6.md) | Cota candidata para mediciones conjuntas en cualquier región finita fija que contiene el registro. [Antecedentes y segunda prueba](investigaciones/Q6/README.md). |
 | [E1 · Reconstrucción de la estructura](investigaciones/estructura/README.md) | Redes indistinguibles desde una celda y reconstrucción autónoma con un reflector. Modelo finito separado de Q6. |
 | [E2 · Preparación local](investigaciones/estructura/E2/README.md) | Reconstrucción probabilística en redes finitas con entorno tracial, coste local y colisiones. |
+| [E3 · Predicción y geometría](investigaciones/estructura/E3/README.md) | Aprendizaje por error y redes de igual tamaño indistinguibles bajo toda política. |
 | [Estado y auditoría](AUDITORIA.md) | Qué se ha comprobado, errores corregidos, contratos pendientes y antecedentes |
 | [Código](verificar.py) · [Salida](resultados.txt) | Reconstrucción ejecutable de los controles finitos |
 
