@@ -38,4 +38,6 @@ V-E/G. Estados, pares, serie corta, serie ampliada 3 729 2916 17496
 V-E/G. Estados, pares, serie corta, serie ampliada 4 65536 262144 1572864
 Q1-Q2. Cuatro registros conservados. Casos de inversión del portador 288
 Q3-Q4. Rangos 7 y 16. Error óptimo en el registro, base 1/2, superposición 3/8
+Q5. Circuito y retorno a 2L pasos para ambas leyes en anillos de L=1 a 8.
+Q5. 9 controles matriciales y 24 enumeraciones de VI-C.
 OK. Controles finitos completados.

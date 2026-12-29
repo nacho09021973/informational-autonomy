@@ -407,10 +407,62 @@ def identificabilidad_cuantica():
     print('Q3-Q4. Rangos 7 y 16. Error óptimo en el registro, base 1/2, superposición 3/8')
 
 
+def cota_cuantica():
+    """Q5. Desigualdad finita para todos los efectos y saturación de VI-C."""
+    rng = np.random.default_rng(591)
+    for d in (2, 4, 8):
+        v = rng.normal(size=d) + 1j*rng.normal(size=d)
+        v /= np.linalg.norm(v)
+        P = np.outer(v, v.conj())
+        # Entorno de dimensión 2. El promedio adjunto da todos los efectos a la vez.
+        for n in (1, 2, 7):
+            Z = rng.normal(size=(2*d, 2*d)) + 1j*rng.normal(size=(2*d, 2*d))
+            U, _ = np.linalg.qr(Z)
+            powers = [np.linalg.matrix_power(U, k*k) for k in range(n)]
+            A = sum(V @ np.kron(P, np.eye(2)) @ V.conj().T for V in powers)/n
+            R = sum(V.conj().T @ A @ V for V in powers)/n
+            rho = R.reshape(d, 2, d, 2).trace(axis1=1, axis2=3)/2
+            assert abs(np.trace(rho)-1) < 1e-13
+            assert np.linalg.eigvalsh(rho-P/d).min() >= -1e-13
+
+    for m in range(1, 5):
+        d = 2**m
+        for t in range(1, 7):
+            counts = np.zeros(d, dtype=int)
+            for x in product((0, 1), repeat=m+t-1):
+                y = [0]*m
+                for step in range(t):
+                    for i in range(m):
+                        y[i] ^= x[t-1-step+i]
+                counts[sum(bit << i for i, bit in enumerate(y))] += 1
+            assert np.all(counts == 2**(t-1))
+            assert counts[0]/(2*counts.sum()) == 1/(2*d)
+    # Circuito lineal sobre F_2. Cada fila es una entrada de la base canónica.
+    for L in range(1, 9):
+        basis = np.eye(3*L, dtype=np.uint8).reshape(3*L, 3, L)
+        for law in (0, 1):
+            state = basis.copy()
+            x, y, z = state.transpose(1, 0, 2)
+            for step in range(2*L):
+                x[:], z[:] = z.copy(), x.copy()
+                for i in range(L):
+                    j = (i+1) % L
+                    z[:, i], x[:, j] = x[:, j].copy(), z[:, i].copy()
+                if law:
+                    y ^= x
+                if step == 0:
+                    assert np.array_equal(x, np.roll(basis[:, 0], 1, axis=1))
+                    assert np.array_equal(z, np.roll(basis[:, 2], -1, axis=1))
+                    assert np.array_equal(y, basis[:, 1] ^ (law*x))
+            assert np.array_equal(state, basis)
+    print('Q5. Circuito y retorno a 2L pasos para ambas leyes en anillos de L=1 a 8.')
+    print('Q5. 9 controles matriciales y 24 enumeraciones de VI-C.')
+
+
 if __name__=='__main__':
     if not __debug__:
         raise RuntimeError('Ejecutar sin -O para conservar las aserciones')
     for prueba in (iniciales,toom,transporte,retorno,simetria,estimadores,regla184,historias,automatas,
-                   registros_cuanticos,identificabilidad_cuantica):
+                   registros_cuanticos,identificabilidad_cuantica,cota_cuantica):
         prueba()
     print('OK. Controles finitos completados.')
