@@ -1,6 +1,6 @@
 # E1 · Qué geometría puede reconstruir un registro interno
 
-29 de diciembre de 2026. Dos proposiciones candidatas sin revisión independiente.
+29 de diciembre de 2026. Dos proposiciones candidatas. [Revisión conjunta de Claude Opus 5.6](../../revisiones/E1_E2/informe_opus.md) sobre la [versión enviada](../../revisiones/E1_E2/E1_README.md). Sin arbitraje humano.
 [Programa](verificar.py) · [Salida](resultados.txt) · [Contrato anterior](../../Q6.md).
 
 **Pregunta.** ¿Pueden los registros de una parte de un universo reversible
@@ -161,7 +161,7 @@ $$
 N=p/2,\qquad k=(q/2)^{-1}\pmod{p/2}.
 $$
 
-El programa escribe $N(B+1)+k$ y usa cero para lecturas inválidas.
+El programa escribe $N(B+1)+k$ y usa cero si fallan sus comprobaciones aritméticas. Fuera de las trayectorias previstas no valida todas las restricciones de la familia.
 Para las dos redes de 37 celdas los pares $(p,q)$ son $(74,38)$ y
 $(74,62)$. A partir del par decodificado se reconstruyen todas las
 aristas espaciales y temporales de esta familia usando la órbita de
@@ -177,10 +177,10 @@ al menos $(B+1)^2$ valores. El tamaño local depende de $B$.
 
 ## 4. Interpretación y límites
 
-La comparación puede hacerse con las mismas cintas y relojes manteniendo
+Para la preparación y la lectura en la base computacional de E1b, la comparación puede hacerse con las mismas cintas y relojes manteniendo
 el lanzador en cero y sin acceso para activarlo. Los dos registros sólo
 siguen sus respectivas pistas y la respuesta no retroactúa sobre ellas.
-En ese protocolo los pulsos positivos vuelven cada $N$ pasos y no hay
+La puerta que combina ambas cintas impide trasladar directamente a esta extensión la prueba de E1a para instrumentos coherentes. En ese protocolo los pulsos positivos vuelven cada $N$ pasos y no hay
 retornos negativos. La distinción aparece al permitir una operación remota
 que depende de que las dos pistas pasen por el mismo lugar. Si se permite
 activar el lanzador, ya no vale la restricción de E1a a operaciones
@@ -198,6 +198,8 @@ En particular, E1b no supera la cota de Q6. Cambian la preparación, el
 tamaño de la red y el criterio temporal. El reloj y las cintas requieren
 inicialización. Queda abierta la cuestión de cuánto de esa preparación
 distribuida se puede sustituir por recursos exclusivamente locales.
+
+[E2](E2/README.md) aborda esta cuestión con error controlado y una arquitectura auxiliar que depende de la cota de tamaño.
 
 ## 5. Antecedentes y verificación
 

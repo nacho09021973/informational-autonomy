@@ -1,6 +1,6 @@
 # Revisiones ciegas
 
-Las carpetas Q5, Q6 y Q6_covarianza conservan los documentos enviados,
+Las carpetas Q5, Q6, Q6_covarianza y E1_E2 conservan los documentos enviados,
 el encargo, el estado, el diagnóstico y el informe con su procedencia.
 Herramientas `4a4fcca`. El registro bruto `opus.json` contiene metadatos de
 sesión y se conserva en local. Su SHA-256 figura en cada informe.

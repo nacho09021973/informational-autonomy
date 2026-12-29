@@ -1,0 +1,803 @@
+IMPORTANT: you have no tools in this session: no code execution, no terminal, no files, no file search, no web. Do not emit tool calls of any kind and do not look for further files: everything you will receive is in this message. Write your answer directly.
+
+Objetivo: revisión matemática adversarial conjunta de E1 y E2. Intenta refutar las afirmaciones más fuertes, en particular que la arquitectura permite reconstruir la geometría sin suministrar la respuesta de antemano. Distingue parámetros desconocidos, información estructural previa y recursos de preparación. ¿Se identifica un grafo físico, una familia etiquetada o sólo el cableado de un aparato auxiliar? ¿Hay circularidad o se cambian las operaciones permitidas entre los resultados?
+Comprueba E1a incluso con instrumentos adaptativos, la no isomorfía y el crecimiento, E1b y E2, la homogeneidad y reversibilidad, reloj, entradas en estado tracial, colisiones, error exacto, cotas de recursos, dominio de la imposibilidad clásica y orden de cuantificadores. Contrasta por inspección los dos programas y sus salidas con las pruebas. No supongas que se ejecutaron correctamente. No uses herramientas.
+Resultado esperado: dictamen razonado por proposición y por programa con el menor contraejemplo posible, separación entre fallos, lagunas, precisiones y límites interpretativos, y reparación mínima si procede. Una ronda. Cierre al dictaminar exactamente qué queda justificado y qué obligación, si alguna, sigue pendiente. No evalúes prioridad bibliográfica.
+
+=== DOCUMENT 1: E1_README.md ===
+
+# E1 · Qué geometría puede reconstruir un registro interno
+
+29 de diciembre de 2026. Dos proposiciones candidatas sin revisión independiente.
+[Programa](verificar.py) · [Salida](resultados.txt) · [Contrato anterior](../../Q6.md).
+
+**Pregunta.** ¿Pueden los registros de una parte de un universo reversible
+determinar a la vez su dinámica y qué grados de libertad comparten un lugar?
+Hay que especificar qué puede hacer esa parte y qué diferencias cuentan como
+físicas. Aquí la geometría es el grafo mínimo de influencias de un paso entre
+celdas y su repetición en el tiempo discreto. No se presupone una métrica
+continua, ni se afirma reconstruir una geometría lorentziana.
+
+**Resultado.** Una celda con control local completo puede visitar mediante
+sus señales todos los factores de la red y aun así ignorar cómo se agrupan
+en celdas. En una extensión que permite instalar un reflector, un registro
+interno reconstruye el tamaño de la red y la regla de transporte en una
+familia concreta. El precio incluye memoria, sincronización y preparación
+distribuida. Las dos afirmaciones corresponden a recursos distintos.
+
+## 1. Qué se mantiene fijo
+
+En $N$ celdas numeradas para el análisis por $x\in\mathbb Z/N\mathbb Z$
+hay cuatro pistas de cúbits, identificables en el laboratorio de origen.
+Una evolución traslada el contenido de cada pista por su salto
+
+$$
+(A_+,A_-,B_+,B_-)\quad\longmapsto\quad(+1,-1,+k,-k).
+$$
+
+Esto significa que el factor $(x,j)$ va a $(x+s_j,j)$.
+Tomamos $N\ge5$, $2\le k\le N-2$ y $\gcd(k,N)=1$. No se mezclan las
+pistas durante el transporte. La regla es homogénea, reversible y unitaria.
+El lector conoce la familia y los nombres locales de las pistas. Desconoce
+$k$ y no recibe un mapa. La etiqueta 0 designa su posición.
+
+Definimos una arista si cambiar una entrada de la primera celda puede
+cambiar una salida de la segunda al paso siguiente. En este ejemplo las
+aristas son recíprocas y el grafo simple $G_{N,k}$ tiene vecinos
+$x\pm1,x\pm k$. No se añaden aristas inactivas. La regla tiene radio uno
+en ese grafo. En el anillo auxiliar de salto uno, su radio depende de $k$.
+
+Se identifican descripciones que sólo renombran celdas y cambian bases
+dentro de ellas preservando la interfaz. Tales cambios preservan el grafo
+de influencias. Si se permite reagrupar arbitrariamente factores de celdas
+diferentes, cambia la pregunta. Precisamente esa libertad causa la ambigüedad.
+
+## 2. Una sola celda no identifica la estructura
+
+**Proposición E1a.** Para el mismo $N$, cualesquiera dos saltos admisibles
+$k,h$ dan las mismas estadísticas para todo protocolo finito en el origen.
+El entorno inicial puede estar en el producto tracial o completamente en
+ceros. Se permiten ancillas locales, operaciones coherentes, mediciones
+adaptativas y memoria. No hay actuadores en otras celdas.
+
+**Prueba.** La permutación $W$ deja las dos pistas $A$ intactas y lleva
+cada factor $(x,B_\pm)$ a $(hk^{-1}x,B_\pm)$, con inversa modular.
+Fija punto por punto el álgebra completa del origen y satisface
+
+$$
+WU_k=U_h W,
+$$
+
+pues $hk^{-1}(x\pm k)=hk^{-1}x\pm h$. Los estados iniciales especificados
+coinciden bajo esta permutación, incluso si el origen comparte entrelazamiento
+con una memoria local. Extendemos $W$ por la identidad en esa memoria.
+Cada rama de un instrumento en el origen conmuta con la conjugación por
+$W$. Por inducción, tras la misma historia las matrices sin normalizar de
+cada rama siguen conjugadas, y sus trazas coinciden. Esto da igualdad de la
+distribución conjunta de cualquier registro permitido. Con dos hipótesis
+equiprobables, el error óptimo es $1/2$ para cualquier duración. La prueba
+también cubre un controlador autónomo que sólo actúa en el origen.
+
+Cada salto es invertible módulo $N$, por lo que toda pista recorre todas
+las celdas exactamente una vez por periodo. Cada factor inicial llega al
+lector y cada pista lanzada desde el lector retorna tras $N$ pasos.
+Esto excluye la explicación por un sector que nunca llega al origen.
+Falta información sobre la coincidencia espacial de pistas distintas.
+$W$ es una equivalencia global de las dinámicas como operadores abstractos.
+La diferencia identificable en principio es la estructura local conjunta.
+
+### Dos geometrías verificables
+
+Para $N=37$, las reglas $k=2$ y $k=6$ cumplen las hipótesis.
+
+| Invariante | Salto 2 | Salto 6 |
+|---|---:|---:|
+| Grado | 4 | 4 |
+| Periodo de cada pista | 37 | 37 |
+| Triángulos que contienen el origen | 3 | 0 |
+| Celdas a distancia a lo sumo 2 | 9 | 13 |
+| Destinos de caminos de exactamente 3 pasos | 13 | 16 |
+
+Para el salto 2, entre los vecinos $-2,-1,1,2$ hay tres pares adyacentes.
+Para el salto 6 ninguna diferencia entre vecinos es un salto admisible.
+Incluso en el grafo dirigido por capas $(x,t)\to(x+s_j,t+1)$, la tercera
+capa distingue las redes. Las sumas de tres saltos llenan $[-6,6]$ para
+$k=2$. Para $k=6$ son $u+6v$ con $|u|+|v|$ igual a 1 o 3. Hay 16 pares
+y no hay colisiones módulo 37, pues una relación no nula tiene longitud
+al menos 7. Esta cuenta permite reenviar una señal por otra pista en una
+celda intermedia. **Sin reenvíos**, la evolución libre desde una celda
+sólo llega a los cuatro destinos $3s_j$ en el tercer paso en ambos casos.
+
+La diferencia se extiende a escalas arbitrariamente grandes. Sea $L\ge6$
+par y $N=L^2+1$. Compárense los saltos 2 y $L$. Para $2r\le L$ las bolas
+de radio $r$ tienen tamaños respectivos
+
+$$
+4r+1,\qquad 1+2r(r+1).
+$$
+
+En el primer grafo se alcanzan todos los enteros entre $-2r$ y $2r$ sin
+envolver. En el segundo, el rombo $|u|+|v|\le r$ se proyecta por
+$(u,v)\mapsto u+Lv$. Una colisión daría una diferencia no nula de norma
+1 a lo sumo $L$, con $|\Delta u+L\Delta v|\le L^2<N$ y por tanto suma
+cero. La menor relación entera no nula de suma cero tiene norma $L+1$.
+Así se obtiene crecimiento lineal y cuadrático hasta radios que divergen.
+Son familias finitas. No se asigna dimensión continua a un grafo finito.
+
+## 3. Reconstrucción autónoma con un reflector generado desde el origen
+
+**Proposición E1b.** Conocida una cota $B\ge N$, existe una extensión
+local, homogénea y reversible que genera una marca desde el origen y deja
+escrito allí el par $(N,k)$ al paso $T=2B$. Las operaciones adicionales
+son las mismas para todas las hipótesis. No se facilita al decodificador
+la coordenada de otra celda.
+
+**Preparación.** Las cuatro pistas y los auxiliares de todas las celdas
+se preparan en cero salvo tres unos en el origen, en $A_+$, $B_+$ y el
+primer lugar de un lanzador. La red en blanco es un recurso extenso.
+La señal de salida se almacena en un registro de la propia cadena.
+
+**Un paso de la regla.** En todas las celdas se ejecutan las mismas etapas.
+
+1. Se transportan las cuatro pistas. En el lanzador de $T+1$ bits se
+   desplaza sólo el bit de índice 0 por la misma arista que $A_+$ y luego
+   se rotan localmente sus índices en una unidad hacia arriba.
+2. Si algún bit de índice 1 a $T$ del lanzador vale uno, se intercambian
+   los sentidos $+$ y $-$ en cada par de pistas. Desde el paso 1 hasta
+   el $T$ incluido, el único reflector ocupa la celda alcanzada por $A_+$
+   en su primer paso. El pulso de $A_+$ ya se refleja al llegar allí.
+3. Dos cintas circulares de $T$ bits rotan una posición y reciben por XOR
+   los valores de $A_+$ y $B_-$ en el bit 0. Un reloj local avanza módulo
+   $T+1$. Al llegar a $T$ se combina por XOR con la respuesta un código
+   calculado a partir de las cintas.
+
+Cada operación es una permutación, incluso fuera de la preparación
+indicada. La inversión deshace la escritura, el reloj, las cintas, la
+reflexión y el transporte en orden contrario. La extensión lineal es
+unitaria. El cálculo local puede definirse por tabla finita dependiente
+de $B$, sin restricción de complejidad de puertas dentro de la celda.
+
+**Decodificación.** Sea $r$ el único entero de 1 a $N-1$ con
+$rk\equiv1\pmod N$. En el origen el primer uno leído después del transporte
+en $B_-$ llega en $q=2r$. El de $A_+$ llega en $p=2N$. En efecto, el
+pulso $A_+$ se refleja en el paso 1, cruza el origen en sentido negativo
+en el 2, vuelve al reflector tras otros $N-1$ pasos, y tarda $N-1$ más
+en cruzar el origen en sentido positivo. Ninguna cinta ha sobrescrito
+su primera muestra en el instante $T$. La regla local calcula
+
+$$
+N=p/2,\qquad k=(q/2)^{-1}\pmod{p/2}.
+$$
+
+El programa escribe $N(B+1)+k$ y usa cero para lecturas inválidas.
+Para las dos redes de 37 celdas los pares $(p,q)$ son $(74,38)$ y
+$(74,62)$. A partir del par decodificado se reconstruyen todas las
+aristas espaciales y temporales de esta familia usando la órbita de
+$A_+$ como coordenada y el origen como referencia. Las etiquetas locales
+fijan una orientación. En una versión sin esas etiquetas habría que
+identificar también las simetrías correspondientes.
+
+El procedimiento produce una respuesta en un instante indicado por un
+reloj interno. No promete un registro eterno. Además de los cuatro cúbits
+de transporte se han usado por celda $T+1$ bits de lanzador, $2T$ bits
+de cintas, un reloj de $T+1$ estados y una respuesta binaria de capacidad
+al menos $(B+1)^2$ valores. El tamaño local depende de $B$.
+
+## 4. Interpretación y límites
+
+La comparación puede hacerse con las mismas cintas y relojes manteniendo
+el lanzador en cero y sin acceso para activarlo. Los dos registros sólo
+siguen sus respectivas pistas y la respuesta no retroactúa sobre ellas.
+En ese protocolo los pulsos positivos vuelven cada $N$ pasos y no hay
+retornos negativos. La distinción aparece al permitir una operación remota
+que depende de que las dos pistas pasen por el mismo lugar. Si se permite
+activar el lanzador, ya no vale la restricción de E1a a operaciones
+exclusivamente locales en el origen.
+
+La clasificación de ambos universos depende de qué se tiene por observable.
+Si todo reagrupamiento global que fija el puerto se considera un cambio
+de descripción, E1a caracteriza una equivalencia operacional. Si el acoplamiento
+local entre pistas es físicamente posible, E1b muestra cómo contrastar esa
+agrupación. Ambas proposiciones presuponen una arquitectura, una secuencia
+de pasos y una preparación. No deducen de la nada el espacio, el tiempo,
+la selección de observables ni la aparición espontánea del laboratorio.
+
+En particular, E1b no supera la cota de Q6. Cambian la preparación, el
+tamaño de la red y el criterio temporal. El reloj y las cintas requieren
+inicialización. Queda abierta la cuestión de cuánto de esa preparación
+distribuida se puede sustituir por recursos exclusivamente locales.
+
+[E2](E2/README.md) aborda esta cuestión con error controlado y una arquitectura auxiliar que depende de la cota de tamaño.
+
+## 5. Antecedentes y verificación
+
+[Bender, Fernández, Ron, Sahai y Vadhan, 2002, p. 1](https://www3.cs.stonybrook.edu/~bender/pub/pebble.pdf#page=1)
+ya estudian mapas de grafos dirigidos anónimos con puertos numerados,
+una cota de tamaño y una marca móvil. La idea de usar una marca para
+cartografiar tiene antecedentes. Aquí el reflector forma parte de una
+regla reversible autónoma especializada a dos generadores circulantes.
+No se reivindica prioridad. La cuestión sobre asignación de observables
+procede de la lectura de Stoica, 2612.41271v1.pdf, pp. 9–13 y 18–19.
+El contraste operacional no presupone su interpretación de la consciencia.
+
+Desde la raíz, con Python 3.9 o posterior y aserciones activas:
+
+```bash
+python investigaciones/estructura/verificar.py | diff -u investigaciones/estructura/resultados.txt -
+```
+
+El control recorre todos los saltos admisibles de 5 a 37 celdas, con
+la misma cota 37. Verifica la conjugación cable a cable para 2888 pares,
+simula las 360 reconstrucciones, invierte cada trayectoria y prueba la
+inversión en ambos sentidos sobre configuraciones adicionales con semilla
+41271. Comprueba los invariantes por enumeración directa. La igualdad
+para instrumentos cuánticos arbitrarios se justifica en la demostración,
+no se infiere de las simulaciones.
+
+=== DOCUMENT 2: E2_README.md ===
+
+# E2 · Reconstrucción con preparación exclusivamente local
+
+29 de diciembre de 2026. Resultado candidato sin revisión independiente.
+[Modelo E1](../README.md) · [Código](verificar.py) · [Resultados](resultados.txt)
+
+**Pregunta.** ¿Puede un registro de una celda recuperar la regla de transporte y
+la geometría sin preparar el resto del universo? Sí, con error arbitrariamente
+pequeño para una familia finita conocida si se permite ampliar la arquitectura
+local. Además hay una cota sobre la preparación que se aplica incluso a
+lectores cuánticos. Los dos resultados se refieren a una sola lectura.
+
+## 1. Contrato y coste mínimo
+
+Fijamos una cota $B\ge5$ y las hipótesis de E1
+$5\le N\le B$, $2\le k\le N-2$, $\gcd(k,N)=1$. Las celdas están
+en un anillo de $N$ posiciones y los desplazamientos disponibles son
+$\pm1,\pm k$. Los índices se definen usando la pista $+1$ y la orientación
+local de los puertos. El par $(N,k)$ determina qué celdas son vecinas y
+cómo se conectan dos capas temporales consecutivas. Se pide recuperar el
+par etiquetado, incluso si al olvidar los puertos dos grafos son isomorfos.
+
+La misma regla auxiliar funciona para todos los pares con la misma cota.
+El observador no recibe $N$, $k$ ni coordenadas. Se preparan $m$ cúbits
+en un estado puro común en el origen. Todo el resto, incluidos los factores
+no preparados de esa celda, empieza en el estado tracial producto.
+Se lee la misma interfaz local en un tiempo común. No se permiten
+intervenciones ni lecturas intermedias externas.
+
+**Cota general.** Sean $H$ las hipótesis equiprobables. Para cualquier
+evolución unitaria bajo cada hipótesis, incluso si cambian las dimensiones
+globales $D_i$, la matriz inicial satisface
+$\rho_i\le 2^m I/D_i$. El orden se conserva al evolucionar y al tomar
+la traza parcial. Por tanto en una interfaz común de dimensión $d$,
+$\rho_i^{\rm loc}\le 2^m I/d$. Para una decisión con efectos $M_i$,
+
+$$
+p_{\rm acierto}=\frac1H\sum_i\mathrm{Tr}(M_i\rho_i^{\rm loc})
+\le\frac{2^m}{Hd}\mathrm{Tr}\left(\sum_i M_i\right)
+\le\frac{2^m}{H}.
+$$
+
+Se permite una salida de rechazo, contada como error. Error a lo sumo
+$\delta$ para cada ley exige
+$m\ge\lceil\log_2(H(1-\delta))\rceil$. Con $B=37$, $H=360$ y
+$\delta=0.001$ se necesitan al menos 9 cúbits. Esto no establece que
+9 basten. Con preparación fija no puede mantenerse una probabilidad
+uniforme de acierto positiva al crecer sin límite el número de hipótesis
+en este protocolo. La medición y el reloj no pueden recibir información
+lateral sobre la hipótesis.
+
+## 2. Construcción interna
+
+Elegimos una longitud de etiqueta $b\ge1$. Cada celda contiene una etiqueta
+estacionaria de $b$ bits, un reloj y $T=4B+2$ posiciones de un circuito
+cíclico. Cada posición contiene un paquete con cuatro acumuladores y
+una respuesta. En el origen se preparan en cero **sólo** la etiqueta,
+el reloj y el paquete de posición cero. Una celda es una marca si su
+etiqueta entera vale cero. Los demás paquetes no se inicializan.
+
+En cada paso todas las posiciones avanzan una posición módulo $T$. El
+salto espacial de cada paquete depende de su posición anterior, de acuerdo
+con esta tabla. Las consultas se hacen en el destino después de cada salto.
+
+| Tramo | Pasos | Salto por paso | Operación en una marca |
+|---|---:|---:|---|
+| 1 | $B$ | $+1$ | Sumar $(1,j)$ a $(q,s)$ |
+| 2 | $B$ | $-1$ | Ninguna |
+| 3 | 1 | $+k$ | Ninguna |
+| 4 | $B$ | $-1$ | Sumar $(1,j)$ a $(p,w)$ |
+| 5 | $B$ | $+1$ | Ninguna |
+| 6 | 1 | $-k$ | Ninguna |
+
+En cada tramo de consulta, $j=1,\ldots,B$ es una constante de la
+posición del circuito. No hace falta sincronizar los relojes de la red.
+La permutación de posiciones y celdas es biyectiva. Las etiquetas sólo
+controlan sumas modulares reversibles. No se condiciona la dinámica a la
+presencia de un paquete vacío y los demás paquetes nunca se combinan con
+el de interés. Ésta es la razón por la que se admite el fondo tracial.
+
+Al terminar el último salto, cada paquete incorpora por XOR en su propio
+registro de respuesta una función de sus acumuladores. El reloj local
+avanza en uno módulo una potencia de dos mayor que $T$. El reloj del origen
+indica la primera lectura en $T$. El recorrido total tiene desplazamiento
+cero, de modo que el paquete preparado ha regresado a su posición inicial
+en el origen. La respuesta se calcula dentro del universo. La inversión
+deshace el XOR, las sumas y los transportes en orden inverso.
+La extensión lineal de la permutación sobre la base computacional es
+unitaria, homogénea, de radio uno en el grafo de E1. No se necesita
+entrelazamiento. Las operaciones locales pueden depender de $B$ y $b$.
+
+### Decodificación y probabilidad exacta
+
+Si sólo está marcado el origen, el primer recorrido detecta los múltiplos de
+$N$. El otro detecta los índices $j\equiv k\pmod N$ en $[1,B]$. Así
+
+$$
+q=\lfloor B/N\rfloor,\quad s=Nq(q+1)/2,\qquad
+p=1+\lfloor(B-k)/N\rfloor,\quad w=pk+Np(p-1)/2.
+$$
+
+Ambas cuentas son positivas. La función local calcula
+
+$$
+\widehat N=\frac{2s}{q(q+1)},\qquad
+\widehat k=\frac{w-\widehat N p(p-1)/2}{p}.
+$$
+
+Exige integridad, admisibilidad del par y las dos identidades de conteo
+para el par candidato. Rechaza con cero si fallan y en caso contrario
+escribe $(B+1)\widehat N+\widehat k$. Si hay cualquier marca adicional,
+la primera pasada la visita al menos una vez porque $B\ge N$. Entonces
+$q>\lfloor B/N\rfloor$ y las validaciones excluyen el par correcto.
+La lectura es correcta si y sólo si no hay otra marca.
+
+Los $N-1$ registros de etiqueta exteriores son independientes y cada uno
+da la marca con probabilidad $2^{-b}$. Por tanto el error de **este**
+decodificador, incluidos los rechazos, es
+
+$$
+\boxed{p_{\rm err}(N,k)=1-(1-2^{-b})^{N-1}\le(B-1)2^{-b}.}
+$$
+
+Basta elegir $b=\lceil\log_2((B-1)/\delta)\rceil$ para $0<\delta<1$.
+La independencia usada aquí es entre celdas distintas. Al visitar otra
+vez la misma celda se lee exactamente la misma etiqueta.
+
+### Recursos que se pagan
+
+Escribimos $c=\lceil\log_2(B+1)\rceil$,
+$s_0=\lceil\log_2(1+B(B+1)/2)\rceil$,
+$r=\lceil\log_2((B+1)^2)\rceil$ y $l=\lceil\log_2(T+1)\rceil$.
+Un paquete ocupa $D=2(c+s_0)+r$ bits. Las capacidades impiden
+desbordamientos en el paquete preparado. La suma modular sigue definida
+para todos los valores de entrada en los restantes.
+
+| Recurso | Expresión | $B=37$, $b=16$ |
+|---|---|---:|
+| Tiempo hasta la lectura | $4B+2$ | 150 |
+| Bits en un paquete | $D$ | 43 |
+| Bits preparados, todos en el origen | $b+D+l$ | 67 |
+| Bits físicos por celda | $b+TD+l$ | 6474 |
+| Error máximo | $1-(1-2^{-b})^{B-1}$ | 0,054917 % |
+
+Para error fijo se preparan $O(\log B)$ bits y la cota inferior también
+crece al menos como $\log B$ porque hay al menos un salto para cada
+$N$ impar entre 5 y $B$ (el salto 2). El coste físico por celda del
+ejemplo es $O(B\log B)$ para error fijo. No se ha construido una sola
+regla de alfabeto fijo que funcione para todos los tamaños.
+El programa de las pistas contiene conocimiento previo de la familia,
+pero ninguna tabla de la geometría verdadera.
+
+## 3. Contrastes adversariales
+
+**Colisión concreta.** Para $B=10$, la red $(10,3)$ con etiquetas de un
+bit y ceros únicamente en 0 y 5 produce exactamente $(2,15,2,11)$.
+La red $(5,3)$ marcada sólo en el origen produce el mismo registro.
+Ambas dan como resultado $(5,3)$. No todos los errores son rechazos.
+
+**Obstáculo clásico más general.** En una familia de permutaciones de
+configuraciones clásicas con un mismo alfabeto finito de tamaño $L$,
+supóngase que la regla sobre configuraciones espacialmente constantes es
+la misma para dos leyes del mismo tamaño y conserva dicha uniformidad.
+Esto ocurre aquí porque sólo cambian los destinos de las traslaciones.
+Condicionada a la letra inicial del origen, la probabilidad de que todas
+las demás letras la igualen es $L^{1-N}$ en el fondo tracial diagonal.
+En ese evento las dos historias locales son idénticas. Para esas dos
+hipótesis equiprobables y lectura pasiva del origen, el error de cualquier
+decisión es como mínimo $L^{1-N}/2$ si la preparación local es diagonal
+y común. Esto impide error cero bajo esas hipótesis, sin demostrar la
+optimalidad de la tasa de colisiones ni cubrir preparaciones coherentes
+generales.
+
+**Relación con E1 y Q6.** El transporte libre de E1a sigue siendo
+indistinguible para el lector de una celda. La nueva regla permite que
+las dos pistas consulten la misma etiqueta en cada lugar. El reagrupamiento
+de pistas que fijaba el puerto ya no preserva esa interacción. Frente a
+E1b, se elimina la preparación en blanco de la red, pero se conserva una
+arquitectura auxiliar distribuida. Q6 fija la regla en el tiempo y estudia
+el límite superior del error en una cadena infinita. E2 usa una familia
+finita y un instante concreto. La respuesta no queda garantizada para
+siempre.
+
+## 4. Controles reproducibles
+
+Desde la raíz, Python 3.9 o posterior con aserciones activas:
+
+```bash
+set -eo pipefail
+python investigaciones/estructura/E2/verificar.py | diff -u investigaciones/estructura/E2/resultados.txt -
+```
+
+El primer control compara paso a paso la trayectoria relevante con una
+cuenta por clases de residuos y reconstruye los 360 pares hasta $B=37$
+sin colisiones. El segundo enumera 2592 combinaciones de hipótesis y
+etiquetas para $B=10$, $b=1$. Comprueba la equivalencia entre éxito y
+marca única. La simulación de todas las fases con paquetes de fondo
+aleatorios invierte las trayectorias para los dos ejemplos de 37 celdas
+y dos configuraciones de etiquetas por hipótesis hasta 10 celdas.
+Las etiquetas son estacionarias y basta simular el reloj del origen,
+pues los demás no controlan ninguna puerta. Semilla 41272.
+Los controles finitos no establecen prioridad ni sustituyen la prueba.
+
+=== DOCUMENT 3: E1_verificar.py ===
+
+"""Contrastes finitos de E1. Sólo biblioteca estándar de Python >= 3.9."""
+from math import gcd
+from random import Random
+
+
+def pasos(n, k):
+    return (1, -1, k, -k)
+
+
+def bola(n, k, r):
+    vistos = {0}
+    for _ in range(r):
+        vistos |= {(i+s) % n for i in vistos for s in pasos(n, k)}
+    return vistos
+
+
+def comprobar_puerto(n, k, h):
+    # Cambio de cables, no de celdas. Intertwining sobre cada factor.
+    for s, t in zip(pasos(n, k), pasos(n, h)):
+        f = [(i*t*pow(s, -1, n)) % n for i in range(n)]
+        assert f[0] == 0 and sorted(f) == list(range(n))
+        assert all(f[(i+s) % n] == (f[i]+t) % n for i in range(n))
+        assert len({(s*i) % n for i in range(n)}) == n
+
+
+def rotar(x, bits, inversa=False):
+    if inversa:
+        return (x >> 1) | ((x & 1) << (bits-1))
+    return ((x << 1) & ((1 << bits)-1)) | (x >> (bits-1))
+
+
+def descifrar(ida, vuelta, T):
+    # El primer 1 insertado en la cinta es el de mayor índice al leer.
+    p, q = (T+1-x.bit_length() for x in (ida, vuelta))
+    if p % 2 or q % 2 or not (2 <= q < p <= T):
+        return 0
+    n, r = p//2, q//2
+    if gcd(n, r) != 1:
+        return 0
+    return n*(T//2+1)+pow(r, -1, n)
+
+
+# Celda = [A+, A-, B+, B-, lanzador, cinta A+, cinta B-, reloj, respuesta].
+# Se usa reflexión B- para el salto k y A+ para el periodo.
+def paso(red, k, T, inversa=False):
+    n = len(red)
+    y = [fila.copy() for fila in red]
+
+    def mover(signo):
+        prev = [fila.copy() for fila in y]
+        for j, fila in enumerate(y):
+            for i, s in enumerate(pasos(n, k)):
+                fila[i] = prev[(j-signo*s) % n][i]
+            if signo == 1:
+                fila[4] = rotar((prev[j][4] & ~1) | (prev[j-1][4] & 1), T+1)
+            else:
+                fila[4] = (rotar(prev[j][4], T+1, True) & ~1) | ((prev[(j+1) % n][4] >> 1) & 1)
+
+    def espejo():
+        for fila in y:
+            if fila[4] >> 1:
+                fila[0], fila[1] = fila[1], fila[0]
+                fila[2], fila[3] = fila[3], fila[2]
+
+    def registrar():
+        for f in y:
+            for pista, cinta in [(0, 5), (3, 6)]:
+                if inversa:
+                    f[cinta] = rotar(f[cinta] ^ f[pista], T, True)
+                else:
+                    f[cinta] = rotar(f[cinta], T) ^ f[pista]
+            f[7] = (f[7]+(-1 if inversa else 1)) % (T+1)
+
+    def responder():
+        for f in y:
+            if f[7] == T:
+                f[8] ^= descifrar(f[5], f[6], T)
+
+    if inversa:
+        responder()
+        registrar()
+        espejo()
+        mover(-1)
+    else:
+        mover(1)
+        espejo()
+        registrar()
+        responder()
+    return y
+
+
+def ensayo(n, k, cota, rng):
+    T = 2*cota
+    red = [[0]*9 for _ in range(n)]
+    red[0][0] = red[0][2] = red[0][4] = 1
+    inicial = [f.copy() for f in red]
+    for _ in range(T):
+        red = paso(red, k, T)
+    _, _, _, _, _, ida, vuelta, reloj, respuesta = red[0]
+    assert reloj == T
+    assert T+1-ida.bit_length() == 2*n
+    assert T+1-vuelta.bit_length() == 2*pow(k, -1, n)
+    assert divmod(respuesta, cota+1) == (n, k)
+    for _ in range(T):
+        red = paso(red, k, T, True)
+    assert red == inicial
+    # Inversión fuera del sector de una sola señal.
+    for f in red:
+        f[:] = [rng.getrandbits(1) for _ in range(4)] + [
+            rng.getrandbits(T+1), rng.getrandbits(T), rng.getrandbits(T),
+            rng.randrange(T+1), rng.getrandbits(((cota+1)**2).bit_length())]
+    assert paso(paso(red, k, T), k, T, True) == red
+    assert paso(paso(red, k, T, True), k, T) == red
+
+
+def main():
+    cota = 37
+    rng = Random(41271)
+    pares = casos = 0
+    for n in range(5, cota+1):
+        saltos = [k for k in range(2, n-1) if gcd(n, k) == 1]
+        for k in saltos:
+            for h in saltos:
+                if h > k:
+                    comprobar_puerto(n, k, h)
+                    pares += 1
+            ensayo(n, k, cota, rng)
+            casos += 1
+    print('Pares de saltos distintos con conjugación que fija el puerto:', pares)
+    print('Reconstrucciones e inversiones correctas para 5 <= N <= 37:', casos)
+    for k in [2, 6]:
+        tam = [len(bola(37, k, r)) for r in range(4)]
+        vecinos = bola(37, k, 1)-{0}
+        tri = sum((x-y) % 37 in vecinos for x in vecinos for y in vecinos)//2
+        assert (tam, tri) == (([1,5,9,13],3) if k == 2 else ([1,5,13,25],0))
+        # Caminos del grafo de un paso frente al transporte sin relés.
+        capa = {0}
+        for _ in range(3):
+            capa = {(x+s) % 37 for x in capa for s in pasos(37,k)}
+        assert len(capa) == (13 if k == 2 else 16)
+        assert len({3*s % 37 for s in pasos(37,k)}) == 4
+        print('N=37, k=%d. Bolas:' % k, tam, 'triángulos en origen:', tri,
+              'destinos por caminos de longitud 3:', len(capa),
+              'primeras llegadas A+ y B-:', 74, 2*pow(k,-1,37))
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Ejecutar sin -O')
+    main()
+
+=== DOCUMENT 4: E2_verificar.py ===
+
+"""E2. Pistas en paralelo sobre un anillo. Python 3.9+, sin dependencias."""
+from math import gcd
+from random import Random
+
+
+def candidatos(B):
+    for n in range(5, B+1):
+        for k in range(2, n-1):
+            if gcd(n, k) == 1:
+                yield n, k
+
+
+def programa(B, k):
+    # Cada entrada es (salto, banco de contadores, índice sumado).
+    # Los dos últimos campos valen cero si no se consulta la etiqueta.
+    return ([(1, 1, j) for j in range(1, B+1)] + [(-1, 0, 0)]*B
+            + [(k, 0, 0)] + [(-1, 2, j) for j in range(1, B+1)]
+            + [(1, 0, 0)]*B + [(-k, 0, 0)])
+
+
+def respuesta(B, q, s, p, w):
+    # Devuelve cero si la lectura no satisface las identidades necesarias.
+    if not q or not p or (2*s) % (q*(q+1)):
+        return 0
+    n = 2*s//(q*(q+1))
+    if not 5 <= n <= B or B//n != q:
+        return 0
+    z = w-n*p*(p-1)//2
+    if z % p:
+        return 0
+    k = z//p
+    if not 2 <= k < n-1 or gcd(n,k) != 1 or 1+(B-k)//n != p:
+        return 0
+    return (B+1)*n+k
+
+
+def anchos(B):
+    c = B.bit_length()
+    s = (B*(B+1)//2).bit_length()
+    r = ((B+1)**2-1).bit_length()
+    return c, s, r
+
+
+def trayectoria(B, k, etiquetas):
+    # Seguimiento paso a paso del paquete del origen, sin fórmula de retornos.
+    x = 0
+    datos = [0]*4
+    for salto, banco, j in programa(B,k):
+        x = (x+salto) % len(etiquetas)
+        if banco and etiquetas[x] == 0:
+            datos[2*banco-2] += 1
+            datos[2*banco-1] += j
+    assert x == 0
+    return datos
+
+
+def directo(B, k, etiquetas):
+    # Cálculo independiente por clases de residuos de cada celda marcada.
+    n = len(etiquetas)
+    datos = []
+    for inicio, signo in [(0, 1), (k, -1)]:
+        cuenta = suma = 0
+        for x, etiqueta in enumerate(etiquetas):
+            if etiqueta:
+                continue
+            j = ((x-inicio)*signo) % n or n
+            veces = 1+(B-j)//n
+            cuenta += veces
+            suma += j*veces+n*veces*(veces-1)//2
+        datos.extend((cuenta, suma))
+    return datos
+
+
+class Circuito:
+    """Simula todas las celdas y fases, también los paquetes sin inicializar."""
+    def __init__(self,B,k):
+        self.B, self.k = B, k
+        self.fases = programa(B,k)
+        self.T = len(self.fases)
+        self.c, self.s, self.r = anchos(B)
+        self.p = 2*(self.c+self.s)+self.r
+        self.mc = (1 << self.c)-1
+        self.ms = (1 << self.s)-1
+
+    def puerta(self, paquete, marca, fase, signo):
+        _, banco, j = self.fases[fase]
+        if banco and marca:
+            b = (banco-1)*(self.c+self.s)
+            q = (paquete >> b) & self.mc
+            s = (paquete >> (b+self.c)) & self.ms
+            paquete ^= (q ^ ((q+signo) & self.mc)) << b
+            paquete ^= (s ^ ((s+signo*j) & self.ms)) << (b+self.c)
+        if fase == self.T-1:
+            assert not banco
+            datos = []
+            for b in (0, self.c+self.s):
+                datos.extend(((paquete >> b) & self.mc,
+                              (paquete >> (b+self.c)) & self.ms))
+            paquete ^= respuesta(self.B,*datos) << (self.p-self.r)
+        return paquete
+
+    def paso(self, estado, etiqueta, inversa=False):
+        # Estado organizado por fase y después por celda.
+        n = len(etiqueta)
+        nuevo = [None]*self.T
+        for f,(salto,banco,_) in enumerate(self.fases):
+            g = (f+1) % self.T
+            d = salto % n
+            fila = estado[g if inversa else f]
+            if not inversa:
+                fila = fila[-d:]+fila[:-d]
+            if banco or f == self.T-1:
+                fila = [self.puerta(v,e == 0,f,-1 if inversa else 1)
+                        for v,e in zip(fila,etiqueta)]
+            if inversa:
+                fila = fila[d:]+fila[:d]
+            nuevo[f if inversa else g] = fila
+        return nuevo
+
+    def ensayo(self, etiquetas, rng):
+        red = [[rng.getrandbits(self.p) for _ in etiquetas] for _ in self.fases]
+        red[0][0] = 0
+        inicial = red
+        reloj = 0
+        for _ in range(self.T):
+            red = self.paso(red,etiquetas)
+            reloj = (reloj+1) % (1 << self.T.bit_length())
+        assert reloj == self.T
+        esperado = respuesta(self.B,*trayectoria(self.B,self.k,etiquetas))
+        assert red[0][0] >> (self.p-self.r) == esperado
+        for _ in range(self.T):
+            red = self.paso(red,etiquetas,True)
+            reloj = (reloj-1) % (1 << self.T.bit_length())
+        assert red == inicial and reloj == 0
+        assert self.paso(self.paso(red,etiquetas,True),etiquetas) == red
+
+
+def main():
+    B, m = 37, 16
+    rng = Random(41272)
+    total = 0
+    for n,k in candidatos(B):
+        marcas = [0]+[1]*(n-1)
+        datos = trayectoria(B,k,marcas)
+        assert datos == directo(B,k,marcas)
+        assert divmod(respuesta(B,*datos),B+1) == (n,k)
+        total += 1
+    print('B=37. Pares reconstruidos sin colisiones:',total)
+    for k in (2,6):
+        circuito = Circuito(B,k)
+        marcas = [0]+[rng.randrange(1,1 << m) for _ in range(B-1)]
+        circuito.ensayo(marcas,rng)
+        print('N=37, k=%d. Registro y respuesta:' % k, trayectoria(B,k,marcas),
+              divmod(respuesta(B,*trayectoria(B,k,marcas)),B+1))
+    print('Pasos, bits por paquete, bits preparados, bits por celda:',
+          circuito.T,circuito.p,m+circuito.p+circuito.T.bit_length(),
+          m+circuito.T*circuito.p+circuito.T.bit_length())
+    from fractions import Fraction
+    peor = 1-Fraction(2**m-1,2**m)**(B-1)
+    assert peor <= Fraction(B-1,2**m)
+    print('Error máximo exacto redondeado: %.10f' % float(peor))
+    # Todas las configuraciones de etiqueta de un bit para tamaños pequeños.
+    casos = fallos = falsos = 0
+    for n,k in candidatos(10):
+        for mask in range(1 << (n-1)):
+            etiquetas = [0]+[(mask >> i)&1 for i in range(n-1)]
+            datos = trayectoria(10,k,etiquetas)
+            assert datos == directo(10,k,etiquetas)
+            r = respuesta(10,*datos)
+            assert (r == 11*n+k) == (etiquetas.count(0) == 1)
+            if r != 11*n+k:
+                assert etiquetas.count(0)>1
+                fallos += 1
+                falsos += int(r!=0)
+            casos += 1
+        circuito = Circuito(10,k)
+        circuito.ensayo([0]*n,rng)
+        circuito.ensayo([0]+[rng.getrandbits(1) for _ in range(n-1)],rng)
+    print('B=10, etiqueta de un bit. Casos, fallos (incluido rechazo), respuestas falsas:',
+          casos,fallos,falsos)
+    # Dos mundos periódicos producen exactamente el mismo registro.
+    a = trayectoria(10,3,[0,1,1,1,1]*2)
+    b = trayectoria(10,3,[0,1,1,1,1])
+    assert a == b and divmod(respuesta(10,*a),11)==(5,3)
+    print('Colisión N=10 frente a N=5, k=3, B=10:',a)
+
+
+if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Ejecutar sin -O')
+    main()
+
+=== DOCUMENT 5: E1_resultados.txt ===
+
+Pares de saltos distintos con conjugación que fija el puerto: 2888
+Reconstrucciones e inversiones correctas para 5 <= N <= 37: 360
+N=37, k=2. Bolas: [1, 5, 9, 13] triángulos en origen: 3 destinos por caminos de longitud 3: 13 primeras llegadas A+ y B-: 74 38
+N=37, k=6. Bolas: [1, 5, 13, 25] triángulos en origen: 0 destinos por caminos de longitud 3: 16 primeras llegadas A+ y B-: 74 62
+
+=== DOCUMENT 6: E2_resultados.txt ===
+
+B=37. Pares reconstruidos sin colisiones: 360
+N=37, k=2. Registro y respuesta: [1, 37, 1, 2] (37, 2)
+N=37, k=6. Registro y respuesta: [1, 37, 1, 6] (37, 6)
+Pasos, bits por paquete, bits preparados, bits por celda: 150 43 67 6474
+Error máximo exacto redondeado: 0.0005491697
+B=10, etiqueta de un bit. Casos, fallos (incluido rechazo), respuestas falsas: 2592 2578 4
+Colisión N=10 frente a N=5, k=3, B=10: [2, 15, 2, 11]

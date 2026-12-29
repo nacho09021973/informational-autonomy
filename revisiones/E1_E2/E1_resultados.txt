@@ -1,0 +1,4 @@
+Pares de saltos distintos con conjugación que fija el puerto: 2888
+Reconstrucciones e inversiones correctas para 5 <= N <= 37: 360
+N=37, k=2. Bolas: [1, 5, 9, 13] triángulos en origen: 3 destinos por caminos de longitud 3: 13 primeras llegadas A+ y B-: 74 38
+N=37, k=6. Bolas: [1, 5, 13, 25] triángulos en origen: 0 destinos por caminos de longitud 3: 16 primeras llegadas A+ y B-: 74 62

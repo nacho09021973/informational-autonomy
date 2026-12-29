@@ -1,0 +1,6 @@
+---
+Objetivo: revisión matemática adversarial conjunta de E1 y E2. Intenta refutar las afirmaciones más fuertes, en particular que la arquitectura permite reconstruir la geometría sin suministrar la respuesta de antemano. Distingue parámetros desconocidos, información estructural previa y recursos de preparación. ¿Se identifica un grafo físico, una familia etiquetada o sólo el cableado de un aparato auxiliar? ¿Hay circularidad o se cambian las operaciones permitidas entre los resultados?
+Comprueba E1a incluso con instrumentos adaptativos, la no isomorfía y el crecimiento, E1b y E2, la homogeneidad y reversibilidad, reloj, entradas en estado tracial, colisiones, error exacto, cotas de recursos, dominio de la imposibilidad clásica y orden de cuantificadores. Contrasta por inspección los dos programas y sus salidas con las pruebas. No supongas que se ejecutaron correctamente. No uses herramientas.
+Resultado esperado: dictamen razonado por proposición y por programa con el menor contraejemplo posible, separación entre fallos, lagunas, precisiones y límites interpretativos, y reparación mínima si procede. Una ronda. Cierre al dictaminar exactamente qué queda justificado y qué obligación, si alguna, sigue pendiente. No evalúes prioridad bibliográfica.
+---
+E1 y E2, versiones locales. Herramientas 4a4fcca.

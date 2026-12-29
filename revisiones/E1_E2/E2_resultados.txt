@@ -1,0 +1,7 @@
+B=37. Pares reconstruidos sin colisiones: 360
+N=37, k=2. Registro y respuesta: [1, 37, 1, 2] (37, 2)
+N=37, k=6. Registro y respuesta: [1, 37, 1, 6] (37, 6)
+Pasos, bits por paquete, bits preparados, bits por celda: 150 43 67 6474
+Error máximo exacto redondeado: 0.0005491697
+B=10, etiqueta de un bit. Casos, fallos (incluido rechazo), respuestas falsas: 2592 2578 4
+Colisión N=10 frente a N=5, k=3, B=10: [2, 15, 2, 11]
