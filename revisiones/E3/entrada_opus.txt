@@ -1,0 +1,466 @@
+IMPORTANT: you have no tools in this session: no code execution, no terminal, no files, no file search, no web. Do not emit tool calls of any kind and do not look for further files: everything you will receive is in this message. Write your answer directly.
+
+Revisión científica adversarial de E3, versión e5fd5e00259547898b1ae8548b0a932d843fb6f9. Una ronda. Cierra con dictamen por afirmación y correcciones mínimas, o detalle concreto de cualquier impedimento.
+Comprueba desde cero la indistinguibilidad, el cociente, la convergencia, la realización reversible y la correspondencia entre código, datos y afirmaciones. Busca contraejemplos. Distingue el valor del control, qué se ha programado, qué emerge y si el resultado aporta algo más que una obviedad. Separa errores invalidantes, limitaciones e interpretaciones. Señala líneas o fragmentos, argumenta cada objeción y marca lo que no puedas verificar. No presupongas novedad ni ejecución. Responde en español, máximo 1100 palabras.
+
+=== DOCUMENT 1: README.md ===
+
+# E3 · ¿Qué geometría puede aprender un predictor?
+
+Estudio exploratorio local, pendiente de revisión independiente.
+
+En E2 el investigador eligió un procedimiento de reconstrucción. Aquí programa
+un predictor que cambia al equivocarse. La pregunta acotada es si sus estados
+internos llegan a reproducir las transiciones del mundo sin recibir posiciones,
+distancias ni una fórmula para inferir la red.
+
+## Límite incluso con el número de lugares conocido
+
+Considérense ocho lugares numerados módulo 8, inicio en 0, un sensor que lee
+00110011 y dos acciones. A suma 1. En un mundo B resta 1 y en el otro suma 3.
+Al olvidar orientación y multiplicidad, los vecinos son respectivamente
+$x\pm1$ y $x\pm1,x\pm3$. El primero es un ciclo y el segundo un grafo
+bipartito completo entre pares e impares. Sus grados son 2 y 4. Aquí grado
+cuenta también aristas entrantes. En ambos hay dos acciones disponibles.
+
+La proyección $p(x)=x\bmod 4$ conserva el sensor y transforma A y B en
+sumar y restar 1 módulo 4 en ambos mundos. Por inducción, cualquier palabra
+de acciones produce la misma historia sensorial. Si las acciones dependen de
+la historia, basta acoplar la misma aleatoriedad del agente para mantener
+idénticas ambas historias paso a paso. Con probabilidades previas iguales el
+acierto al elegir entre ambos mundos es como máximo 1/2, incluso con memoria
+ilimitada. Como comprobación, AB vuelve al origen en el ciclo y acaba en 4
+en el segundo mundo. Ninguna continuación del experimento revela la diferencia.
+Poder dejar una marca persistente y leerla al regresar rompería este ejemplo.
+
+## Qué puede recuperar
+
+Dos lugares son equivalentes si todas las palabras futuras, incluida la vacía,
+dan la misma lectura final. Aplicar una acción conserva la equivalencia por
+concatenación. Las clases forman por ello una red de transiciones bien definida,
+el cociente observable.
+
+Para una tabla predictiva fija y exacta, un estado interno alcanzado por dos
+historias solo puede corresponder a lugares equivalentes, pues sus predicciones
+futuras son idénticas. Hay pues una aplicación de los estados internos alcanzables
+sobre las clases alcanzables que conserva sensor y acciones. Si el número de
+estados disponibles coincide con el de clases, es biyectiva. Esto demuestra
+qué estructura tiene que reproducir un predictor exacto mínimo. La exactitud
+por sí sola no acredita que el mundo físico sea mínimo.
+
+## Experimento
+
+Los dos mundos de entrenamiento empiezan en 0, tienen sensor 0011 y la acción
+A lleva 0,1,2,3 a 1,2,3,0. B lleva esos lugares a 3,0,1,2 en C4 y a
+1,3,0,2 en K4. Los nombres indican el grafo simple subyacente. En K4 pueden
+coincidir los destinos de las dos acciones. En cada mundo y para cada acción,
+los pares de lectura actual y siguiente son 00, 01, 10 y 11 una vez cada uno
+al recorrer las cuatro posiciones. Las frecuencias de un paso con posición
+uniforme coinciden. El par obtenido con A distingue los cuatro lugares, así
+que hay cuatro clases. AB desde 0 ya distingue los mundos de entrenamiento.
+
+El investigador proporciona cuatro estados internos, justo la capacidad mínima,
+una tabla de 4 bits de salida y 16 de transición, acciones aleatorias, un
+comparador y una regla de mutación. La tabla y el estado inicial son uniformes.
+La tabla permite cualquier función, incluidas transiciones no inyectivas.
+
+1. Predecir el bit actual a partir de q y compararlo con la lectura.
+2. Actualizar q según la tabla previa y la acción. El mundo avanza por ese puerto.
+3. Solo si hubo error, usar un sorteo uniforme entre 24 opciones. Las primeras
+   20 invierten un bit de tabla. Las otras aplican XOR a q con 0, 1, 2 o 3.
+
+El control parte de otra tabla y estado aleatorios, recibe las mismas acciones
+y los mismos cambios en los mismos instantes, determinados por los errores del
+primer agente. Su propio error carece de efecto. Bajo independencia ideal la
+tabla final del control sigue siendo uniforme porque la máscara XOR acumulada
+es independiente de su tabla inicial. Solo 24 de las $2^{20}$ tablas pueden ser
+exactas para alguna alineación, una por renombramiento de los cuatro lugares.
+El control mide el efecto de condicionar los cambios al propio error. No compara
+eficiencia frente a otros algoritmos de búsqueda.
+
+## Resultados al cabo de 2 097 152 pasos por ensayo
+
+| Mundo | Predictores exactos | Controles exactos | Cambios individuales de transición que destruyen la exactitud |
+|---|---:|---:|---:|
+| C4 | 53/64 | 0/64 | 848/848 |
+| K4 | 54/64 | 0/64 | 864/864 |
+
+Semillas 41273 a 41336 en cada mundo, MT19937, control con desplazamiento
+100000. Se conserva el estado final incluso en los 21 fallos. El auditor
+congela la tabla y recorre todos los pares alcanzables de posición y estado
+interno desde el final. Comprueba así todas las continuaciones, sin intervenir
+en el aprendizaje. Un segundo criterio verifica el isomorfismo siguiendo A.
+Ambos se contrastan también sobre las $2^{20}$ tablas con posición y estado
+iniciales 0, con seis tablas exactas por mundo. Python vuelve a comprobar los
+predictores finales mediante las 24 permutaciones. Las alteraciones individuales
+prueban pérdida de exactitud con la tabla congelada, sin medir recuperación.
+
+## Por qué la búsqueda termina en el modelo ideal
+
+Con sorteos independientes y uniformes indefinidos, la exactitud es absorbente.
+Desde cualquier configuración inexacta existe una palabra de longitud a lo
+sumo 15 que lleva al primer desacuerdo, pues un camino mínimo en el producto
+de 16 pares no repite pares. Hasta ese desacuerdo la tabla permanece fija.
+La probabilidad de seguir esa palabra es al menos $2^{-15}$.
+
+Fijemos para la prueba una tabla correcta. En cada desacuerdo hay probabilidad
+al menos 1/24 de corregir un bit concreto que aún difiere de ella. Si la tabla
+ya coincide, una de las cuatro máscaras alinea el estado siguiente con la
+posición siguiente, cualquiera que sea la acción. Por tanto hay un camino
+favorable de hasta 20 correcciones y una alineación, salvo absorción anterior.
+En cada bloque de 336 pasos la probabilidad condicional de éxito es al menos
+$c=(2^{-15}/24)^{21}$. La probabilidad de seguir sin éxito tras r bloques
+es a lo sumo $(1-c)^r$. Esta prueba de convergencia casi segura no da un plazo
+útil ni se aplica literalmente a un generador pseudoaleatorio finito.
+
+## Alcance físico y antecedentes
+
+El código simula una actualización lógica irreversible. Para un horizonte T
+se puede conservar la historia con tres bits limpios por paso. Acumular por XOR
+el error en un bit y el siguiente estado en dos, intercambiar estos dos con q,
+aplicar la mutación controlada por el error y mover por la permutación elegida.
+Cada operación se invierte en orden contrario conservando acciones y sorteos.
+Esto exige preparación creciente y no constituye una realización autónoma
+con el entorno tracial de E2.
+
+La búsqueda puede recorrer más pasos que tablas posibles. Se han diseñado el
+sensor, los puertos, la memoria y el objetivo predictivo. Se aprende el contenido
+de la tabla. Quedan sin demostrar la aparición espontánea del observador y la
+identificación de una geometría física única.
+
+La relación entre predicción sensoriomotora y representación espacial ya figura
+en [Laflaquière y Garcia Ortiz, p. 1](https://arxiv.org/pdf/1906.01401#page=1).
+Para aprendizaje de autómatas de permutación mediante interacción véase
+[Rivest y Schapire, p. 303](https://people.csail.mit.edu/rivest/pubs/RS93a.pdf#page=5).
+No se reivindica prioridad.
+
+## Reproducción desde esta carpeta
+
+```bash
+g++ -std=c++17 -Wall -Wextra -pedantic -O3 ensayo.cpp -o /tmp/e3-ia
+/tmp/e3-ia | diff -u ensayos.csv -
+python3 resumen.py | diff -u resultados.txt -
+```
+
+=== DOCUMENT 2: ensayo.cpp ===
+
+// E3. Simulación del registro lógico. No se asigna la cinta física de historia.
+// g++ -O3 -std=c++17 -Wall -Wextra -pedantic ensayo.cpp -o /tmp/e3
+#include <array>
+#include <cassert>
+#include <cstdint>
+#include <iostream>
+#include <random>
+#include <string>
+using namespace std;
+
+using Bits = uint32_t;
+struct Interior { Bits tabla; int q; };
+struct Mundo {
+    string nombre;
+    int n;
+    array<int,8> a,b;
+    int ir(int x,int u) const { return (u?b:a)[x]; }
+    int color(int x) const { return (x%4)/2; }
+};
+
+const Mundo anillo{"C4",4,{1,2,3,0},{3,0,1,2}};
+const Mundo completo{"K4",4,{1,2,3,0},{1,3,0,2}};
+const Mundo doble{"C8",8,{1,2,3,4,5,6,7,0},{7,0,1,2,3,4,5,6}};
+
+int salida(Bits t, int q) {return (t>>q)&1;}
+int avanzar(Bits t,int q,int u) {return (t>>(4+2*(q+4*u)))&3;}
+void mutar(Interior& z,int j) {
+    if(j<20) z.tabla ^= 1u<<j;
+    else z.q ^= j-20;
+}
+// Ésta es toda la función plástica. Se desconoce la posición real y la red.
+bool paso(Interior& z,int bit,int u,int j) {
+    bool choque = salida(z.tabla,z.q)!=bit;
+    z.q=avanzar(z.tabla,z.q,u);
+    if(choque) mutar(z,j);
+    return choque;
+}
+
+// Auditor externo: saturación del producto finito, sin cota de palabras.
+bool exacto(const Mundo& m, int x, Interior z) {
+    unsigned vistos=0;
+    int cola[32],fin=0;
+    auto insertar = [&](int p,int q) {
+        int i=p*4+q;
+        if(!(vistos&(1u<<i))) { vistos |= 1u<<i; cola[fin++]=i; }
+    };
+    insertar(x,z.q);
+    for(int i=0;i<fin;i++) {
+        int p=cola[i]/4, q=cola[i]%4;
+        if(m.color(p)!=salida(z.tabla,q)) return false;
+        for(int u=0;u<2;u++) insertar(m.ir(p,u),avanzar(z.tabla,q,u));
+    }
+    return true;
+}
+
+// Segundo certificado, independiente del producto. Sólo para los dos mundos mínimos.
+bool isomorfo(const Mundo& m,int x,Interior z) {
+    int mapa[4]={-1,-1,-1,-1},p=x,q=z.q;
+    for(int i=0;i<4;i++) {
+        if(mapa[p]!=-1 || m.color(p)!=salida(z.tabla,q)) return false;
+        mapa[p]=q;
+        p=m.ir(p,0); q=avanzar(z.tabla,q,0);
+    }
+    unsigned usados=0;
+    for(int i=0;i<4;i++) {
+        usados |= 1u<<mapa[i];
+        for(int u=0;u<2;u++)
+            if(mapa[m.ir(i,u)]!=avanzar(z.tabla,mapa[i],u)) return false;
+    }
+    return usados==15;
+}
+
+struct Fuente {
+    mt19937 gen;
+    explicit Fuente(unsigned s):gen(s){}
+    unsigned azar(unsigned n) {
+        const unsigned limite = (0u-n)%n;
+        unsigned r;
+        do {r=gen();} while(r<limite);
+        return r%n;
+    }
+};
+
+int main() {
+#ifdef NDEBUG
+    return 2;
+#endif
+    // Barrido sin selección de semillas, presupuesto fijo.
+    constexpr int plazo=1<<21, repeticiones=64;
+    cout<<"mundo,semilla,pasos,choques,ultimo_choque,exacto,control,tabla,q,x,lesiones_fallidas\n";
+    for(const Mundo& m:{anillo,completo}) {
+        int buenos=0;
+        for(Bits t=0;t<(1u<<20);t++) {
+            bool ok=exacto(m,0,{t,0});
+            assert(ok==isomorfo(m,0,{t,0}));
+            buenos+=ok;
+        }
+        assert(buenos==6);
+        for(int i=0;i<repeticiones;i++) {
+            unsigned seed=41273+i;
+            Fuente f(seed), testigo(seed+100000);
+            Interior z{f.azar(1u<<20),int(f.azar(4))};
+            Interior c{testigo.azar(1u<<20),int(testigo.azar(4))};
+            int x=0, choques=0,ultimo=0;
+            for(int t=1;t<=plazo;t++) {
+                int u=f.azar(2), j=f.azar(24);
+                c.q=avanzar(c.tabla,c.q,u);
+                if(paso(z,m.color(x),u,j)) {
+                    // Mismo calendario y mutaciones, sin retroacción del error propio.
+                    mutar(c,j);
+                    choques++; ultimo=t;
+                }
+                x=m.ir(x,u);
+            }
+            bool ok=exacto(m,x,z);
+            assert(ok==isomorfo(m,x,z));
+            assert(exacto(m,x,c)==isomorfo(m,x,c));
+            int lesiones=0;
+            if(ok) {
+                for(int j=4;j<20;j++) {
+                    Interior roto=z;
+                    mutar(roto,j);
+                    lesiones+=!exacto(m,x,roto);
+                }
+                assert(lesiones==16);
+            }
+            if(m.n==4 && m.nombre=="C4") {
+                assert(exacto(doble,x,z)==ok);
+                assert(exacto(doble,x+4,z)==ok);
+            }
+            cout<<m.nombre<<','<<seed<<','<<plazo<<','<<choques<<','<<ultimo<<','
+                <<ok<<','<<exacto(m,x,c)<<','<<z.tabla<<','<<z.q<<','<<x<<','<<lesiones<<'\n';
+        }
+    }
+}
+
+=== DOCUMENT 3: ensayos.csv ===
+
+mundo,semilla,pasos,choques,ultimo_choque,exacto,control,tabla,q,x,lesiones_fallidas
+C4,41273,2097152,997820,1976739,1,0,579365,0,2,16
+C4,41274,2097152,136307,269788,1,0,579372,2,2,16
+C4,41275,2097152,1059250,2097147,0,0,388320,1,0,0
+C4,41276,2097152,5556,11028,1,0,579363,1,2,16
+C4,41277,2097152,245789,484918,1,0,307689,3,2,16
+C4,41278,2097152,643763,1274074,1,0,579363,1,2,16
+C4,41279,2097152,7138,14114,1,0,235827,1,2,16
+C4,41280,2097152,1059230,2097152,0,0,775228,3,2,0
+C4,41281,2097152,221487,438077,1,0,307689,2,0,16
+C4,41282,2097152,65604,129677,1,0,307689,3,2,16
+C4,41283,2097152,264797,524388,1,0,235830,0,0,16
+C4,41284,2097152,562186,1113301,1,0,235827,3,0,16
+C4,41285,2097152,188251,372739,1,0,603036,0,0,16
+C4,41286,2097152,269066,532858,1,0,469212,0,0,16
+C4,41287,2097152,37159,73388,1,0,307685,1,0,16
+C4,41288,2097152,255620,506177,1,0,469205,2,2,16
+C4,41289,2097152,1059785,2097152,0,0,59934,0,0,0
+C4,41290,2097152,122938,241906,1,0,579372,1,0,16
+C4,41291,2097152,31569,62412,1,0,603030,1,2,16
+C4,41292,2097152,195226,386369,1,0,579370,3,2,16
+C4,41293,2097152,465223,919439,1,0,603030,3,0,16
+C4,41294,2097152,1061691,2097152,0,0,525907,1,0,0
+C4,41295,2097152,1059684,2097151,0,0,376890,0,0,0
+C4,41296,2097152,147342,292291,1,0,124085,3,0,16
+C4,41297,2097152,84781,167796,1,0,469212,3,2,16
+C4,41298,2097152,510010,1009691,1,0,469203,3,0,16
+C4,41299,2097152,177260,350910,1,0,603036,0,0,16
+C4,41300,2097152,38081,75326,1,0,235836,3,2,16
+C4,41301,2097152,376364,744844,1,0,603030,3,0,16
+C4,41302,2097152,262546,519816,1,0,469205,1,0,16
+C4,41303,2097152,211587,418492,1,0,603027,0,2,16
+C4,41304,2097152,228936,453852,1,0,603027,0,2,16
+C4,41305,2097152,315780,624238,1,0,603033,1,0,16
+C4,41306,2097152,163274,322735,1,0,235836,3,2,16
+C4,41307,2097152,64589,127268,1,0,235827,1,2,16
+C4,41308,2097152,197155,390355,1,0,469210,2,0,16
+C4,41309,2097152,266840,529040,1,0,124090,3,2,16
+C4,41310,2097152,1059454,2097151,0,0,699146,3,2,0
+C4,41311,2097152,90252,178910,1,0,579365,0,2,16
+C4,41312,2097152,266152,525806,1,0,235827,3,0,16
+C4,41313,2097152,222012,438211,1,0,603030,1,2,16
+C4,41314,2097152,141900,279986,1,0,469203,3,0,16
+C4,41315,2097152,320238,634202,1,0,124085,3,0,16
+C4,41316,2097152,975657,1928781,1,0,579372,2,2,16
+C4,41317,2097152,913676,1808868,1,0,603033,1,0,16
+C4,41318,2097152,212412,419713,1,0,579363,1,2,16
+C4,41319,2097152,184111,365574,1,0,307686,2,2,16
+C4,41320,2097152,1059897,2097151,0,0,162804,1,0,0
+C4,41321,2097152,133829,265281,1,0,235830,0,0,16
+C4,41322,2097152,694854,1375341,1,0,603027,0,2,16
+C4,41323,2097152,168963,333688,1,0,307686,2,2,16
+C4,41324,2097152,42540,84148,1,0,307689,3,2,16
+C4,41325,2097152,592575,1172186,1,0,235833,0,2,16
+C4,41326,2097152,483167,956762,1,0,579365,3,0,16
+C4,41327,2097152,83662,164658,1,0,469210,2,0,16
+C4,41328,2097152,1060245,2097152,0,0,407044,1,2,0
+C4,41329,2097152,1059328,2097152,0,0,985914,1,0,0
+C4,41330,2097152,833208,1649636,1,0,579365,3,0,16
+C4,41331,2097152,301273,597234,1,0,579363,2,0,16
+C4,41332,2097152,302875,599524,1,0,235836,3,2,16
+C4,41333,2097152,1059873,2097152,0,0,178079,3,0,0
+C4,41334,2097152,461609,914783,1,0,124089,0,2,16
+C4,41335,2097152,126408,250006,1,0,235836,3,2,16
+C4,41336,2097152,1059951,2097152,0,0,1013370,1,0,0
+K4,41273,2097152,197776,388779,1,0,124714,3,2,16
+K4,41274,2097152,1067988,2097150,0,0,71146,2,1,0
+K4,41275,2097152,65527,128390,1,0,235299,0,3,16
+K4,41276,2097152,513021,1006127,1,0,467859,3,1,16
+K4,41277,2097152,344326,675323,1,0,603318,1,2,16
+K4,41278,2097152,401609,786242,1,0,469308,0,1,16
+K4,41279,2097152,723292,1417345,1,0,235299,0,3,16
+K4,41280,2097152,596325,1170471,1,0,468149,3,0,16
+K4,41281,2097152,127807,250984,1,0,603948,1,0,16
+K4,41282,2097152,147367,289691,1,0,469308,3,2,16
+K4,41283,2097152,1068240,2097151,0,0,471550,0,0,0
+K4,41284,2097152,41801,81985,1,0,123798,0,1,16
+K4,41285,2097152,218653,429854,1,0,604371,2,1,16
+K4,41286,2097152,520722,1020343,1,0,468149,1,1,16
+K4,41287,2097152,1068399,2097151,0,0,932323,1,1,0
+K4,41288,2097152,20580,40327,1,0,125141,3,1,16
+K4,41289,2097152,1069122,2097151,0,0,606187,3,2,0
+K4,41290,2097152,144032,283136,1,0,603948,2,2,16
+K4,41291,2097152,205711,403273,1,0,233958,2,2,16
+K4,41292,2097152,116027,227856,1,0,125241,2,0,16
+K4,41293,2097152,438429,859386,1,0,603948,1,0,16
+K4,41294,2097152,1068079,2097152,0,0,862443,2,2,0
+K4,41295,2097152,468546,917591,1,0,123798,2,3,16
+K4,41296,2097152,125204,244777,1,0,578021,1,0,16
+K4,41297,2097152,296616,582325,1,0,233958,2,2,16
+K4,41298,2097152,556152,1092969,1,0,467434,0,0,16
+K4,41299,2097152,460060,901641,1,0,467859,0,2,16
+K4,41300,2097152,322053,632236,1,0,469308,0,1,16
+K4,41301,2097152,1069994,2097152,0,0,123297,1,0,0
+K4,41302,2097152,88349,173193,1,0,467434,2,1,16
+K4,41303,2097152,256662,503583,1,0,309466,2,0,16
+K4,41304,2097152,995707,1954181,1,0,233958,0,1,16
+K4,41305,2097152,1068947,2097152,0,0,986992,3,0,0
+K4,41306,2097152,182939,358524,1,0,235740,2,3,16
+K4,41307,2097152,111837,219688,1,0,309466,1,2,16
+K4,41308,2097152,78162,153322,1,0,309466,0,1,16
+K4,41309,2097152,389673,764622,1,0,235299,1,2,16
+K4,41310,2097152,641760,1258748,1,0,603948,3,3,16
+K4,41311,2097152,32434,63559,1,0,124714,2,1,16
+K4,41312,2097152,336339,659371,1,0,233958,2,2,16
+K4,41313,2097152,8119,15924,1,0,308121,2,1,16
+K4,41314,2097152,916152,1799295,1,0,469308,3,2,16
+K4,41315,2097152,362057,710735,1,0,467859,0,2,16
+K4,41316,2097152,64829,127238,1,0,603948,3,3,16
+K4,41317,2097152,1068407,2097152,0,0,913603,2,0,0
+K4,41318,2097152,62472,122334,1,0,308121,0,3,16
+K4,41319,2097152,264293,519327,1,0,309558,2,2,16
+K4,41320,2097152,173893,341586,1,0,233958,0,1,16
+K4,41321,2097152,133106,260919,1,0,602601,1,1,16
+K4,41322,2097152,321614,631786,1,0,603948,2,2,16
+K4,41323,2097152,1069134,2097152,0,0,606936,3,0,0
+K4,41324,2097152,465162,914183,1,0,467434,3,3,16
+K4,41325,2097152,1068307,2097152,0,0,239588,2,2,0
+K4,41326,2097152,950078,1864708,1,0,578460,1,1,16
+K4,41327,2097152,536819,1053745,1,0,308121,0,3,16
+K4,41328,2097152,104694,205515,1,0,309029,2,3,16
+K4,41329,2097152,739194,1450227,1,0,603948,1,0,16
+K4,41330,2097152,356883,699761,1,0,125141,0,3,16
+K4,41331,2097152,191926,376286,1,0,602601,2,0,16
+K4,41332,2097152,162831,318910,1,0,233958,1,3,16
+K4,41333,2097152,230605,452694,1,0,603948,3,3,16
+K4,41334,2097152,376560,739124,1,0,309029,3,0,16
+K4,41335,2097152,521457,1022650,1,0,308121,3,2,16
+K4,41336,2097152,486102,953472,1,0,602601,2,0,16
+
+=== DOCUMENT 4: resumen.py ===
+
+"""Contraste independiente por enumeración de todas las codificaciones."""
+import csv
+from itertools import permutations
+from pathlib import Path
+
+with Path(__file__).with_name('ensayos.csv').open() as f:
+    filas = list(csv.DictReader(f))
+assert len(filas) == 128
+for nombre, b, aristas in [('C4', [3,0,1,2], 4), ('K4', [1,3,0,2], 6)]:
+    acciones = [[1,2,3,0], b]
+    assert len({tuple(sorted((x,y))) for a in acciones for x,y in enumerate(a)}) == aristas
+    for a in acciones:
+        assert sorted(2*(x//2)+y//2 for x,y in enumerate(a)) == list(range(4))
+    modelos = {}
+    for p in permutations(range(4)):
+        t = (1 << p[2]) + (1 << p[3])
+        for u,a in enumerate(acciones):
+            for x,y in enumerate(a):
+                t += p[y] * 16 * 4**(4*u+p[x])
+        modelos[t] = p
+    assert len(modelos) == 24
+    datos = [{k:int(v) for k,v in r.items() if k!='mundo'} for r in filas if r['mundo']==nombre]
+    assert [r['semilla'] for r in datos] == list(range(41273,41337))
+    for r in datos:
+        assert r['pasos']==2**21
+        t = r['tabla']
+        assert r['exacto']==(t in modelos and modelos[t][r['x']]==r['q'])
+        assert r['lesiones_fallidas']==16*r['exacto']
+    print(nombre, 'ensayos', len(datos), 'exactos', sum(r['exacto'] for r in datos),
+          'control', sum(r['control'] for r in datos), 'lesiones que rompen la exactitud',
+          sum(r['lesiones_fallidas'] for r in datos))
+
+# Dos mundos con ocho lugares. Verificar el cociente y la conectividad.
+for salto, grado in [(-1,2),(3,4)]:
+    vecinos = [set() for _ in range(8)]
+    for x in range(8):
+        for d,signo in [(1,1),(salto,-1)]:
+            y = (x+d)%8
+            assert y%4 == (x%4+signo)%4
+            vecinos[x].add(y)
+            vecinos[y].add(x)
+    assert all(len(v)==grado for v in vecinos)
+    print('N=8, salto B', salto, 'grado no dirigido', grado, 'proyección a C4 verificada')
+
+=== DOCUMENT 5: resultados.txt ===
+
+C4 ensayos 64 exactos 53 control 0 lesiones que rompen la exactitud 848
+K4 ensayos 64 exactos 54 control 0 lesiones que rompen la exactitud 864
+N=8, salto B -1 grado no dirigido 2 proyección a C4 verificada
+N=8, salto B 3 grado no dirigido 4 proyección a C4 verificada

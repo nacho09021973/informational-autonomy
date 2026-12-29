@@ -1,6 +1,6 @@
 # E3 · ¿Qué geometría puede aprender un predictor?
 
-Estudio exploratorio local, pendiente de revisión independiente.
+Estudio exploratorio. [Revisión de e5fd5e0](../../../revisiones/E3/informe_opus.md) por Claude Opus 5.6. Las aclaraciones posteriores no han pasado otra revisión.
 
 En E2 el investigador eligió un procedimiento de reconstrucción. Aquí programa
 un predictor que cambia al equivocarse. La pregunta acotada es si sus estados
@@ -37,7 +37,7 @@ Para una tabla predictiva fija y exacta, un estado interno alcanzado por dos
 historias solo puede corresponder a lugares equivalentes, pues sus predicciones
 futuras son idénticas. Hay pues una aplicación de los estados internos alcanzables
 sobre las clases alcanzables que conserva sensor y acciones. Si el número de
-estados disponibles coincide con el de clases, es biyectiva. Esto demuestra
+estados disponibles coincide con el de clases alcanzables, es biyectiva. Esto demuestra
 qué estructura tiene que reproducir un predictor exacto mínimo. La exactitud
 por sí sola no acredita que el mundo físico sea mínimo.
 
@@ -79,7 +79,8 @@ eficiencia frente a otros algoritmos de búsqueda.
 | K4 | 54/64 | 0/64 | 864/864 |
 
 Semillas 41273 a 41336 en cada mundo, MT19937, control con desplazamiento
-100000. Se conserva el estado final incluso en los 21 fallos. El auditor
+100000. Son 64 pares de ensayos con semillas compartidas entre mundos.
+Se conserva el estado final incluso en los 21 fallos. El auditor
 congela la tabla y recorre todos los pares alcanzables de posición y estado
 interno desde el final. Comprueba así todas las continuaciones, sin intervenir
 en el aprendizaje. Un segundo criterio verifica el isomorfismo siguiendo A.
@@ -87,6 +88,19 @@ Ambos se contrastan también sobre las $2^{20}$ tablas con posición y estado
 iniciales 0, con seis tablas exactas por mundo. Python vuelve a comprobar los
 predictores finales mediante las 24 permutaciones. Las alteraciones individuales
 prueban pérdida de exactitud con la tabla congelada, sin medir recuperación.
+
+Al dividir el total de errores por la suma de los tiempos del último error
+(inclusive) se obtiene 0,505336 en C4 y 0,509642 en K4. El corte depende de
+la trayectoria. Estos agregados no demuestran mejora gradual ni permiten
+descartar mejoras transitorias. Una predicción constante falla la mitad de
+las veces bajo posición uniforme.
+
+La esperanza total de controles exactos bajo independencia ideal es como
+máximo $128 × 24 / 2^{20} < 0,003$. El cero aporta poca evidencia adicional.
+Cada acción de una tabla exacta permuta los estados. Cambiar un único destino
+rompe la inyectividad, de modo que las lesiones comprueban el auditor.
+El CSV original permite auditar el predictor. Para comprobar los estados
+del control y repetir las lesiones hace falta volver a ejecutar el C++.
 
 ## Por qué la búsqueda termina en el modelo ideal
 
@@ -112,13 +126,15 @@ El código simula una actualización lógica irreversible. Para un horizonte T
 se puede conservar la historia con tres bits limpios por paso. Acumular por XOR
 el error en un bit y el siguiente estado en dos, intercambiar estos dos con q,
 aplicar la mutación controlada por el error y mover por la permutación elegida.
-Cada operación se invierte en orden contrario conservando acciones y sorteos.
+Cada operación se invierte en orden contrario. A los tres bits limpios se suman
+las acciones y sorteos conservados (1 y 5 bits por paso en codificación fija,
+sin contar el coste de generar los sorteos).
 Esto exige preparación creciente y no constituye una realización autónoma
 con el entorno tracial de E2.
 
 La búsqueda puede recorrer más pasos que tablas posibles. Se han diseñado el
-sensor, los puertos, la memoria y el objetivo predictivo. Se aprende el contenido
-de la tabla. Quedan sin demostrar la aparición espontánea del observador y la
+sensor, los puertos, la memoria y el objetivo predictivo. La búsqueda aleatoria fija el contenido
+de la tabla cuando cesan definitivamente los errores. Quedan sin demostrar la aparición espontánea del observador y la
 identificación de una geometría física única.
 
 La relación entre predicción sensoriomotora y representación espacial ya figura

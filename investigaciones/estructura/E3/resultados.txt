@@ -1,4 +1,6 @@
 C4 ensayos 64 exactos 53 control 0 lesiones que rompen la exactitud 848
+C4 tasa agregada hasta el último error inclusive 0.505336
 K4 ensayos 64 exactos 54 control 0 lesiones que rompen la exactitud 864
+K4 tasa agregada hasta el último error inclusive 0.509642
 N=8, salto B -1 grado no dirigido 2 proyección a C4 verificada
 N=8, salto B 3 grado no dirigido 4 proyección a C4 verificada

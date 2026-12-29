@@ -30,7 +30,10 @@ for nombre, b, aristas in [('C4', [3,0,1,2], 4), ('K4', [1,3,0,2], 6)]:
           'control', sum(r['control'] for r in datos), 'lesiones que rompen la exactitud',
           sum(r['lesiones_fallidas'] for r in datos))
 
-# Dos mundos con ocho lugares. Verificar el cociente y la conectividad.
+    print(nombre, "tasa agregada hasta el último error inclusive",
+          format(sum(r["choques"] for r in datos)/sum(r["ultimo_choque"] for r in datos), ".6f"))
+
+# Dos mundos con ocho lugares. Verificar la proyección y el grado.
 for salto, grado in [(-1,2),(3,4)]:
     vecinos = [set() for _ in range(8)]
     for x in range(8):
