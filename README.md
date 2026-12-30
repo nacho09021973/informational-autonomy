@@ -24,6 +24,7 @@ Borrador en inglés sin arbitraje humano ni reivindicación de prioridad. Las do
 | [Identificabilidad interna](IDENTIFICABILIDAD.md) | VI. Registro finito dentro de un universo reversible, error al distinguir su ley y cota candidata |
 | [Registros e identificabilidad cuántica](CUANTICA.md) | Q1–Q5. Redundancia, acceso y efecto de la preparación en dos leyes unitarias locales |
 | [Q6 · Lectura ampliada](Q6.md) | Cota candidata para mediciones conjuntas en cualquier región finita fija que contiene el registro. [Antecedentes y segunda prueba](investigaciones/Q6/README.md). |
+| [Q7 · Distinguir dos leyes a lo largo del tiempo](manuscrito/Q7.pdf) | Ventana creciente: cota si las leyes conmutan, ninguna si no. Ventana fija: el error vuelve con huecos acotados. [LaTeX](manuscrito/Q7.tex) · [Controles](comprobar_q7.py). |
 | [E1 · Reconstrucción de la estructura](investigaciones/estructura/README.md) | Redes indistinguibles desde una celda y reconstrucción autónoma con un reflector. Modelo finito separado de Q6. |
 | [E2 · Preparación local](investigaciones/estructura/E2/README.md) | Reconstrucción probabilística en redes finitas con entorno tracial, coste local y colisiones. |
 | [E3 · Predicción y geometría](investigaciones/estructura/E3/README.md) | Búsqueda por mutación y redes de igual tamaño indistinguibles bajo toda política. |
@@ -54,6 +55,8 @@ python comprobar_q6.py
 python investigaciones/Q6/verificar_covarianza.py | diff -u investigaciones/Q6/resultados.txt -
 python investigaciones/Q6/verificar_marcos.py | diff -u investigaciones/Q6/resultados_marcos.txt -
 ```
+
+Los controles finitos de Q7 sólo necesitan NumPy y se ejecutan con `python comprobar_q7.py`.
 
 La búsqueda exploratoria opcional en `explorar_q6.py` requiere SciPy. Para compilar el manuscrito con referencias resueltas se ejecuta dos veces `pdflatex -output-directory=manuscrito manuscrito/Q6.tex`.
 

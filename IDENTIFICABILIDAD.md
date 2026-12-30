@@ -323,4 +323,4 @@ Búsqueda preliminar en OpenAlex y alphaXiv, el 28 de diciembre de 2026. Una seg
 
 **Prioridad de revisión.** Los pasos 1 a 4 de VI-F, por una persona con formación en teoría ergódica. Contienen lo esencial de VI-D.
 
-**Pregunta pendiente.** ¿Se mantiene la cota en autómatas celulares si la región de lectura crece con el tiempo?
+**Pregunta pendiente, con respuesta candidata en [Q7](manuscrito/Q7.pdf).** ¿Se mantiene la cota en autómatas celulares si la región de lectura crece con el tiempo? En el caso clásico de este documento, sí cuando las dos leyes conmutan. Si no conmutan, no queda ninguna cota que dependa sólo de $m$.
