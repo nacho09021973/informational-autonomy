@@ -32,7 +32,8 @@ and leave the rest in the product tracial state. For any fixed finite
 readout region containing the register, the least achievable limit superior
 of the optimal binary error is $2^{-(m+1)}$. A common sequence of time
 differences connects the matrix inequality to single-time measurements.
-A translation-invariant circuit attains the bound.
+The identity and a translation already attain the bound. With
+auxiliary tracks, a pair of finite-depth circuits attains it too.
 \end{abstract}
 
 \section{The matrix problem}
@@ -58,6 +59,11 @@ $I$, the score $X=\sum_i\tau_{k_i}(T_i(P)T_i(M_i))$ satisfies
 \end{equation}
 Both constants are optimal over finite dimensions at each fixed $a,n$.
 \end{thm}
+When $a>0$, $X/a$ is the sum over $i$ of the probabilities that outcome $i$
+of the measurement $(M_i)$ occurs in the state with normalized density $T_i^*T_i(P)/a$.
+With equal priors, $X/(na)$ is thus the probability that the outcome names the
+state actually prepared.
+
 The maps may have different output dimensions. The adjoints below always
 use normalized traces. In particular $F_i=T_i^*T_i(P)$ lies in the common
 input algebra and $X=\sum_i\tau_d(F_iM_i)$.
@@ -75,11 +81,13 @@ Then $|z-x|\le\sqrt{xy}$.
 \begin{proof}
 Choose an orthonormal eigenbasis $(e_j)$ of $T(P)$ and define states
 $\omega_j(B)=\langle e_j,T(B)e_j\rangle$. Put $u_j=\omega_j(P)$
-and $v_j=\omega_j(M)$. Applying Cauchy--Schwarz in each state to the
-centered effects, and using $P^2\le P$ and $M^2\le M$, gives
+and $v_j=\omega_j(M)$. Cauchy--Schwarz in the state $\omega_j$ for the
+centered effects $P-u_jI$ and $M-v_jI$, followed by $P^2\le P$ and
+$M^2\le M$, gives
 \[
-|\omega_j(PM)-u_jv_j|
-\le\sqrt{u_jv_j}\sqrt{(1-u_j)(1-v_j)}.
+|\omega_j(PM)-u_jv_j|^2
+\le\big(\omega_j(P^2)-u_j^2\big)\big(\omega_j(M^2)-v_j^2\big)
+\le u_j(1-u_j)\,v_j(1-v_j).
 \]
 The mean of $\omega_j(PM)$ is $z$ by trace preservation. In this basis
 the means of $u_jv_j$ and $(1-u_j)(1-v_j)$ are exactly $x$ and $y$.
@@ -240,7 +248,7 @@ measures a fixed finite set $R$ of cells containing the register once.
 There are no intermediate interventions. Let $p^*(t;R)$ be the minimum
 error for two equally likely laws.
 \begin{thm}\label{dynamic}
-Allowing finite auxiliary tracks in each cell, for every such $R$,
+For every such chain, with one qubit per cell already allowed, and every such $R$,
 \[
 \inf_{\alpha_0,\alpha_1,v}\ \limsup_{t\to\infty}p^*(t;R)=2^{-(m+1)}.
 \]
@@ -289,6 +297,16 @@ error from below by $a^2/(2a)=a/2$, proving the lower bound on the
 limit superior.
 
 \noindent\textit{Attainment.}
+Let the first law be the identity and the second the translation by $m$
+cells per step. Once the translated preparation has left $R$, the density on
+$R$ is that of $v$ on the register under the first law and tracial under the
+second. Declaring the first law exactly when the register is found in $v$ has
+error $\frac12 2^{-m}=2^{-(m+1)}$, so the limit superior equals the lower bound.
+\end{proof}
+
+\paragraph{Attainment by finite-depth circuits.}
+A translation carries the preparation away and is not a finite-depth circuit.
+With auxiliary tracks, two circuits without net transport also attain the bound.
 Take qubit tracks $x,y,z$, with the prepared $y_1,\ldots,y_m$ in
 $0^m$. Both laws shift $x$ right and $z$ left. Swap $x_i$ with $z_i$
 in each cell, then $z_i$ with $x_{i+1}$ on every bond. The opposite
@@ -301,7 +319,6 @@ is absent from all earlier rows, so the $m$ parities are independent and
 uniform. Declaring the first law exactly on the all-zero outcome has
 error $2^{-(m+1)}$ for every positive time, even when the reader ignores
 all additional cells.
-\end{proof}
 
 \paragraph{Scope.}
 The result allows any fixed finite $R$. A growing window, a history of
