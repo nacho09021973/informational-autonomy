@@ -23,7 +23,10 @@ void decK(int i,int un,int mx){ if(i==m){int c=0;for(int j=0;j<m;j++)if(dK[j]>=0
 int mx;
 void extC(int i){ if(i==m){decK(0,0,mx);return;}
   for(int x=0;x<4;x++){dC[i]=x;for(int u=0;u<2;u++){int o=y(x);A[i][o]=u;for(int n=0;n<i;n++)if(dC[n]==W[0][u][x]){N[i][o]=n;extC(i+1);}}}}
-int main(int c,char**v){m=atoi(v[1]);mx=atoi(v[2]);bestT=99;set<string> seen;int nc=0;
+// Con m<6 no cabe el ciclo de seis de C4; con m=8 habria ciclos de ocho que aqui no se enumeran.
+int main(int c,char**v){
+ if(c!=3||(m=atoi(v[1]))<6||m>7||(mx=atoi(v[2]))<0){fprintf(stderr,"uso: %s m k, con m = 6 o 7 y k >= 0 (estados que pueden no decodificar K4)\n",v[0]);return 2;}
+ bestT=99;set<string> seen;int nc=0;
  for(int x0=0;x0<4;x0++)for(int w=0;w<64;w++){int x=x0,cv=0;string s;for(int i=0;i<6;i++){dC[i]=x;cv|=1<<x;int u=w>>i&1;s+=char('0'+2*x+u);A[i][y(x)]=u;N[i][y(x)]=(i+1)%6;x=W[0][u][x];}
   if(x!=x0||cv!=15)continue;bool dup=false;for(int i=0;i<6;i++)dup|=seen.count(s.substr(i)+s.substr(0,i));if(dup)continue;seen.insert(s);nc++;extC(6);}
  printf("m=%d partialK<=%d Ccycles=%d evaluated=%lld solutions=%lld bestT=%d\n",m,mx,nc,ev,sols,bestT);}

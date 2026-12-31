@@ -9,7 +9,7 @@ No ha pasado una revisión humana independiente.
 | `Y.lean` | Copia de E5 en ese commit, más el espacio `Aud` con tres teoremas | `lean Y.lean` (Lean 4.37.1) |
 | `reproduccion.py` | Reglas, recuentos 1.024 / 114 / 0, longitud separadora 6 y controlador de un bit | `python3 reproduccion.py` |
 | `hipotesis.py` | Contraejemplos al retirar `Inv`, `Hits`, `Covers`, la tercera posición, las acciones inversas o las copias | `python3 hipotesis.py` |
-| `seis_estados.cpp` | Búsqueda de controladores con m estados totales | `g++ -O3 -o /tmp/m seis_estados.cpp && /tmp/m 6 0` |
+| `seis_estados.cpp` | Búsqueda de controladores con m = 6 o 7 estados totales | `g++ -O3 -o /tmp/m seis_estados.cpp && /tmp/m 6 0` |
 
 Los contraejemplos de `hipotesis.py` están comprobados en Python, no en Lean. Los de la
 tercera posición, las acciones inversas y las copias usan una lectura `r` constante.
