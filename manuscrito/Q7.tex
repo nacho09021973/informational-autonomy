@@ -2,7 +2,7 @@
 \usepackage[hmargin=23mm,vmargin=21mm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[spanish,es-noshorthands,es-tabla]{babel}
-\usepackage{lmodern,microtype,amsmath,amssymb,amsthm}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,array}
 \newtheorem{teo}{Teorema}
 \newtheorem{lem}[teo]{Lema}
 \newtheorem{prop}[teo]{Proposición}
@@ -12,8 +12,8 @@
 \begin{center}
 {\Large\bfseries Q7. Distinguir dos leyes a lo largo del tiempo:\\[3pt] ventana fija y ventana creciente\par}
 \smallskip
-{\small Nota de trabajo, 30 de diciembre de 2026. Elaborada con asistencia de IA.\\
-Sin revisión humana ni reivindicación de prioridad. Búsqueda de antecedentes limitada (sección \ref{ant}).}
+{\small Nota de trabajo, 31 de diciembre de 2026. Elaborada con asistencia de IA.\\
+Sin revisión humana ni reivindicación de prioridad. La sección \ref{ant} separa lo conocido de lo adaptado.}
 \end{center}
 
 Q6 prueba que, con una ventana de lectura fija, el error al distinguir dos leyes no puede quedarse a la larga
@@ -84,6 +84,8 @@ así que $\tau(|D|G)=0$, es decir, $\nor D=\tau(|D|P)+\tau(|D|Q)$.
 Por Cauchy--Schwarz, $\tau(|D|P)\le\sqrt{\tau(P)}\sqrt{\tau(PD^2P)}$. Como
 $PD^2P=P-PQP$, el segundo factor es $\sqrt{a-\tau(PQ)}$. Lo mismo vale para $Q$.
 \end{proof}
+No es nuevo: es el caso de rangos iguales de un teorema de Coles, Cerezo y Cincio [9, teorema 1]. Se
+conserva la prueba porque la identidad $\nor D=\tau(|D|P)+\tau(|D|Q)$ se usa al calcular el error exacto.
 
 \section{Cota inferior}
 \begin{proof}[Demostración de la cota del teorema \ref{main}]
@@ -162,6 +164,11 @@ D^2P=P-PQP=(1-a)P,\qquad D^2Q=(1-a)Q,
 \]
 de donde $|D|P=\sqrt{1-a}\,P$ y $|D|Q=\sqrt{1-a}\,Q$. La identidad del lema \ref{dos} da
 $\nor D=2a\sqrt{1-a}$, y \eqref{hel} da $p(t)=\frac12(1-\sqrt{1-a})$ para todo $t\ge1$.\hfill$\square$
+
+\emph{Relación con un objeto conocido.} Sea $u_t=\alpha_1^t(Z_{y,1})$. Por \eqref{W}, $u_0$ anticonmuta con $u_t$ si
+$t\ge1$, y al aplicar $\alpha_1^s$ se ve que $u_s$ y $u_{s+t}$ también anticonmutan. En el álgebra que generan, $\alpha_1$
+actúa como $u_t\mapsto u_{t+1}$. Eso es un desplazamiento binario de Powers [10, 11] con todos los signos negativos.
+Con $m=1$ basta esa propiedad para el error exacto.
 
 \section{Sin conmutación no hay cota universal}\label{nocon}
 \begin{proof}[Demostración del teorema \ref{nc}]
@@ -288,6 +295,30 @@ $e^{-i\theta\sigma_y}$ en cada celda, y $v=|0\rangle$. Entonces $p^*(t)=\frac12(
 $\theta=\pi/(2J)$ hay huecos de $D_\varepsilon$ de longitud proporcional a $J$, con $d_R=2$ fijo. Ahí la
 frecuencia no se hace pequeña. En el ejemplo siguiente sí.
 
+\emph{Observación: otra prueba, más corta y sin constante.} Que los huecos estén acotados y que la densidad inferior
+de Banach sea positiva se deduce también, sin Ramsey, de técnicas conocidas. Sea $H$ la suma directa de dos copias
+del espacio de Hilbert de $\langle A,B\rangle=\tau(A^*B)$. Las dos leyes forman un único unitario
+$U=\alpha_0\oplus\alpha_1$ de $H$, \textbf{conmuten o no}. Con $\xi=(P,P)$ y $w_M=(M,I-M)$ se tiene
+$e_M(t)=\frac1{2a}\langle w_M,U^t\xi\rangle$ y $\|w_M\|\le1$. Sea $E$ la proyección sobre el
+subespacio cerrado que generan los vectores propios de $U$, y sea $\delta=a\varepsilon$.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item[(i)] Los $t$ con $\|U^tE\xi-E\xi\|<\delta$ contienen un conjunto de Bohr en torno a 0, es decir, los tiempos en que
+un número finito de rotaciones vuelve cerca del origen. Su densidad inferior de Banach es positiva.
+\item[(ii)] Los $t$ para los que algún efecto $M$ de $R$ cumple $|\langle w_M,U^t(\xi-E\xi)\rangle|\ge\delta$ tienen
+densidad de Banach nula. Para un vector fijo en lugar de $w_M$, la media de los cuadrados tiende a 0 de modo uniforme en
+la posición del intervalo, por el teorema ergódico aplicado a $U\otimes\overline U$. Basta con un número
+finito de vectores, porque los $w_M$ están en un espacio de dimensión finita.
+\item[(iii)] $\langle w_M,E\xi\rangle\ge a^2$. Lo dicho en (i) y (ii) vale para cualquier familia finita de vectores, luego $E$
+es límite débil de potencias $U^t$ y, por tanto, límite fuerte de combinaciones convexas suyas. Cada una es
+$T=T_0\oplus T_1$, con $T_i$ positiva, unital y que conserva $\tau$. El teorema 1 de Q6 con $n=2$ da
+$\langle Tw_M,T\xi\rangle\ge a^2$, y en el límite $\langle Ew_M,E\xi\rangle=\langle w_M,E\xi\rangle\ge a^2$.
+\end{itemize}
+Si $t$ está en el conjunto de (i) y no en el de (ii), todo $M$ cumple
+$e_M(t)\ge\frac1{2a}(a^2-2\delta)=\frac a2-\varepsilon$, luego $t\in D_\varepsilon$. Así, $D_\varepsilon$ contiene un conjunto
+de Bohr en torno a 0, salvo un conjunto de densidad nula. La falta de conmutación no es, pues, la dificultad del teorema
+\ref{rec}. Ese conjunto de Bohr depende de las leyes, y esta prueba no da un $N$ que dependa sólo de $a$, $d_R$ y
+$\varepsilon$. Para eso se ha usado Ramsey.
+
 \begin{prop}[El reloj]\label{reloj}
 Sea $L$ un primo con $L\equiv1$ módulo 3. Hay dos leyes clásicas que actúan dentro de cada celda, de dimensión
 $8L$, tales que, con $m=1$ y $R$ igual a esa celda,
@@ -345,26 +376,46 @@ constante, ni qué velocidad mínima de crecimiento hace falta.
 \end{itemize}
 
 \section{Antecedentes}\label{ant}
-Búsqueda por palabras clave en alphaXiv, OpenAlex y la web, con lectura de las páginas pertinentes
-y no de los textos completos. La búsqueda se hizo para el teorema \ref{main}, cuyo enunciado no ha
-aparecido, lo que no prueba que sea nuevo. Para los teoremas \ref{nc} y \ref{rec} no hay
-búsqueda propia, sólo la lectura de [1] y [2]. Las ideas principales son conocidas.
+Búsqueda por palabras clave y por significado en alphaXiv, OpenAlex y la web, para los tres teoremas, con lectura de las
+páginas pertinentes y no de los textos completos. «No encontrado» significa sólo eso: no prueba que sea nuevo.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{26mm}>{\raggedright\arraybackslash}p{46mm}>{\raggedright\arraybackslash}p{34mm}>{\raggedright\arraybackslash}p{43mm}@{}}
+Resultado & Conocido & Adaptado aquí & No encontrado publicado\\\hline
+Teorema \ref{main}, cota & Los tres pasos por separado [8, 2, 9] & Unirlos por convexidad & El enunciado sobre la media temporal
+del error\\
+Teorema \ref{main}, constante óptima & Sucesiones que anticonmutan [10, 11] y autómatas de Clifford [12] & Leyes locales sobre qubits &
+Igualdad exacta en todo $t\ge1$ y para todo $m$\\
+Teorema \ref{nc} & El mecanismo, de Furstenberg [6, 7, 8] & Leyes locales, celda finita & El error exacto $\frac12M^{-m}$\\
+Teorema \ref{rec}, huecos y densidad & Las técnicas [2, 5, 8] & Dos leyes y medición óptima & ---\\
+Teorema \ref{rec}, valor de $N$ & Ramsey y conjuntos de diferencias [13] & Uso de la cota de Q6 & Un $N$ que sólo depende de $a$, $d_R$ y
+$\varepsilon$\\
+Proposición \ref{reloj} & El mismo mecanismo y sumas de caracteres & Celda finita & El ejemplo con densidad $1/L$
+\end{tabular}
+\end{center}
 \begin{itemize}\setlength{\itemsep}{1pt}
-\item \textbf{Teorema \ref{nc}.} El mecanismo es el de Kosloff y Sanadhya [1, sección 2]: una cadena de
-bits, un puntero, y una segunda ley obtenida al conjugar la primera con la inversión de
-todos los bits salvo el señalado. Invertir todos salvo uno o sólo ese uno da aquí la misma
-$\alpha_1$. Ellos trabajan con transformaciones generales que conservan la medida y logran un
-solapamiento que tiende a 0 con el tiempo para un único par. Lo que cambia aquí es que las
-leyes son locales e invariantes por traslación, la celda es finita y el error es exacto.
-Atribuyen el primer ejemplo de fallo de la recurrencia doble a Furstenberg, y otras de sus construcciones
-parten de ideas de Austin y de Ryzhikov, no consultadas. La proposición \ref{reloj} usa el mismo mecanismo.
-\item \textbf{Paso 3 del teorema \ref{main}.} Es la recurrencia de Khintchine. La versión no
-conmutativa, con el mismo argumento, está en Niculescu, Ströh y Zsidó [2, teorema 1.2].
-\item \textbf{Teorema \ref{rec}.} Los huecos acotados para una sola ley ya están en [2, teorema 1.2]. Aquí hay dos
-leyes a la vez, que no tienen por qué conmutar, y se optimiza la medición. El enunciado y el esquema de la prueba, así
-como el ejemplo de la rotación, proceden de un informe elaborado con otro asistente de IA. Aquí se ha
-completado el paso 2 y se ha añadido la proposición \ref{reloj}. No se han consultado [4] ni [5].
-\item \textbf{Lema \ref{dos}.} Se sigue de los ángulos entre dos subespacios. No se presenta como nuevo.
+\item \textbf{Teorema \ref{main}, cota.} Es una combinación de piezas conocidas. El paso 1, reducir dos leyes que
+conmutan a una sola, está en Hirayama, Kim y Son [8, observación 1.3], que obtienen así recurrencia con huecos
+acotados. El paso 3 es la recurrencia de Khintchine, cuya versión no conmutativa está en Niculescu, Ströh y Zsidó
+[2, teorema 1.2]. El lema \ref{dos} es un caso de [9, teorema 1]. Sólo se añade la convexidad del paso 2.
+\item \textbf{Teorema \ref{main}, constante óptima.} La igualdad en el lema pide $PQP=cP$, y basta con que los observables
+evolucionados anticonmuten. Para $m=1$ eso ya lo cumplen los desplazamientos binarios de Powers [10], leídos en
+Price [11]. La ley $\alpha_1$ es un autómata de Clifford, clase estudiada en [12], aquí con dos qubits por
+celda. No se ha encontrado la realización por leyes locales con $m$ qubits preparados.
+\item \textbf{Teorema \ref{nc}.} La idea es de Furstenberg [6, p.~40]: un desplazamiento de una cadena de bits y su
+conjugado por la inversión de todos los bits salvo uno. En ningún tiempo $t\ge1$ puede ese bit valer 0 bajo las dos
+leyes a la vez. \emph{No se ha visto el libro}. El ejemplo se conoce por Frantzikinakis y Host [7], que lo generalizan, y por [8, ejemplo 1.7].
+Kosloff y Sanadhya [1, sección 2] añaden un segundo sistema que decide cuánto se desplaza la cadena, y el solapamiento pasa a ser
+proporcional a la probabilidad de volver al mismo lugar. Aquí ese papel lo hace el puntero. Invertir
+todos los bits salvo uno o sólo ese uno da la misma $\alpha_1$. En aquellos ejemplos la inversión distingue un
+lugar de una cadena infinita, y no son leyes locales invariantes por traslación. Bergelson y Leibman [14] tratan un fallo
+relacionado para grupos resolubles. De ese artículo sólo se ha leído el resumen. La proposición \ref{reloj} usa el mismo mecanismo.
+\item \textbf{Teorema \ref{rec}.} Los huecos acotados para una sola ley ya están en [2, teorema 1.2] y, para una proyección en
+mecánica cuántica, en Duvenhage [5, teorema 4.4]. Para varias leyes que no conmutan, están en [8, teoremas 1.1 y 1.2] si son disjuntas. El segundo se prueba
+con la misma descomposición (Jacobs, de Leeuw y Glicksberg) que usa la observación de la sección \ref{fija}. Los conjuntos que cortan a todo conjunto de diferencias son
+objeto habitual. Véase [13], que cita a Bergelson, Furstenberg y Weiss [4], no consultado. El enunciado y el
+esquema de la prueba con Ramsey, así como el ejemplo de la rotación, proceden de un informe elaborado con otro asistente
+de IA. Aquí se han completado el paso 2 y la observación, y se ha añadido la proposición \ref{reloj}.
 \item \textbf{Problema cercano.} Bisio, D'Ariano y Tosini [3] acotan el error al distinguir un autómata
 cuántico de la evolución de Dirac según el tiempo, con otra preparación y sin límite a largo plazo.
 \end{itemize}
@@ -377,5 +428,21 @@ recurrence theorems}, J. Operator Theory 50 (2003), 3--52.\\{}
 free evolution in one dimension}, Annals of Physics, doi:10.1016/j.aop.2014.12.016, arXiv:1212.2839.\\{}
 [4] V. Bergelson, H. Furstenberg y B. Weiss, \emph{Piecewise-Bohr sets of integers and combinatorial number
 theory}, doi:10.1007/3-540-33700-8\_2.\\{}
-[5] R. Duvenhage, \emph{Recurrence in quantum mechanics}, Int. J. Theor. Phys. (2002), arXiv:quant-ph/0202023.\par}
+[5] R. Duvenhage, \emph{Recurrence in quantum mechanics}, Int. J. Theor. Phys. (2002), arXiv:quant-ph/0202023.\\{}
+[6] H. Furstenberg, \emph{Recurrence in ergodic theory and combinatorial number theory}, Princeton University Press, 1981.\\{}
+[7] N. Frantzikinakis y B. Host, \emph{Multiple recurrence and convergence without commutativity}, J. London Math. Soc.
+107 (2023), 1635--1659, arXiv:2111.01518.\\{}
+[8] M. Hirayama, D. H. Kim y Y. Son, \emph{On the multiple recurrence properties for disjoint systems}, Israel J. Math.
+(2021), doi:10.1007/s11856-021-2271-5, arXiv:2009.10566.\\{}
+[9] P. J. Coles, M. Cerezo y L. Cincio, \emph{Strong bound between trace distance and Hilbert--Schmidt distance for low-rank
+states}, Phys. Rev. A 100 (2019), 022103, arXiv:1903.11738.\\{}
+[10] R. T. Powers, \emph{An index theory for semigroups of *-endomorphisms of $B(H)$ and type II$_1$ factors}, Canad. J.
+Math. 40 (1988), 86--114. No consultado directamente.\\{}
+[11] G. L. Price, \emph{Cocycle conjugacy classes of binary shifts}, arXiv:1602.05647.\\{}
+[12] D.-M. Schlingemann, H. Vogts y R. F. Werner, \emph{On the structure of Clifford quantum cellular automata}, J. Math.
+Phys. 49 (2008), 112104, arXiv:0804.4447.\\{}
+[13] A. Blahodatna, L. Detmold, D. Glasscock y A. N. Le, \emph{The local dynamical structure of $\Delta^*$ sets via a new
+Furstenberg family algebra}, arXiv:2610.10416.\\{}
+[14] V. Bergelson y A. Leibman, \emph{Failure of the Roth theorem for solvable groups of exponential growth}, Ergodic Theory
+Dynam. Systems 24 (2004), 45--53.\par}
 \end{document}
