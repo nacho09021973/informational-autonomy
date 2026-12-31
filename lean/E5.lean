@@ -1,10 +1,11 @@
 /-
-E5 · Memoria auxiliar para sincronizar y explorar
+E5 · Memoria auxiliar para distinguir dos mundos mientras se exploran
 Lean 4.37.1 · Sólo Std · Comprobación local: lean E5.lean
 Modelo y datos de E4: nacho09021973/informational-autonomy, 061beaf.
 Este archivo es independiente de Q6. Los resultados no presuponen Langlands.
 
-Un controlador determinista sólo recibe su memoria (q,b) y el sensor actual.
+Un controlador determinista y estacionario, sin azar ni reloj externo, sólo
+recibe su memoria (q,b) y el sensor actual.
 La acción queda determinada por esos datos y puede incorporarse en la actualización.
 Sincronizar significa alcanzar q = p(x) y conservar esa relación. Explorar
 significa volver a cada posición después de cualquier instante. La hipótesis
@@ -12,12 +13,21 @@ Apart exige que, a igualdad de sensor, las posiciones de mundos distintos
 tengan códigos q distintos. En C4/K4 se deduce de las leyes de E4 y de la
 inyectividad de la codificación, una vez normalizada la de C4 a la identidad.
 
+Alcance. Bajo Apart, el código alcanzado y el sensor delatan en qué mundo está
+el controlador. La cota mide por tanto el coste de distinguir los dos mundos
+mientras se exploran, no el de sincronizarse y explorar. Sin Apart basta cero
+memoria auxiliar en C4 y K4: véase cero_bits en E5SinApart.lean. El mínimo se
+refiere al factor B de la memoria (q,b), con q = p(x). No se afirma que sea el
+mínimo de estados totales de un autómata cualquiera.
+
 memory_bound: si todo recorrido periódico que cubre X y tiene periodo menor
 que L admite una trayectoria con idénticas lecturas en Z, se necesita
 L ≤ |X| · |B|. Se cuentan estados auxiliares, no bits. La cota es necesaria.
 no_aux: obstrucción para dos movimientos inversos y al menos tres posiciones.
-Four.short_copied y Four.six_separates: el umbral exacto es L = 6.
-Four.one_bit_optimal: dos estados auxiliares necesarios y suficientes.
+Four.short_copied y Four.six_separates: el umbral exacto es L = 6 para los
+recorridos que cubren C4 y se intentan reproducir en K4.
+Four.one_bit_optimal: bajo Apart, con cuatro códigos q, dos estados auxiliares
+son necesarios y suficientes.
 Se elige una política fija. No se afirma que la política surja por aprendizaje,
 que la evolución sea reversible ni que seis sea el periodo del controlador.
 El recorrido de seis pasos sirve para calcular la cota inferior.
