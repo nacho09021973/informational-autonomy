@@ -28,6 +28,7 @@ Borrador en inglés sin arbitraje humano ni reivindicación de prioridad. Las do
 | [E2 · Preparación local](investigaciones/estructura/E2/README.md) | Reconstrucción probabilística en redes finitas con entorno tracial, coste local y colisiones. |
 | [E3 · Predicción y geometría](investigaciones/estructura/E3/README.md) | Búsqueda por mutación y redes de igual tamaño indistinguibles bajo toda política. |
 | [E4 · Sincronización sin recompensa](investigaciones/estructura/E4/README.md) | Una regla común para dos mundos y el límite de leer solo la memoria. |
+| [E5 · Memoria para distinguir dos mundos](lean/E5.lean) | Prueba en Lean con los dos mundos de E4. Un controlador determinista y estacionario necesita un bit auxiliar para distinguirlos mientras los explora. [Sin exigir que los distinga](lean/E5SinApart.lean), basta cero memoria auxiliar. |
 | [Estado y auditoría](AUDITORIA.md) | Qué se ha comprobado, errores corregidos, contratos pendientes y antecedentes |
 | [Código](verificar.py) · [Salida](resultados.txt) | Reconstrucción ejecutable de los controles finitos |
 
@@ -56,6 +57,17 @@ python investigaciones/Q6/verificar_marcos.py | diff -u investigaciones/Q6/resul
 ```
 
 La búsqueda exploratoria opcional en `explorar_q6.py` requiere SciPy. Para compilar el manuscrito con referencias resueltas se ejecuta dos veces `pdflatex -output-directory=manuscrito manuscrito/Q6.tex`.
+
+### Pruebas en Lean
+
+Desde la carpeta `lean/`, con la versión fijada en `lean-toolchain`:
+
+```bash
+lake exe cache get
+lake build
+```
+
+Se compilan las cotas de Q6, que usan Mathlib, y los dos archivos de E5, que solo usan Std. `lean E5.lean` comprueba E5 sin descargar Mathlib.
 
 ## Estado actual
 
