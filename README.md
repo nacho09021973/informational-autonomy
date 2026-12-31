@@ -29,6 +29,7 @@ Borrador en inglés sin arbitraje humano ni reivindicación de prioridad. Las do
 | [E3 · Predicción y geometría](investigaciones/estructura/E3/README.md) | Búsqueda por mutación y redes de igual tamaño indistinguibles bajo toda política. |
 | [E4 · Sincronización sin recompensa](investigaciones/estructura/E4/README.md) | Una regla común para dos mundos y el límite de leer solo la memoria. |
 | [E5 · Memoria para distinguir dos mundos](lean/E5.lean) | Prueba en Lean con los dos mundos de E4. Un controlador determinista y estacionario necesita un bit auxiliar para distinguirlos mientras los explora. [Sin exigir que los distinga](lean/E5SinApart.lean), basta cero memoria auxiliar. |
+| [E6 · Estados totales para identificar mundo y posición](lean/E6.lean) | Prueba en Lean de una cota de estados internos para una familia de mundos. En los dos mundos de E4 el mínimo es cinco. La política y el lector están fijados por diseño. |
 | [Estado y auditoría](AUDITORIA.md) | Qué se ha comprobado, errores corregidos, contratos pendientes y antecedentes |
 | [Código](verificar.py) · [Salida](resultados.txt) | Reconstrucción ejecutable de los controles finitos |
 
@@ -67,7 +68,7 @@ lake exe cache get
 lake build
 ```
 
-Se compilan las cotas de Q6, que usan Mathlib, y los dos archivos de E5, que solo usan Std. `lean E5.lean` comprueba E5 sin descargar Mathlib.
+Se compilan las cotas de Q6, que usan Mathlib, los dos archivos de E5 y E6, que solo usan Std. `lean E5.lean` comprueba E5 sin descargar Mathlib. La cabecera de `E6.lean` explica cómo comprobar E6 sin ella.
 
 ## Estado actual
 

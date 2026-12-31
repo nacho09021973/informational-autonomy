@@ -1,5 +1,5 @@
 name = "q6"
-defaultTargets = ["Q6", "E5"]
+defaultTargets = ["Q6", "E5", "E6"]
 
 [[require]]
 name = "mathlib"
@@ -12,3 +12,6 @@ name = "Q6"
 [[lean_lib]]
 name = "E5"
 roots = ["E5", "E5SinApart"]
+
+[[lean_lib]]
+name = "E6"
