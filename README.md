@@ -30,6 +30,8 @@ Borrador en inglés sin arbitraje humano ni reivindicación de prioridad. Las do
 | [E4 · Sincronización sin recompensa](investigaciones/estructura/E4/README.md) | Una regla común para dos mundos y el límite de leer solo la memoria. |
 | [E5 · Memoria para distinguir dos mundos](lean/E5.lean) | Prueba en Lean con los dos mundos de E4. Un controlador determinista y estacionario necesita un bit auxiliar para distinguirlos mientras los explora. [Sin exigir que los distinga](lean/E5SinApart.lean), basta cero memoria auxiliar. |
 | [E6 · Estados totales para identificar mundo y posición](lean/E6.lean) | Prueba en Lean de una cota de estados internos para una familia de mundos. En los dos mundos de E4 el mínimo es cinco. La política y el lector están fijados por diseño. |
+| [E6Cert · Certificar la identificación](lean/E6Cert.lean) | Prueba en Lean de cuándo una señal interna puede garantizar la identificación. Sin restricción de memoria inicial, ninguna señal estacionaria segura y viva existe. Para la tabla de E6 solo sirven los arranques 1 y 2, y la única señal segura y viva es «memoria = 4». [Auditoría y experimentos posteriores](revisiones/E6Cert/README.md). |
+| [Imposibilidad del certificado de preparación](lean/GeneralImpossibility.lean) | Prueba en Lean de que ningún monitor determinista con estado inicial arbitrario certifica que esa señal empezó preparada, sea cual sea su número de estados. |
 | [Estado y auditoría](AUDITORIA.md) | Qué se ha comprobado, errores corregidos, contratos pendientes y antecedentes |
 | [Código](verificar.py) · [Salida](resultados.txt) | Reconstrucción ejecutable de los controles finitos |
 
