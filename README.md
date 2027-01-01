@@ -33,6 +33,7 @@ Borrador en inglés sin arbitraje humano ni reivindicación de prioridad. Las do
 | [E6Cert · Certificar la identificación](lean/E6Cert.lean) | Prueba en Lean de cuándo una señal interna puede garantizar la identificación. Sin restricción de memoria inicial, ninguna señal estacionaria segura y viva existe. Para la tabla de E6 solo sirven los arranques 1 y 2, y la única señal segura y viva es «memoria = 4». [Auditoría y experimentos posteriores](revisiones/E6Cert/README.md). |
 | [Imposibilidad del certificado de preparación](lean/GeneralImpossibility.lean) | Para la señal auxiliar de dos estados de la auditoría, ningún monitor determinista con inicio arbitrario puede certificar siempre su preparación sin falsos positivos. |
 | [Certificación en universos reversibles](lean/CertReversible.lean) | Coste de preparar el estado inicial, plazo de aviso, tamaño del detector y cono causal. [Controles finitos](revisiones/E6Cert/scripts/cert_reversible.py). |
+| [E8 · Información distribuida en universos infinitos](E8.md) | Con lectura fija \(R(t)=A_0(t)\oplus B_0(t)\) y desplazamientos opuestos, la identificación permanente exige que la preparación sea singular respecto del equilibrio. La densidad mínima es un bit por celda, y la construcción por correlaciones alcanza esa cota. |
 | [Estado y auditoría](AUDITORIA.md) | Qué se ha comprobado, errores corregidos, contratos pendientes y antecedentes |
 | [Código](verificar.py) · [Salida](resultados.txt) | Reconstrucción ejecutable de los controles finitos |
 
@@ -48,7 +49,7 @@ En [CertReversible.lean](lean/CertReversible.lean) dos leyes reversibles actúan
 
 **Cono causal y memoria.** Si cada patrón posible del pasado causal del detector admite un inicio en cada ley, ambas pueden producir la misma vista final. En ese instante, una señal sin falsos positivos debe permanecer apagada. En un sistema finito reversible, si todos los patrones de la vista local son posibles al arrancar, la recurrencia mantiene la obstrucción incluso tras descartar un transitorio. Un auditor que guarda la primera muestra dispone de una referencia adicional. En los inicios `Ready` del anillo identifica la pista móvil en un máximo de $H-1$ pasos.
 
-Lean comprueba las cotas de cardinalidad, las construcciones y los resultados de indistinguibilidad bajo sus hipótesis. El recuento probabilístico de bloques y el error óptimo con historial se derivan en comentarios del archivo y se contrastan con controles finitos. El caso infinito con correlaciones iniciales distribuidas queda abierto.
+Lean comprueba las cotas de cardinalidad, las construcciones y los resultados de indistinguibilidad bajo sus hipótesis. El recuento probabilístico de bloques y el error óptimo con historial se derivan en comentarios del archivo y se contrastan con controles finitos. El caso infinito con correlaciones iniciales distribuidas se trata en [E8](E8.md): con la lectura fija de esa nota, la identificación permanente exige una preparación singular respecto del equilibrio, con densidad mínima de un bit por celda.
 
 ## Reproducción
 
