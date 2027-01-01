@@ -31,11 +31,24 @@ Borrador en inglés sin arbitraje humano ni reivindicación de prioridad. Las do
 | [E5 · Memoria para distinguir dos mundos](lean/E5.lean) | Prueba en Lean con los dos mundos de E4. Un controlador determinista y estacionario necesita un bit auxiliar para distinguirlos mientras los explora. [Sin exigir que los distinga](lean/E5SinApart.lean), basta cero memoria auxiliar. |
 | [E6 · Estados totales para identificar mundo y posición](lean/E6.lean) | Prueba en Lean de una cota de estados internos para una familia de mundos. En los dos mundos de E4 el mínimo es cinco. La política y el lector están fijados por diseño. |
 | [E6Cert · Certificar la identificación](lean/E6Cert.lean) | Prueba en Lean de cuándo una señal interna puede garantizar la identificación. Sin restricción de memoria inicial, ninguna señal estacionaria segura y viva existe. Para la tabla de E6 solo sirven los arranques 1 y 2, y la única señal segura y viva es «memoria = 4». [Auditoría y experimentos posteriores](revisiones/E6Cert/README.md). |
-| [Imposibilidad del certificado de preparación](lean/GeneralImpossibility.lean) | Prueba en Lean de que ningún monitor determinista con estado inicial arbitrario certifica que esa señal empezó preparada, sea cual sea su número de estados. |
+| [Imposibilidad del certificado de preparación](lean/GeneralImpossibility.lean) | Para la señal auxiliar de dos estados de la auditoría, ningún monitor determinista con inicio arbitrario puede certificar siempre su preparación sin falsos positivos. |
+| [Certificación en universos reversibles](lean/CertReversible.lean) | Coste de preparar el estado inicial, plazo de aviso, tamaño del detector y cono causal. [Controles finitos](revisiones/E6Cert/scripts/cert_reversible.py). |
 | [Estado y auditoría](AUDITORIA.md) | Qué se ha comprobado, errores corregidos, contratos pendientes y antecedentes |
 | [Código](verificar.py) · [Salida](resultados.txt) | Reconstrucción ejecutable de los controles finitos |
 
 La investigación nació de una pregunta sobre la persistencia de actividades colectivas en agentes artificiales. Los niveles I–VI estudian modelos clásicos. Q1–Q6 exploran modelos cuánticos por separado. No se han utilizado trazas internas de EIM-1 ni se infieren conciencia, intención o selección biológica. Cada cambio de regla introduce un modelo distinto. Las conclusiones no se acumulan automáticamente.
+
+## ¿Cuándo puede un detector certificar la ley que observa?
+
+En [CertReversible.lean](lean/CertReversible.lean) dos leyes reversibles actúan sobre los mismos $N$ microestados de un universo clásico finito. Ambas admiten los mismos $M>0$ inicios. El detector lee el estado presente sin reloj externo. Empieza con la señal apagada y debe emitir al menos un aviso. Cada aviso garantiza $H$ identificaciones correctas consecutivas, incluida la actual.
+
+**Preparación y espera.** Si el primer aviso debe llegar en el paso 1, se cumple $M(H+2) \le N$. Si puede llegar hasta el paso $D$, se cumplen $N \ge M+2$ y $2M \le D(N-M)$. La construcción `Wait.Ring.attained` alcanza estas dos últimas cotas con $N=M+2$ y $D=M$ cuando $2H \le M+2$. Con inicios uniformes, el déficit de entropía respecto de la uniforme global es $\log_2(N/M)$ bits. Puede acercarse a cero a costa de esperar más.
+
+**Alcance del detector.** En un anillo completo con $q$ símbolos por celda, si la señal y la estimación solo ven $r$ celdas fijas, se cumple $M/N \le 1-2/q^r$. Cada ley necesita su propio patrón de aviso y ninguno puede estar presente al arrancar. En el ejemplo de dos pistas, las reglas de evolución tienen radio uno para todos los tamaños. El aviso examina $H$ celdas. Ese alcance creciente permite que el déficit tienda a cero mientras $H$ crece.
+
+**Cono causal y memoria.** Si cada patrón posible del pasado causal del detector admite un inicio en cada ley, ambas pueden producir la misma vista final. En ese instante, una señal sin falsos positivos debe permanecer apagada. En un sistema finito reversible, si todos los patrones de la vista local son posibles al arrancar, la recurrencia mantiene la obstrucción incluso tras descartar un transitorio. Un auditor que guarda la primera muestra dispone de una referencia adicional. En los inicios `Ready` del anillo identifica la pista móvil en un máximo de $H-1$ pasos.
+
+Lean comprueba las cotas de cardinalidad, las construcciones y los resultados de indistinguibilidad bajo sus hipótesis. El recuento probabilístico de bloques y el error óptimo con historial se derivan en comentarios del archivo y se contrastan con controles finitos. El caso infinito con correlaciones iniciales distribuidas queda abierto.
 
 ## Reproducción
 
@@ -61,6 +74,16 @@ python investigaciones/Q6/verificar_marcos.py | diff -u investigaciones/Q6/resul
 
 La búsqueda exploratoria opcional en `explorar_q6.py` requiere SciPy. Para compilar el manuscrito con referencias resueltas se ejecuta dos veces `pdflatex -output-directory=manuscrito manuscrito/Q6.tex`.
 
+### Controles de certificación reversible
+
+Desde la raíz, con Python 3 y las aserciones habilitadas, basta la biblioteca estándar.
+
+```bash
+python3 revisiones/E6Cert/scripts/cert_reversible.py
+```
+
+El control de bloques recorre 1.450.240 configuraciones en siete casos y comprueba 77.480 avisos. En otro ensayo, para un anillo de ocho celdas, leyes equiprobables e inicio uniforme, el error óptimo de una instantánea permanece en 1/2. Al conservar las muestras de la celda desde el paso 0 hasta el 7, baja a 1/256.
+
 ### Pruebas en Lean
 
 Desde la carpeta `lean/`, con la versión fijada en `lean-toolchain`:
@@ -70,7 +93,7 @@ lake exe cache get
 lake build
 ```
 
-Se compilan las cotas de Q6, que usan Mathlib, los dos archivos de E5 y E6, que solo usan Std. `lean E5.lean` comprueba E5 sin descargar Mathlib. La cabecera de `E6.lean` explica cómo comprobar E6 sin ella.
+`lake build` compila Q6 con Mathlib, los dos archivos de E5, E6 y el grupo `Certificacion` con `E6Cert.lean`, `GeneralImpossibility.lean` y `CertReversible.lean`. Para comprobar solo la última prueba sin Mathlib, la cabecera de [CertReversible.lean](lean/CertReversible.lean) incluye los comandos que usan E5 y la biblioteca estándar.
 
 ## Estado actual
 
