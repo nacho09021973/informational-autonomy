@@ -1,5 +1,5 @@
 name = "q6"
-defaultTargets = ["Q6", "E5", "E6", "Certificacion"]
+defaultTargets = ["Q6", "E5", "E6", "Certificacion", "E10"]
 
 [[require]]
 name = "mathlib"
@@ -19,3 +19,6 @@ name = "E6"
 [[lean_lib]]
 name = "Certificacion"
 roots = ["E6Cert", "GeneralImpossibility", "CertReversible"]
+
+[[lean_lib]]
+name = "E10"
