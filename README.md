@@ -35,7 +35,7 @@ Borrador en inglés sin arbitraje humano ni reivindicación de prioridad. Las do
 | [Certificación en universos reversibles](lean/CertReversible.lean) | Coste de preparar el estado inicial, plazo de aviso, tamaño del detector y cono causal. [Controles finitos](revisiones/E6Cert/scripts/cert_reversible.py). |
 | [E8 · Información distribuida en universos infinitos](E8.md) | Con lectura fija \(R(t)=A_0(t)\oplus B_0(t)\) y desplazamientos opuestos, la identificación permanente exige que la preparación sea singular respecto del equilibrio. La densidad mínima es un bit por celda, y la construcción por correlaciones alcanza esa cota. |
 | [E9 · Un bit de memoria](E9.md) | Con arranque preparado, un bit con actualización libre permite medio bit de preparación por celda. La nota distingue plazo fijo y acierto eventual y reproduce las dos convenciones de lectura inicial. |
-| [E10 · Tres estados y el umbral de densidad cero](E10.md) | Con la lectura común en el instante inicial y sin reloj externo, hacen falta cuatro estados preparados con actualización libre para alcanzar densidad cero. La nota incluye los óptimos de dos y tres estados y una fórmula candidata para memoria preparada reversible de cualquier tamaño. Sin formalizar en Lean. |
+| [E10 · Tres estados y el umbral de densidad cero](E10.md) | Con la lectura común en el instante inicial y sin reloj externo, hacen falta cuatro estados preparados con actualización libre para alcanzar densidad cero. La nota incluye los óptimos de dos y tres estados y una fórmula candidata para memoria preparada reversible de cualquier tamaño. [Lean](lean/E10.lean) comprueba que con esa clase de memoria no se puede bajar de la fórmula. Que se alcance y el resto de la nota no están formalizados. |
 | [Estado y auditoría](AUDITORIA.md) | Qué se ha comprobado, errores corregidos, contratos pendientes y antecedentes |
 | [Código](verificar.py) · [Salida](resultados.txt) | Reconstrucción ejecutable de los controles finitos |
 
@@ -96,7 +96,7 @@ lake exe cache get
 lake build
 ```
 
-`lake build` compila Q6 con Mathlib, los dos archivos de E5, E6 y el grupo `Certificacion` con `E6Cert.lean`, `GeneralImpossibility.lean` y `CertReversible.lean`. Para comprobar solo la última prueba sin Mathlib, la cabecera de [CertReversible.lean](lean/CertReversible.lean) incluye los comandos que usan E5 y la biblioteca estándar.
+`lake build` compila Q6 y E10 con Mathlib, los dos archivos de E5, E6 y el grupo `Certificacion` con `E6Cert.lean`, `GeneralImpossibility.lean` y `CertReversible.lean`. Para comprobar solo la última prueba sin Mathlib, la cabecera de [CertReversible.lean](lean/CertReversible.lean) incluye los comandos que usan E5 y la biblioteca estándar.
 
 ## Estado actual
 
