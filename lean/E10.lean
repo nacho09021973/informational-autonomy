@@ -15,6 +15,9 @@ Enunciados principales:
   density_isLeast                       δ n es el mínimo con plazo fijo
   density_lower_bound_eventual, density_liminf_eventual, density_isLeast_eventual
                                         lo mismo con plazo aleatorio
+  δ_asymptotic                          n² δ n → π² / (2 ln 2)
+  δ_doubling                            δ n / δ (2n) → 4
+  δ_tendsto_zero, δ_pos                 δ n → 0, y δ n > 0 para todo n ≥ 1
 
 Cota inferior: lecturas a partir de las leyes, recuento de ventanas, cota de entropía por el
 soporte, lema espectral por sumas parciales y reparto óptimo de estados. El plazo fijo sale como
@@ -28,11 +31,12 @@ monedas independientes, una por ley, instante y estado, con probabilidades dadas
 propio (`attain` vale para cualquier máquina con vectores así). Basta acotar la probabilidad de
 cada ventana, sin calcular la divergencia exacta.
 
-No se formaliza el comportamiento para n grande ni los casos con arranque arbitrario o
-actualización libre.
+No se formalizan los casos con arranque arbitrario o actualización libre, ni las cifras que la nota
+da para tamaños concretos.
 -/
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.MeasureTheory.MeasurableSpace.Constructions
 import Mathlib.MeasureTheory.Measure.Real
@@ -1633,6 +1637,137 @@ theorem density_isLeast_eventual (hn : 1 ≤ n) :
   · rintro c ⟨f, g, q, ν, hf, hν, hc, rfl⟩
     exact density_liminf_eventual f g hf q ν hc
 
+/-! ### Comportamiento para `n` grande -/
+
+lemma one_sub_cos (x : ℝ) : 1 - Real.cos x = x ^ 2 / 2 * Real.sinc (x / 2) ^ 2 := by
+  have h1 : Real.cos x = 1 - 2 * Real.sin (x / 2) ^ 2 := by
+    have := Real.cos_two_mul (x / 2)
+    rw [show 2 * (x / 2) = x by ring] at this
+    rw [this, Real.cos_sq']; ring
+  rcases eq_or_ne x 0 with rfl | hx
+  · simp
+  · rw [h1, Real.sinc_of_ne_zero (by simpa using hx)]
+    field_simp; ring
+
+/-- Si `θ → 0` y `n θ → c`, entonces `n² (-ln cos θ) → c² / 2`. -/
+lemma tendsto_log_cos {θ : ℕ → ℝ} {c : ℝ} (h0 : Tendsto θ atTop (𝓝 0))
+    (h1 : Tendsto (fun n : ℕ => n * θ n) atTop (𝓝 c)) :
+    Tendsto (fun n : ℕ => (n : ℝ) ^ 2 * -Real.log (Real.cos (θ n))) atTop (𝓝 (c ^ 2 / 2)) := by
+  have hcos : Tendsto (fun n => Real.cos (θ n)) atTop (𝓝 1) := by
+    have h2 := (Real.continuous_cos.tendsto 0).comp h0
+    rw [Real.cos_zero] at h2; exact h2
+  have hsinc : Tendsto (fun n => Real.sinc (θ n / 2)) atTop (𝓝 1) := by
+    have h2 : Tendsto (fun n => θ n / 2) atTop (𝓝 0) := by simpa using h0.div_const 2
+    have h3 := (Real.continuous_sinc.tendsto 0).comp h2
+    rw [Real.sinc_zero] at h3; exact h3
+  have low : Tendsto (fun n : ℕ => (n : ℝ) ^ 2 * (1 - Real.cos (θ n))) atTop (𝓝 (c ^ 2 / 2)) := by
+    have h2 := ((h1.pow 2).div_const 2).mul (hsinc.pow 2)
+    rw [one_pow, mul_one] at h2
+    refine h2.congr fun n => ?_
+    rw [one_sub_cos]; ring
+  have up : Tendsto (fun n : ℕ => (n : ℝ) ^ 2 * (1 - Real.cos (θ n)) / Real.cos (θ n)) atTop
+      (𝓝 (c ^ 2 / 2)) := by
+    have h2 := low.div hcos one_ne_zero
+    rw [div_one] at h2; exact h2
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' low up ?_ ?_
+  · filter_upwards [hcos.eventually_const_lt one_pos] with n hn
+    exact mul_le_mul_of_nonneg_left (by linarith [Real.log_le_sub_one_of_pos hn]) (sq_nonneg _)
+  · filter_upwards [hcos.eventually_const_lt one_pos] with n hn
+    rw [mul_div_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
+    have h2 := Real.one_sub_inv_le_log_of_pos hn
+    have h3 : (1 - Real.cos (θ n)) / Real.cos (θ n) = (Real.cos (θ n))⁻¹ - 1 := by field_simp
+    linarith
+
+/-- Los dos caminos tienen unos `n / 2` vértices, así que cada uno aporta `π² / 2`. -/
+lemma tendsto_path (u : ℕ → ℕ) (h1 : ∀ n, n ≤ 2 * u n + 1) (h2 : ∀ n, 2 * u n + 1 ≤ n + 3) :
+    Tendsto (fun n : ℕ => (n : ℝ) ^ 2 * -Real.log (Real.cos (Real.pi / (2 * (u n : ℝ) + 1)))) atTop
+      (𝓝 (Real.pi ^ 2 / 2)) := by
+  have h3 : Tendsto (fun n : ℕ => (n : ℝ) * (Real.pi / (2 * (u n : ℝ) + 1))) atTop
+      (𝓝 Real.pi) := by
+    have h4 : Tendsto (fun n : ℕ => (n : ℝ) / (2 * (u n : ℝ) + 1)) atTop (𝓝 1) := by
+      refine tendsto_of_tendsto_of_tendsto_of_le_of_le (tendsto_natCast_div_add_atTop (3 : ℝ))
+        tendsto_const_nhds (fun n => ?_) (fun n => ?_)
+      · have : (2 * (u n : ℝ) + 1) ≤ n + 3 := by exact_mod_cast h2 n
+        exact div_le_div_of_nonneg_left (by positivity) (by positivity) this
+      · have : (n : ℝ) ≤ 2 * (u n : ℝ) + 1 := by exact_mod_cast h1 n
+        exact (div_le_one (by positivity)).2 this
+    have h5 := h4.const_mul Real.pi
+    rw [mul_one] at h5
+    exact h5.congr fun n => by ring
+  refine tendsto_log_cos ?_ h3
+  have h4 := h3.div_atTop tendsto_natCast_atTop_atTop
+  refine h4.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  field_simp
+
+lemma cos_angle_pos {k : ℕ} (hk : 1 ≤ k) : 0 < Real.cos (Real.pi / (2 * (k : ℝ) + 1)) := by
+  have := one_le_h hk
+  unfold h at this; linarith
+
+/-- `δ n` en términos de los logaritmos de los dos cosenos. -/
+lemma δ_eq {n : ℕ} (hn : 1 ≤ n) :
+    δ n = (-Real.log (Real.cos (Real.pi / (2 * (((n + 1) / 2 : ℕ) : ℝ) + 1))) +
+      -Real.log (Real.cos (Real.pi / (2 * (((n + 2) / 2 : ℕ) : ℝ) + 1)))) / (2 * Real.log 2) := by
+  have c1 := cos_angle_pos (show 1 ≤ (n + 1) / 2 by omega)
+  have c2 := cos_angle_pos (show 1 ≤ (n + 2) / 2 by omega)
+  have l2 : Real.log 2 ≠ 0 := (Real.log_pos (by norm_num)).ne'
+  simp only [δ, h, Real.logb]
+  rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by norm_num) c1.ne',
+    Real.log_mul (by norm_num) c2.ne']
+  field_simp; ring
+
+/-- Ninguna memoria finita alcanza coste cero. -/
+theorem δ_pos {n : ℕ} (hn : 1 ≤ n) : 0 < δ n := by
+  have key : ∀ k : ℕ, 1 ≤ k → 0 < -Real.log (Real.cos (Real.pi / (2 * (k : ℝ) + 1))) := by
+    intro k hk
+    have h1 := Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl
+      (by linarith [angle_le hk, Real.pi_pos]) (angle_pos k)
+    rw [Real.cos_zero] at h1
+    linarith [Real.log_neg (cos_angle_pos hk) h1]
+  have l2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  rw [δ_eq hn]
+  exact div_pos (add_pos (key _ (by omega)) (key _ (by omega))) (by positivity)
+
+/-- **Ley para `n` grande.** `n² δ n` tiende a `π² / (2 ln 2)`. -/
+theorem δ_asymptotic :
+    Tendsto (fun n : ℕ => (n : ℝ) ^ 2 * δ n) atTop (𝓝 (Real.pi ^ 2 / (2 * Real.log 2))) := by
+  have h1 := ((tendsto_path (fun n => (n + 1) / 2) (fun n => by omega) fun n => by omega).add
+    (tendsto_path (fun n => (n + 2) / 2) (fun n => by omega) fun n => by omega)).div_const
+      (2 * Real.log 2)
+  rw [add_halves] at h1
+  refine h1.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  rw [δ_eq hn]; ring
+
+/-- **Duplicar los estados divide el coste por cuatro** en el límite de `n` grande. -/
+theorem δ_doubling : Tendsto (fun n : ℕ => δ n / δ (2 * n)) atTop (𝓝 4) := by
+  have c0 : Real.pi ^ 2 / (2 * Real.log 2) ≠ 0 := by
+    have := Real.log_pos (show (1 : ℝ) < 2 by norm_num)
+    have := Real.pi_pos
+    positivity
+  have h1 : Tendsto (fun n : ℕ => 2 * n) atTop atTop :=
+    tendsto_id.const_mul_atTop' (by norm_num)
+  have h2 := (δ_asymptotic.div (δ_asymptotic.comp h1) c0).const_mul 4
+  rw [div_self c0, mul_one] at h2
+  refine h2.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  have h3 := (δ_pos (show 1 ≤ 2 * n by omega)).ne'
+  simp only [Function.comp, Pi.div_apply]
+  push_cast
+  field_simp; ring
+
+/-- El coste mínimo tiende a cero al crecer la memoria. -/
+theorem δ_tendsto_zero : Tendsto δ atTop (𝓝 0) := by
+  have h1 : Tendsto (fun n : ℕ => (n : ℝ) ^ 2) atTop atTop :=
+    (tendsto_pow_atTop two_ne_zero).comp tendsto_natCast_atTop_atTop
+  refine (δ_asymptotic.div_atTop h1).congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  field_simp
+
 end E10
 
 #print axioms E10.spectral
@@ -1642,3 +1777,7 @@ end E10
 #print axioms E10.density_isLeast
 #print axioms E10.density_lower_bound_eventual
 #print axioms E10.density_isLeast_eventual
+#print axioms E10.δ_asymptotic
+#print axioms E10.δ_doubling
+#print axioms E10.δ_tendsto_zero
+#print axioms E10.δ_pos
