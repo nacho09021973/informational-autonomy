@@ -34,6 +34,7 @@ Borrador en inglés sin arbitraje humano ni reivindicación de prioridad. Las do
 | [Imposibilidad del certificado de preparación](lean/GeneralImpossibility.lean) | Para la señal auxiliar de dos estados de la auditoría, ningún monitor determinista con inicio arbitrario puede certificar siempre su preparación sin falsos positivos. |
 | [Certificación en universos reversibles](lean/CertReversible.lean) | Coste de preparar el estado inicial, plazo de aviso, tamaño del detector y cono causal. [Controles finitos](revisiones/E6Cert/scripts/cert_reversible.py). |
 | [E8 · Información distribuida en universos infinitos](E8.md) | Con lectura fija \(R(t)=A_0(t)\oplus B_0(t)\) y desplazamientos opuestos, la identificación permanente exige que la preparación sea singular respecto del equilibrio. La densidad mínima es un bit por celda, y la construcción por correlaciones alcanza esa cota. |
+| [E9 · Un bit de memoria](E9.md) | Con la misma lectura, un bit preparado e irreversible puede bajar la densidad de preparación a medio bit por celda. En lo comprobado no llega a densidad cero. |
 | [Estado y auditoría](AUDITORIA.md) | Qué se ha comprobado, errores corregidos, contratos pendientes y antecedentes |
 | [Código](verificar.py) · [Salida](resultados.txt) | Reconstrucción ejecutable de los controles finitos |
 
