@@ -1,23 +1,30 @@
 /-
-E10 · Cota inferior de densidad para memoria preparada reversible (sección 6)
+E10 · Densidad mínima para memoria preparada reversible (sección 6)
 Lean 4.37.1 con Mathlib 4.37.1. Desde lean/: lake exe cache get && lake build E10
 
-Enunciado principal: `density_lower_bound`, y como límite inferior `density_liminf`.
-Una máquina fija de n estados arranca en un estado q. Cada lectura actúa sobre la memoria por
+Una máquina fija de n ≥ 1 estados arranca en un estado q. Cada lectura actúa sobre la memoria por
 una permutación, también la de t = 0. La preparación ν es cualquier probabilidad sobre la cadena
-infinita de E8. Si con probabilidad uno la estimación es correcta bajo ambas leyes para todo
-t ≥ T, con T fijo, entonces el límite inferior de la divergencia por celda en [-L, L] es al menos
+infinita de E8. Con probabilidad uno la estimación es correcta bajo ambas leyes para todo t ≥ T,
+con T fijo. El menor límite inferior posible de la divergencia por celda en [-L, L] es
   δ n = 1 − ½ log₂ (h ⌊(n+1)/2⌋ · h ⌈(n+1)/2⌉),   h k = 2 cos (π/(2k+1)).
 
-Se demuestra todo el camino: las lecturas a partir de las leyes, el recuento de ventanas, la cota
-de entropía por el soporte, el lema espectral por sumas parciales y el reparto óptimo de estados.
-Hay dos cambios respecto del texto de la nota. En lugar de un vector de Perron se usa un vector
-con μ x ≤ M x, obtenido por compacidad. El reparto óptimo sale del producto de cosenos, sin
-derivadas.
+Enunciados principales:
+  density_lower_bound, density_liminf   nadie baja de δ n
+  density_attained                      una máquina concreta tiene densidad límite δ n con T = 1
+  density_isLeast                       δ n es el mínimo
 
-No se formaliza la construcción que alcanza δ n, ni su comportamiento asintótico, ni el plazo
-aleatorio, ni los casos con arranque arbitrario o actualización libre. Por tanto este archivo
-prueba que no se puede bajar de δ n, sin probar que δ n se alcance.
+Cota inferior: lecturas a partir de las leyes, recuento de ventanas, cota de entropía por el
+soporte, lema espectral por sumas parciales y reparto óptimo de estados. En lugar de un vector de
+Perron se usa un vector con μ x ≤ M x, obtenido por compacidad. El reparto óptimo sale del
+producto de cosenos, sin derivadas.
+
+Construcción: la pista A es uniforme y B se ajusta a las lecturas prescritas. Estas salen de
+monedas independientes, una por ley, instante y estado, con probabilidades dadas por el vector
+propio (`attain` vale para cualquier máquina con vectores así). Basta acotar la probabilidad de
+cada ventana, sin calcular la divergencia exacta.
+
+No se formaliza el comportamiento para n grande, ni el plazo aleatorio, ni los casos con arranque
+arbitrario o actualización libre.
 -/
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -25,6 +32,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.MeasureTheory.MeasurableSpace.Constructions
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+import Mathlib.Probability.ProductMeasure
 import Mathlib.Topology.Sequences
 import Mathlib.Tactic
 
@@ -952,8 +960,563 @@ theorem density_liminf {n : ℕ} (f : Fin n → Bool → Fin n) (g : Fin n → B
     have : c ≤ D ν L / (2 * L + 1) := by linarith
     exact_mod_cast this
 
+/-! ### Preparación a partir de un vector propio positivo por ley -/
+
+section
+variable {V : Type*}
+
+/-- Moneda con probabilidades `p false` y `p true`. -/
+noncomputable def coin (p : Bool → ℝ) : Measure Bool :=
+  ENNReal.ofReal (p false) • Measure.dirac false + ENNReal.ofReal (p true) • Measure.dirac true
+
+lemma coin_singleton (p : Bool → ℝ) (r : Bool) : coin p {r} = ENNReal.ofReal (p r) := by
+  cases r <;> simp [coin]
+
+lemma coin_prob {p : Bool → ℝ} (h0 : ∀ r, 0 ≤ p r) (h1 : p false + p true = 1) :
+    IsProbabilityMeasure (coin p) :=
+  ⟨by simp [coin, ← ENNReal.ofReal_add (h0 _) (h0 _), h1]⟩
+
+/-- Una moneda por ley, instante y estado. -/
+abbrev Coins (V : Type*) := Bool × ℕ × V → Bool
+
+/-- Estados visitados bajo la ley `i` a partir de `t = 1`. -/
+def path (f : V → Bool → V) (v₀ : V) (i : Bool) (c : Coins V) : ℕ → V
+  | 0 => v₀
+  | t + 1 => f (path f v₀ i c t) (c (i, t, path f v₀ i c t))
+
+/-- Lecturas prescritas bajo la ley `i`. La de `t = 0` es el bit común `b`. -/
+def prescribed (f : V → Bool → V) (v₀ : V) (b i : Bool) (c : Coins V) : ℕ → Bool
+  | 0 => b
+  | t + 1 => c (i, t, path f v₀ i c t)
+
+/-- La pista `A` es libre y `B` se ajusta para producir las lecturas prescritas. -/
+def lift (f : V → Bool → V) (v₀ : V) (b : Bool) (x : (ℤ → Bool) × Coins V) : Conf :=
+  (x.1, fun j => xor (x.1 (-j)) (if 0 ≤ j then prescribed f v₀ b false x.2 j.toNat
+    else prescribed f v₀ b true x.2 (-j).toNat))
+
+lemma reading_lift (f : V → Bool → V) (v₀ : V) (b law : Bool) (x : (ℤ → Bool) × Coins V) (t : ℕ) :
+    reading law (lift f v₀ b x) t = prescribed f v₀ b law x.2 t := by
+  cases law
+  · rw [reading_false]; simp [lift]
+  · rw [reading_true]
+    rcases t with _ | t
+    · simp [lift, prescribed]
+    · have : ¬ ((0 : ℤ) ≤ -((t + 1 : ℕ) : ℤ)) := by omega
+      simp only [lift, neg_neg, ite_eq_right this, Int.toNat_natCast]
+      simp
+
+lemma state_prescribed (f : V → Bool → V) (q : V) (b i : Bool) (c : Coins V) (t : ℕ) :
+    state f q (prescribed f (f q b) b i c) (t + 1) = path f (f q b) i c t := by
+  induction t with
+  | zero => rfl
+  | succ t ih => show f (state f q _ (t + 1)) _ = _; rw [ih]; rfl
+
+/-- Los estados de una máquina finita alimentada por bits medibles son medibles. -/
+lemma measurable_state {Ω : Type*} [MeasurableSpace Ω] [Countable V] (f : V → Bool → V) (q : V)
+    (ρ : Ω → ℕ → Bool) (hρ : ∀ t, Measurable fun ω => ρ ω t) (t : ℕ) :
+    ∀ v, MeasurableSet {ω | state f q (ρ ω) t = v} := by
+  induction t with
+  | zero => intro v; exact MeasurableSet.const (q = v)
+  | succ t ih =>
+    intro v
+    have : {ω | state f q (ρ ω) (t + 1) = v} = ⋃ u, ⋃ r,
+        ({ω | state f q (ρ ω) t = u} ∩ (fun ω => ρ ω t) ⁻¹' {r}) ∩ {_ω | f u r = v} := by
+      ext ω
+      simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_preimage,
+        Set.mem_singleton_iff]
+      exact ⟨fun h => ⟨_, _, ⟨rfl, rfl⟩, h⟩, by rintro ⟨u, r, ⟨rfl, rfl⟩, h⟩; exact h⟩
+    rw [this]
+    exact .iUnion fun u => .iUnion fun r =>
+      ((ih u).inter (hρ t (measurableSet_singleton r))).inter (.const _)
+
+lemma measurableSet_correct [Countable V] (f : V → Bool → V) (g : V → Bool → Bool) (q : V)
+    (T : ℕ) : MeasurableSet {ω | Correct f g q T ω} := by
+  have hx : Measurable fun z : Bool × Bool => xor z.1 z.2 := measurable_of_countable _
+  have hA : ∀ j, Measurable fun ω : Conf => ω.1 j := fun j => by fun_prop
+  have hB : ∀ j, Measurable fun ω : Conf => ω.2 j := fun j => by fun_prop
+  have hr : ∀ law t, Measurable fun ω => reading law ω t := by
+    intro law t
+    cases law
+    · simp only [reading_false]
+      exact hx.comp ((hA _).prodMk (hB _))
+    · simp only [reading_true]
+      exact hx.comp ((hA _).prodMk (hB _))
+  have : {ω | Correct f g q T ω} = ⋂ law, ⋂ t, ⋂ (_ : T ≤ t), ⋃ v, ⋃ r,
+      ({ω | state f q (reading law ω) t = v} ∩ (fun ω => reading law ω t) ⁻¹' {r}) ∩
+        {_ω | g v r = law} := by
+    ext ω
+    simp only [Correct, Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_iUnion, Set.mem_inter_iff,
+      Set.mem_preimage, Set.mem_singleton_iff]
+    refine forall_congr' fun law => forall_congr' fun t => forall_congr' fun _ => ?_
+    exact ⟨fun h => ⟨_, _, ⟨rfl, rfl⟩, h⟩, by rintro ⟨u, r, ⟨rfl, rfl⟩, h⟩; exact h⟩
+  rw [this]
+  exact .iInter fun law => .iInter fun t => .iInter fun _ => .iUnion fun v => .iUnion fun r =>
+    ((measurable_state f q (reading law) (hr law) t v).inter
+      (hr law t (measurableSet_singleton r))).inter (.const _)
+
+lemma measurable_bit [Countable V] (f : V → Bool → V) (v₀ : V) (i : Bool) (t : ℕ) :
+    Measurable fun c : Coins V => c (i, t, path f v₀ i c t) := by
+  have key : ∀ t, (∀ v, MeasurableSet {c : Coins V | path f v₀ i c t = v}) →
+      ∀ r, MeasurableSet {c : Coins V | c (i, t, path f v₀ i c t) = r} := by
+    intro t h r
+    have : {c : Coins V | c (i, t, path f v₀ i c t) = r} =
+        ⋃ v, {c : Coins V | path f v₀ i c t = v} ∩ {c | c (i, t, v) = r} := by
+      ext c; simp
+    rw [this]
+    exact .iUnion fun v => (h v).inter
+      ((measurable_pi_apply (X := fun _ : Bool × ℕ × V => Bool) (i, t, v)) (measurableSet_singleton r))
+  have hst : ∀ t v, MeasurableSet {c : Coins V | path f v₀ i c t = v} := by
+    intro t; induction t with
+    | zero => intro v; exact MeasurableSet.const (v₀ = v)
+    | succ t ih =>
+      intro v
+      have : {c : Coins V | path f v₀ i c (t + 1) = v} = ⋃ u, ⋃ r,
+          ({c : Coins V | path f v₀ i c t = u} ∩ {c | c (i, t, path f v₀ i c t) = r}) ∩
+            {_c | f u r = v} := by
+        ext c
+        simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_inter_iff]
+        exact ⟨fun h => ⟨_, _, ⟨rfl, rfl⟩, h⟩, by rintro ⟨u, r, ⟨rfl, rfl⟩, h⟩; exact h⟩
+      rw [this]
+      exact .iUnion fun u => .iUnion fun r => ((ih u).inter (key t ih r)).inter (.const _)
+  exact measurable_to_countable' fun r => key t (hst t) r
+
+lemma measurable_lift [Countable V] (f : V → Bool → V) (v₀ : V) (b : Bool) :
+    Measurable (lift f v₀ b) := by
+  have hp : ∀ i t, Measurable fun c : Coins V => prescribed f v₀ b i c t := by
+    intro i t; cases t with
+    | zero => exact measurable_const
+    | succ t => exact measurable_bit f v₀ i t
+  have hx : Measurable fun z : Bool × Bool => xor z.1 z.2 := measurable_of_countable _
+  have hB : ∀ j : ℤ, Measurable fun x : (ℤ → Bool) × Coins V =>
+      if 0 ≤ j then prescribed f v₀ b false x.2 j.toNat
+      else prescribed f v₀ b true x.2 (-j).toNat := by
+    intro j
+    split_ifs
+    · exact (hp _ _).comp measurable_snd
+    · exact (hp _ _).comp measurable_snd
+  refine measurable_fst.prodMk (Measurable.of_eval fun j => ?_)
+  exact hx.comp (Measurable.prodMk ((measurable_pi_apply (-j)).comp measurable_fst) (hB j))
+
+/-- Si ningún patrón supera la probabilidad `B`, la divergencia es a lo sumo `log₂ (B M)`. -/
+lemma entropy_upper {Ω : Type*} [Fintype Ω] (p : Ω → ℝ) (p0 : ∀ w, 0 ≤ p w)
+    (p1 : ∑ w, p w = 1) {B M : ℝ} (hM : 0 < M) (hB : ∀ w, p w ≤ B) :
+    ∑ w, p w * Real.logb 2 (p w / M⁻¹) ≤ Real.logb 2 (B * M) := by
+  calc _ ≤ ∑ w, p w * Real.logb 2 (B * M) := by
+        refine sum_le_sum fun w _ => ?_
+        rcases (p0 w).eq_or_lt with h | h
+        · rw [← h]; simp
+        · refine mul_le_mul_of_nonneg_left ?_ h.le
+          rw [div_inv_eq_mul]
+          exact Real.logb_le_logb_of_le (by norm_num) (by positivity)
+            (mul_le_mul_of_nonneg_right (hB w) hM.le)
+    _ = _ := by rw [← sum_mul, p1, one_mul]
+
+lemma marg_sum (ν : Measure Conf) [IsProbabilityMeasure ν] (L : ℕ) : ∑ w, marg ν L w = 1 := by
+  have h1 := sum_measureReal_preimage_singleton (μ := ν) (univ : Finset (Win L))
+    (f := restr L) (fun y _ => measurable_restr L (measurableSet_singleton y))
+  simpa [marg] using h1
+
+/-- Probabilidad de leer `r` en el estado `v`, proporcional al peso del destino. -/
+noncomputable def weight (f : V → Bool → V) (g : V → Bool → Bool) (i : Bool) (y : V → ℝ) (l : ℝ)
+    (v : V) (r : Bool) : ℝ :=
+  open Classical in
+  if 0 < y v then (if g v r = i then y (f v r) / (l * y v) else 0) else if r = false then 1 else 0
+
+variable [Fintype V] [DecidableEq V]
+
+/-- Si cada ley tiene un vector propio no negativo, positivo en el estado al que lleva el bit
+común, hay una preparación correcta desde `t = 1` cuyo coste viene dado por los dos valores. -/
+theorem attain (f : V → Bool → V) (g : V → Bool → Bool) (q : V) (b : Bool) (y : Bool → V → ℝ)
+    (l : Bool → ℝ) (hl : ∀ i, 0 < l i) (hy : ∀ i v, 0 ≤ y i v)
+    (he : ∀ i v, 0 < y i v → op f g i (y i) v = l i * y i v) (hq : ∀ i, 0 < y i (f q b)) :
+    ∃ ν : Measure Conf, IsProbabilityMeasure ν ∧ (∀ᵐ ω ∂ν, Correct f g q 1 ω) ∧
+      ∃ C : ℝ, ∀ L : ℕ, D ν L ≤ (2 * L + 1) + C - L * Real.logb 2 (l false * l true) := by
+  classical
+  set v₀ := f q b with hv₀
+  let p : Bool → V → Bool → ℝ := fun i => weight f g i (y i) (l i)
+  have p0 : ∀ i v r, 0 ≤ p i v r := by
+    intro i v r
+    simp only [p, weight]
+    split_ifs with h1 h2
+    · exact div_nonneg (hy _ _) (mul_pos (hl i) h1).le
+    all_goals norm_num
+  have p1 : ∀ i v, p i v false + p i v true = 1 := by
+    intro i v
+    simp only [p, weight]
+    by_cases h1 : 0 < y i v
+    · have h2 := he i v h1
+      have h3 := (mul_pos (hl i) h1).ne'
+      simp only [op, Fintype.sum_bool] at h2
+      simp only [ite_eq_left h1]
+      rw [← div_self h3]
+      nth_rewrite 3 [← h2]
+      rw [add_div, add_comm]
+      congr 1 <;> split_ifs <;> simp
+    · simp [h1]
+  have hcp : ∀ i v, IsProbabilityMeasure (coin (p i v)) := fun i v => coin_prob (p0 i v) (p1 i v)
+  have hfair : IsProbabilityMeasure (coin fun _ => 1 / 2) :=
+    coin_prob (fun _ => by norm_num) (by norm_num)
+  let μA : Measure (ℤ → Bool) := Measure.infinitePi fun _ => coin fun _ => 1 / 2
+  let μC : Measure (Coins V) := Measure.infinitePi fun x => coin (p x.1 x.2.2)
+  let ν : Measure Conf := (μA.prod μC).map (lift f v₀ b)
+  have hm : Measurable (lift f v₀ b) := measurable_lift f v₀ b
+  have hν : IsProbabilityMeasure ν := (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).2 inferInstance
+  refine ⟨ν, hν, ?_, ?_⟩
+  · -- corrección casi segura
+    have h1 : ∀ᵐ c ∂μC, ∀ x : Bool × ℕ × V, 0 < p x.1 x.2.2 (c x) := by
+      rw [ae_all_iff]
+      intro x
+      have hx := (measurePreserving_eval_infinitePi (fun x : Bool × ℕ × V => coin (p x.1 x.2.2)) x)
+      have h2 : ∀ᵐ r ∂(coin (p x.1 x.2.2)), 0 < p x.1 x.2.2 r := by
+        rw [ae_iff_of_countable]
+        intro r hr
+        rw [coin_singleton] at hr
+        by_contra hc
+        exact hr (ENNReal.ofReal_of_nonpos (not_lt.1 hc))
+      exact hx.quasiMeasurePreserving.ae h2
+    have h2 : ∀ᵐ x ∂(μA.prod μC), Correct f g q 1 (lift f v₀ b x) := by
+      filter_upwards [Measure.quasiMeasurePreserving_snd.ae h1] with x hx law t ht
+      obtain ⟨t, rfl⟩ : ∃ s, t = s + 1 := ⟨t - 1, by omega⟩
+      have e : reading law (lift f v₀ b x) = prescribed f v₀ b law x.2 :=
+        funext (reading_lift f v₀ b law x)
+      rw [e, hv₀, state_prescribed, ← hv₀]
+      have pos : ∀ t, 0 < y law (path f v₀ law x.2 t) := by
+        intro t; induction t with
+        | zero => exact hq law
+        | succ t ih =>
+          have h3 := hx (law, t, path f v₀ law x.2 t)
+          simp only [p, weight, ite_eq_left ih] at h3
+          split_ifs at h3 with h4
+          · exact (div_pos_iff_of_pos_right (mul_pos (hl law) ih)).1 h3
+          · exact absurd h3 (lt_irrefl _)
+      have h3 := hx (law, t, path f v₀ law x.2 t)
+      simp only [p, weight, ite_eq_left (pos t)] at h3
+      split_ifs at h3 with h4
+      · exact h4
+      · exact absurd h3 (lt_irrefl _)
+    exact (ae_map_iff hm.aemeasurable (measurableSet_correct f g q 1)).2 h2
+  · -- ningún patrón de ventana es demasiado probable
+    set Y : ℝ := ∑ i, ∑ v, y i v with hY
+    have hYv : ∀ i v, y i v ≤ Y := fun i v =>
+      (single_le_sum (fun v _ => hy i v) (mem_univ v)).trans
+        (single_le_sum (f := fun i => ∑ v, y i v) (fun i _ => sum_nonneg fun v _ => hy i v)
+          (mem_univ i))
+    have Y0 : 0 < Y := (hq false).trans_le (hYv _ _)
+    have l0 := hl false
+    have l1 := hl true
+    have q0 := hq false
+    have q1 := hq true
+    have chain : ∀ (i : Bool) (c : Coins V) (m : ℕ),
+        (∏ t ∈ range m, p i (path f v₀ i c t) (c (i, t, path f v₀ i c t))) ≤
+          Y / (y i v₀ * l i ^ m) := by
+      intro i c m
+      rw [le_div_iff₀ (mul_pos (hq i) (pow_pos (hl i) m))]
+      refine le_trans ?_ (hYv i (path f v₀ i c m))
+      induction m with
+      | zero => simp [path]
+      | succ m ih =>
+        rw [prod_range_succ]
+        set P := ∏ t ∈ range m, p i (path f v₀ i c t) (c (i, t, path f v₀ i c t)) with hP
+        set u := path f v₀ i c m with hu
+        set r := c (i, m, u) with hr
+        have e : path f v₀ i c (m + 1) = f u r := rfl
+        rw [e]
+        have hs : y i u * (l i * p i u r) ≤ y i (f u r) := by
+          by_cases h1 : 0 < y i u
+          · simp only [p, weight, ite_eq_left h1]
+            split_ifs
+            · have := (mul_pos (hl i) h1).ne'
+              have h3 := h1.ne'
+              have h4 := (hl i).ne'
+              rw [show y i u * (l i * (y i (f u r) / (l i * y i u))) = y i (f u r) by field_simp]
+            · simpa using hy i (f u r)
+          · have : y i u = 0 := le_antisymm (not_lt.1 h1) (hy i u)
+            rw [this, zero_mul]; exact hy i _
+        calc P * p i u r * (y i v₀ * l i ^ (m + 1))
+            = (P * (y i v₀ * l i ^ m)) * (l i * p i u r) := by ring
+          _ ≤ y i u * (l i * p i u r) :=
+              mul_le_mul_of_nonneg_right ih (mul_nonneg (hl i).le (p0 i u r))
+          _ ≤ _ := hs
+    have bound : ∀ (L : ℕ) (w : Win L), marg ν L w ≤ (1 / 2) ^ (2 * L + 1) *
+        ((Y / (y true v₀ * l true ^ L)) * (Y / (y false v₀ * l false ^ L))) := by
+      intro L w
+      have e1 : marg ν L w = (μA.prod μC).real (lift f v₀ b ⁻¹' (restr L ⁻¹' {w})) := by
+        simp only [marg, ν, Measure.real]
+        rw [Measure.map_apply hm (measurable_restr L (measurableSet_singleton w))]
+      rw [e1]
+      rcases Set.eq_empty_or_nonempty (lift f v₀ b ⁻¹' (restr L ⁻¹' {w})) with h0 | ⟨⟨A, c⟩, hx⟩
+      · rw [h0]; simp only [measureReal_empty]; positivity
+      let SC : Finset (Bool × ℕ × V) :=
+        ((univ : Finset Bool) ×ˢ range L).image fun a => (a.1, a.2, path f v₀ a.1 c a.2)
+      let box : Set ((ℤ → Bool) × Coins V) :=
+        (Set.pi (Icc (-(L : ℤ)) L : Finset ℤ) fun j => {A j}) ×ˢ (Set.pi SC fun x => {c x})
+      have hsub : lift f v₀ b ⁻¹' (restr L ⁻¹' {w}) ⊆ box := by
+        rintro ⟨A', c'⟩ hx'
+        have hw : restr L (lift f v₀ b (A', c')) = restr L (lift f v₀ b (A, c)) :=
+          (show _ = w from hx').trans (show _ = w from hx).symm
+        have w1 : ∀ j (hj : j ∈ Icc (-(L : ℤ)) L), (lift f v₀ b (A', c')).1 j =
+            (lift f v₀ b (A, c)).1 j := fun j hj => congrFun (congrArg Prod.fst hw) ⟨j, hj⟩
+        have w2 : ∀ j (hj : j ∈ Icc (-(L : ℤ)) L), (lift f v₀ b (A', c')).2 j =
+            (lift f v₀ b (A, c)).2 j := fun j hj => congrFun (congrArg Prod.snd hw) ⟨j, hj⟩
+        have rd : ∀ i t, t ≤ L → prescribed f v₀ b i c' t = prescribed f v₀ b i c t := by
+          intro i t ht
+          have m1 : (t : ℤ) ∈ Icc (-(L : ℤ)) L := mem_Icc.2 (by omega)
+          have m2 : -(t : ℤ) ∈ Icc (-(L : ℤ)) L := mem_Icc.2 (by omega)
+          have a1 := reading_lift f v₀ b i (A', c') t
+          have a2 := reading_lift f v₀ b i (A, c) t
+          rw [← a1, ← a2]
+          cases i
+          · rw [reading_false, reading_false, w1 _ m2, w2 _ m1]
+          · rw [reading_true, reading_true, w1 _ m1, w2 _ m2]
+        have pt : ∀ i t, t ≤ L → path f v₀ i c' t = path f v₀ i c t := by
+          intro i t; induction t with
+          | zero => intro _; rfl
+          | succ t ih =>
+            intro ht
+            show f (path f v₀ i c' t) (prescribed f v₀ b i c' (t + 1)) =
+              f (path f v₀ i c t) (prescribed f v₀ b i c (t + 1))
+            rw [ih (by omega), rd i _ ht]
+        refine ⟨fun j hj => w1 j hj, fun x hx => ?_⟩
+        obtain ⟨⟨i, t⟩, hit, rfl⟩ := mem_image.1 (mem_coe.1 hx)
+        have ht : t < L := mem_range.1 (mem_product.1 hit).2
+        have h2 : c' (i, t, path f v₀ i c' t) = c (i, t, path f v₀ i c t) := rd i (t + 1) ht
+        rw [pt i t ht.le] at h2
+        exact h2
+      refine (measureReal_mono hsub).trans ?_
+      have e2 : (μA.prod μC) box = ENNReal.ofReal ((1 / 2) ^ (2 * L + 1) *
+          ∏ i, ∏ t ∈ range L, p i (path f v₀ i c t) (c (i, t, path f v₀ i c t))) := by
+        have cA : (Icc (-(L : ℤ)) L).card = 2 * L + 1 := by
+          rw [Int.card_Icc]; omega
+        have pA : μA (Set.pi (Icc (-(L : ℤ)) L : Finset ℤ) fun j => {A j}) =
+            ENNReal.ofReal ((1 / 2) ^ (2 * L + 1)) := by
+          rw [Measure.infinitePi_pi _ fun _ _ => measurableSet_singleton _]
+          simp only [coin_singleton]
+          rw [prod_const, cA, ENNReal.ofReal_pow (by norm_num)]
+        have pC : μC (Set.pi SC fun x => {c x}) = ENNReal.ofReal
+            (∏ i, ∏ t ∈ range L, p i (path f v₀ i c t) (c (i, t, path f v₀ i c t))) := by
+          rw [Measure.infinitePi_pi _ fun _ _ => measurableSet_singleton _]
+          simp only [coin_singleton]
+          rw [prod_image (by
+            rintro ⟨i, t⟩ _ ⟨i', t'⟩ _ he
+            simp only [Prod.mk.injEq] at he
+            exact Prod.ext he.1 he.2.1), ← ENNReal.ofReal_prod_of_nonneg fun _ _ => p0 _ _ _,
+            prod_product]
+        rw [Measure.prod_prod, pA, pC, ← ENNReal.ofReal_mul (by positivity)]
+      have nn : ∀ i, 0 ≤ ∏ t ∈ range L, p i (path f v₀ i c t) (c (i, t, path f v₀ i c t)) :=
+        fun i => prod_nonneg fun _ _ => p0 _ _ _
+      rw [Measure.real, e2, ENNReal.toReal_ofReal
+        (mul_nonneg (by positivity) (prod_nonneg fun i _ => nn i)), Fintype.prod_bool]
+      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+      exact mul_le_mul (chain _ _ _) (chain _ _ _) (nn _) (by positivity)
+    refine ⟨Real.logb 2 (Y / y true v₀ * (Y / y false v₀)), fun L => ?_⟩
+    have h1 := entropy_upper (marg ν L) (fun _ => measureReal_nonneg) (marg_sum ν L)
+      (M := (Fintype.card (Win L) : ℝ)) (by exact_mod_cast Fintype.card_pos) (bound L)
+    refine h1.trans (le_of_eq ?_)
+    have e : (1 / 2 : ℝ) ^ (2 * L + 1) *
+        ((Y / (y true v₀ * l true ^ L)) * (Y / (y false v₀ * l false ^ L))) *
+          (Fintype.card (Win L) : ℝ) =
+        2 ^ (2 * L + 1) * (Y / y true v₀ * (Y / y false v₀)) / (l false * l true) ^ L := by
+      rw [card_win]; push_cast
+      rw [mul_pow, one_div, inv_pow]
+      field_simp
+    rw [e, Real.logb_div (by positivity) (by positivity), Real.logb_mul (by positivity)
+      (by positivity), Real.logb_pow, Real.logb_pow, Real.logb_self_eq_one (by norm_num)]
+    push_cast; ring
+
+end
+
+/-! ### La máquina de los dos caminos -/
+
+/-- Componentes del vector propio del camino de `k` vértices. -/
+noncomputable def sine (k j : ℕ) : ℝ := Real.sin (j * (Real.pi / (2 * k + 1)))
+
+lemma sine_zero (k : ℕ) : sine k 0 = 0 := by simp [sine]
+
+lemma sine_pos {k j : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k) : 0 < sine k j := by
+  have h1 : (1 : ℝ) ≤ j := by exact_mod_cast hj
+  have h2 : (j : ℝ) ≤ k := by exact_mod_cast hjk
+  have h3 := angle_pos k
+  have hπ : (2 * (k : ℝ) + 1) * (Real.pi / (2 * k + 1)) = Real.pi := by field_simp
+  refine Real.sin_pos_of_pos_of_lt_pi (by positivity) ?_
+  calc (j : ℝ) * (Real.pi / (2 * k + 1)) < (2 * k + 1) * (Real.pi / (2 * k + 1)) :=
+        mul_lt_mul_of_pos_right (by linarith) h3
+    _ = Real.pi := hπ
+
+lemma sine_step (k j : ℕ) : sine k (j + 2) + sine k j = h k * sine k (j + 1) := by
+  set θ := Real.pi / (2 * (k : ℝ) + 1) with hθ
+  have a : ((j + 2 : ℕ) : ℝ) * θ = ((j + 1 : ℕ) : ℝ) * θ + θ := by push_cast; ring
+  have b : (j : ℝ) * θ = ((j + 1 : ℕ) : ℝ) * θ - θ := by push_cast; ring
+  simp only [sine, h, ← hθ]
+  rw [a, b, Real.sin_add, Real.sin_sub]; ring
+
+lemma sine_reflect (k : ℕ) : sine k (k + 1) = sine k k := by
+  have hπ : (2 * (k : ℝ) + 1) * (Real.pi / (2 * k + 1)) = Real.pi := by field_simp
+  simp only [sine]
+  rw [← Real.sin_pi_sub]
+  congr 1
+  nth_rewrite 1 [← hπ]
+  push_cast; ring
+
+variable {n : ℕ}
+
+def right (v : Fin n) : Fin n := ⟨if v.1 + 1 < n then v.1 + 1 else v.1, by split_ifs <;> omega⟩
+def left (v : Fin n) : Fin n := ⟨v.1 - 1, by omega⟩
+
+/-- Cada símbolo intercambia vecinos alternos y deja fijo el extremo sobrante. -/
+def zig (v : Fin n) (r : Bool) : Fin n := if decide (v.1 % 2 = 1) = r then right v else left v
+
+/-- Salida 0 en los arcos del camino izquierdo, de `a` vértices, y 1 en los del derecho. -/
+def zigOut (a : ℕ) (v : Fin n) (r : Bool) : Bool :=
+  if decide (v.1 % 2 = 1) = r then decide (a ≤ v.1 + 1) else decide (a ≤ v.1)
+
+lemma zig_zig (v : Fin n) (r : Bool) : zig (zig v r) r = v := by
+  obtain ⟨v, hv⟩ := v
+  apply Fin.ext
+  simp only [zig, right, left]
+  rcases Nat.mod_two_eq_zero_or_one v with h | h <;> cases r <;> simp [h] <;> split_ifs <;>
+    simp_all <;> omega
+
+lemma zig_bijective (r : Bool) : Function.Bijective fun v : Fin n => zig v r :=
+  Function.Involutive.bijective fun v => zig_zig v r
+
+lemma op_zig (a : ℕ) (i : Bool) (x : Fin n → ℝ) (v : Fin n) :
+    op zig (zigOut a) i x v = (if decide (a ≤ v.1 + 1) = i then x (right v) else 0) +
+      if decide (a ≤ v.1) = i then x (left v) else 0 := by
+  rcases Nat.mod_two_eq_zero_or_one v.1 with h | h <;>
+    simp [op, zig, zigOut, h, add_comm]
+
+/-- Vectores propios de los dos caminos, numerados desde el vértice común `a - 1`. -/
+noncomputable def zigVec (n a : ℕ) (i : Bool) (v : Fin n) : ℝ :=
+  if i then (if a ≤ v.1 + 1 then sine (n + 1 - a) (v.1 + 2 - a) else 0)
+  else if v.1 < a then sine a (a - v.1) else 0
+
+lemma zigVec_nonneg {a : ℕ} (i : Bool) (v : Fin n) : 0 ≤ zigVec n a i v := by
+  have := v.2
+  cases i <;> simp only [zigVec, Bool.false_eq_true, ite_true, ite_false] <;> split_ifs
+  · exact (sine_pos (by omega) (by omega)).le
+  · exact le_rfl
+  · exact (sine_pos (by omega) (by omega)).le
+  · exact le_rfl
+
+lemma zigVec_eigen {a : ℕ} (ha : 1 ≤ a) (han : a ≤ n) (i : Bool) (v : Fin n)
+    (hv : 0 < zigVec n a i v) : op zig (zigOut a) i (zigVec n a i) v =
+      h (if i then n + 1 - a else a) * zigVec n a i v := by
+  obtain ⟨v, hvn⟩ := v
+  rw [op_zig]
+  cases i
+  · -- camino izquierdo
+    have hva : v < a := by
+      by_contra hc; simp [zigVec, hc] at hv
+    obtain ⟨j, hj⟩ : ∃ j, a - v = j + 1 := ⟨a - v - 1, by omega⟩
+    have h1 : ¬ a ≤ v := by omega
+    have R : (if decide (a ≤ v + 1) = false then zigVec n a false (right ⟨v, hvn⟩) else 0) =
+        sine a j := by
+      by_cases h2 : a ≤ v + 1
+      · have : j = 0 := by omega
+        simp [h2, this, sine_zero]
+      · have h3 : v + 1 < n := by omega
+        have h4 : v + 1 < a := by omega
+        have h5 : a - (v + 1) = j := by omega
+        simp [zigVec, right, h3, h4, h5]
+    have Lf : zigVec n a false (left ⟨v, hvn⟩) = sine a (j + 2) := by
+      have h4 : v - 1 < a := by omega
+      simp only [zigVec, left, Bool.false_eq_true, ite_false]
+      refine (ite_eq_left h4).trans ?_
+      rcases Nat.eq_zero_or_pos v with h5 | h5
+      · rw [show a - (v - 1) = a by omega, show j + 2 = a + 1 by omega, sine_reflect]
+      · rw [show a - (v - 1) = j + 2 by omega]
+    have M : zigVec n a false ⟨v, hvn⟩ = sine a (j + 1) := by simp [zigVec, hva, hj]
+    simp only [R, Lf, M, h1, decide_false, ite_true, Bool.false_eq_true, ite_false]
+    rw [add_comm, sine_step]
+  · -- camino derecho
+    have hva : a ≤ v + 1 := by
+      by_contra hc; simp [zigVec, hc] at hv
+    obtain ⟨j, hj⟩ : ∃ j, v + 2 - a = j + 1 := ⟨v + 1 - a, by omega⟩
+    have Lf : (if decide (a ≤ v) = true then zigVec n a true (left ⟨v, hvn⟩) else 0) =
+        sine (n + 1 - a) j := by
+      by_cases h2 : a ≤ v
+      · have h3 : a ≤ v - 1 + 1 := by omega
+        have h4 : v - 1 + 2 - a = j := by omega
+        simp [zigVec, left, h2, h3, h4]
+      · have : j = 0 := by omega
+        simp [h2, this, sine_zero]
+    have R : zigVec n a true (right ⟨v, hvn⟩) = sine (n + 1 - a) (j + 2) := by
+      by_cases h3 : v + 1 < n
+      · have h4 : a ≤ v + 1 + 1 := by omega
+        have h5 : v + 1 + 2 - a = j + 2 := by omega
+        simp [zigVec, right, h3, h4, h5]
+      · have h5 : v + 2 - a = n + 1 - a := by omega
+        simp only [zigVec, right, ite_eq_right h3, ite_true, ite_eq_left hva]
+        rw [h5, show j + 2 = n + 1 - a + 1 by omega, sine_reflect]
+    have M : zigVec n a true ⟨v, hvn⟩ = sine (n + 1 - a) (j + 1) := by simp [zigVec, hva, hj]
+    simp only [R, Lf, M, hva, decide_true, ite_true]
+    rw [sine_step]
+
+/-- **La cota se alcanza.** Para todo `n ≥ 1` hay una máquina reversible de `n` estados y una
+preparación que aciertan desde `t = 1` con densidad exactamente `δ n`. -/
+theorem density_attained (hn : 1 ≤ n) :
+    ∃ (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool) (q : Fin n) (ν : Measure Conf),
+      (∀ r, Function.Bijective fun v => f v r) ∧ IsProbabilityMeasure ν ∧
+      (∀ᵐ ω ∂ν, Correct f g q 1 ω) ∧
+      Tendsto (fun L : ℕ => D ν L / (2 * L + 1)) atTop (𝓝 (δ n)) := by
+  set a := (n + 1) / 2 with ha
+  have a1 : 1 ≤ a := by omega
+  have an : a ≤ n := by omega
+  have hd : n + 1 - a = (n + 2) / 2 := by omega
+  let v₀ : Fin n := ⟨a - 1, by omega⟩
+  let l : Bool → ℝ := fun i => h (if i then n + 1 - a else a)
+  have hl : ∀ i, 0 < l i := fun i =>
+    one_pos.trans_le (one_le_h (by cases i <;> simp <;> omega))
+  have hq : ∀ i, 0 < zigVec n a i (zig (zig v₀ false) false) := by
+    intro i
+    rw [zig_zig]
+    cases i
+    · have h1 : a - 1 < a := by omega
+      have h2 : a - (a - 1) = 1 := by omega
+      simpa [zigVec, v₀, h1, h2] using sine_pos le_rfl a1
+    · have h1 : a ≤ a - 1 + 1 := by omega
+      have h2 : a - 1 + 2 - a = 1 := by omega
+      simpa [zigVec, v₀, h1, h2] using sine_pos (k := n + 1 - a) le_rfl (by omega)
+  obtain ⟨ν, hν, hc, C, hC⟩ := attain zig (zigOut a) (zig v₀ false) false (zigVec n a) l hl
+    zigVec_nonneg (fun i v => zigVec_eigen a1 an i v) hq
+  refine ⟨zig, zigOut a, zig v₀ false, ν, zig_bijective, hν, hc, tendsto_order.2 ⟨?_, ?_⟩⟩
+  · intro c hcδ
+    filter_upwards [density_lower_bound zig (zigOut a) zig_bijective _ 1 ν hc
+      (half_pos (sub_pos.2 hcδ))] with L hL
+    linarith
+  · intro c hcδ
+    set k := Real.logb 2 (l false * l true) with hk
+    have hδ : δ n = 1 - k / 2 := by simp [δ, hk, l, hd, ← ha]
+    obtain ⟨N, hN⟩ := exists_nat_gt ((C + k / 2) / (c - δ n))
+    filter_upwards [eventually_ge_atTop N] with L hL
+    have h1 : (N : ℝ) ≤ L := by exact_mod_cast hL
+    have h2 := (div_lt_iff₀ (sub_pos.2 hcδ)).1 (hN.trans_le h1)
+    have h3 : 0 ≤ (L : ℝ) * (c - δ n) := mul_nonneg (by positivity) (sub_pos.2 hcδ).le
+    rw [div_lt_iff₀ (by positivity)]
+    have h4 := hC L
+    have h5 : (2 * (L : ℝ) + 1) + C - L * k = (2 * L + 1) * δ n + (C + k / 2) := by
+      rw [hδ]; ring
+    nlinarith [sub_pos.2 hcδ]
+
+/-- **Mínimo exacto de la sección 6.** `δ n` es el menor coste por celda entre todas las máquinas
+preparadas y reversibles de `n` estados, todas las preparaciones y todos los plazos fijos. -/
+theorem density_isLeast (hn : 1 ≤ n) :
+    IsLeast {c : EReal | ∃ (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool) (q : Fin n)
+        (T : ℕ) (ν : Measure Conf), (∀ r, Function.Bijective fun v => f v r) ∧
+        IsProbabilityMeasure ν ∧ (∀ᵐ ω ∂ν, Correct f g q T ω) ∧
+        c = liminf (fun L : ℕ => ((D ν L / (2 * L + 1) : ℝ) : EReal)) atTop}
+      ((δ n : ℝ) : EReal) := by
+  constructor
+  · obtain ⟨f, g, q, ν, hf, hν, hc, ht⟩ := density_attained hn
+    exact ⟨f, g, q, 1, ν, hf, hν, hc,
+      ((continuous_coe_real_ereal.tendsto _).comp ht).liminf_eq.symm⟩
+  · rintro c ⟨f, g, q, T, ν, hf, hν, hc, rfl⟩
+    exact density_liminf f g hf q T ν hc
+
 end E10
 
 #print axioms E10.spectral
 #print axioms E10.density_lower_bound
 #print axioms E10.density_liminf
+#print axioms E10.density_attained
+#print axioms E10.density_isLeast
