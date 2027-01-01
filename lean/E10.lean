@@ -4,27 +4,32 @@ Lean 4.37.1 con Mathlib 4.37.1. Desde lean/: lake exe cache get && lake build E1
 
 Una máquina fija de n ≥ 1 estados arranca en un estado q. Cada lectura actúa sobre la memoria por
 una permutación, también la de t = 0. La preparación ν es cualquier probabilidad sobre la cadena
-infinita de E8. Con probabilidad uno la estimación es correcta bajo ambas leyes para todo t ≥ T,
-con T fijo. El menor límite inferior posible de la divergencia por celda en [-L, L] es
+infinita de E8. Con probabilidad uno la estimación es correcta bajo ambas leyes desde algún
+instante T. Se tratan dos contratos: T fijo, o T dependiente de la configuración y sin cota. En
+los dos, el menor límite inferior posible de la divergencia por celda en [-L, L] es
   δ n = 1 − ½ log₂ (h ⌊(n+1)/2⌋ · h ⌈(n+1)/2⌉),   h k = 2 cos (π/(2k+1)).
 
 Enunciados principales:
   density_lower_bound, density_liminf   nadie baja de δ n
   density_attained                      una máquina concreta tiene densidad límite δ n con T = 1
-  density_isLeast                       δ n es el mínimo
+  density_isLeast                       δ n es el mínimo con plazo fijo
+  density_lower_bound_eventual, density_liminf_eventual, density_isLeast_eventual
+                                        lo mismo con plazo aleatorio
 
 Cota inferior: lecturas a partir de las leyes, recuento de ventanas, cota de entropía por el
-soporte, lema espectral por sumas parciales y reparto óptimo de estados. En lugar de un vector de
-Perron se usa un vector con μ x ≤ M x, obtenido por compacidad. El reparto óptimo sale del
-producto de cosenos, sin derivadas.
+soporte, lema espectral por sumas parciales y reparto óptimo de estados. El plazo fijo sale como
+caso particular del aleatorio: se toma T con probabilidad de acierto casi uno, se cuentan solo las
+ventanas compatibles con acertar desde T y el resto rebaja la cota en un bit como máximo. En lugar
+de un vector de Perron se usa un vector con μ x ≤ M x, obtenido por compacidad. El reparto óptimo
+sale del producto de cosenos, sin derivadas.
 
 Construcción: la pista A es uniforme y B se ajusta a las lecturas prescritas. Estas salen de
 monedas independientes, una por ley, instante y estado, con probabilidades dadas por el vector
 propio (`attain` vale para cualquier máquina con vectores así). Basta acotar la probabilidad de
 cada ventana, sin calcular la divergencia exacta.
 
-No se formaliza el comportamiento para n grande, ni el plazo aleatorio, ni los casos con arranque
-arbitrario o actualización libre.
+No se formaliza el comportamiento para n grande ni los casos con arranque arbitrario o
+actualización libre.
 -/
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -655,62 +660,88 @@ lemma card_win (L : ℕ) : Fintype.card (Win L) = 2 ^ (2 * L + 1) * 2 ^ (2 * L +
   have : ((L : ℤ) + 1 + (L : ℤ)).toNat = 2 * L + 1 := by omega
   simp [Win, this]
 
-/-- La divergencia es al menos el logaritmo del cociente entre el total y el soporte. -/
-lemma entropy_bound {Ω : Type*} [Fintype Ω] [DecidableEq Ω] (p : Ω → ℝ) (p0 : ∀ w, 0 ≤ p w)
-    (p1 : ∑ w, p w = 1) (S : Finset Ω) (hS : ∀ w, w ∉ S → p w = 0) {M : ℝ} (hM : 0 < M) :
-    Real.logb 2 (M / S.card) ≤ ∑ w, p w * Real.logb 2 (p w / M⁻¹) := by
-  have sumS : ∑ w ∈ S, p w = 1 := by
-    rw [← p1]; exact sum_subset (subset_univ _) fun w _ hw => hS w hw
-  have c0 : (0 : ℝ) < S.card := by
-    rcases S.eq_empty_or_nonempty with h | h
-    · rw [h] at sumS; simp at sumS
-    · exact_mod_cast card_pos.2 h
+lemma marg_sum (ν : Measure Conf) [IsProbabilityMeasure ν] (L : ℕ) : ∑ w, marg ν L w = 1 := by
+  have h1 := sum_measureReal_preimage_singleton (μ := ν) (univ : Finset (Win L))
+    (f := restr L) (fun y _ => measurable_restr L (measurableSet_singleton y))
+  simpa [marg] using h1
+
+/-- La parte `S` del espacio, con probabilidad `s`, aporta al menos `s log₂ (M / |S|) - 1` bits.
+Si `S` tiene toda la probabilidad, es la cota por el tamaño del soporte menos un bit. -/
+lemma entropy_partial {Ω : Type*} [Fintype Ω] [DecidableEq Ω] (p : Ω → ℝ) (p0 : ∀ w, 0 ≤ p w)
+    (p1 : ∑ w, p w = 1) (S : Finset Ω) (hS : S.Nonempty) :
+    (∑ w ∈ S, p w) * Real.logb 2 (Fintype.card Ω / S.card) - 1 ≤
+      ∑ w, p w * Real.logb 2 (p w / (Fintype.card Ω : ℝ)⁻¹) := by
+  set M : ℝ := ((Fintype.card Ω : ℕ) : ℝ) with hM
+  have c0 : (0 : ℝ) < S.card := by exact_mod_cast card_pos.2 hS
+  have M0 : 0 < M := c0.trans_le (by rw [hM]; exact_mod_cast card_le_univ S)
   have l2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have pt : ∀ w, p w * Real.log (M / S.card) + (p w - if w ∈ S then (S.card : ℝ)⁻¹ else 0) ≤
-      p w * Real.log (p w / M⁻¹) := by
+  -- comparación con `1 / (2 |S|)` dentro de `S` y `1 / (2 M)` fuera
+  have pt : ∀ w, (if w ∈ S then p w else 0) * Real.log (M / S.card) - p w * Real.log 2 +
+      (p w - ((if w ∈ S then (2 * S.card : ℝ)⁻¹ else 0) + (2 * M)⁻¹)) ≤
+        p w * Real.log (p w / M⁻¹) := by
     intro w
+    have i1 : 0 < (2 * (S.card : ℝ))⁻¹ := by positivity
+    have i2 : 0 < (2 * M)⁻¹ := by positivity
     rcases (p0 w).eq_or_lt with h | h
-    · rw [← h]; split_ifs
-      · have := inv_pos.2 c0; simp
-      · simp
-    · have hw : w ∈ S := by by_contra hc; exact h.ne' (hS w hc)
-      have e : p w / M⁻¹ = (M / S.card) * (p w * S.card) := by field_simp
-      rw [e, Real.log_mul (by positivity) (by positivity), mul_add, ite_eq_left hw]
-      have h1 := Real.one_sub_inv_le_log_of_pos (show 0 < p w * S.card by positivity)
-      have h2 := mul_le_mul_of_nonneg_left h1 h.le
-      have h3 : p w * (1 - (p w * S.card)⁻¹) = p w - (S.card : ℝ)⁻¹ := by field_simp
-      linarith
+    · rw [← h]; split_ifs <;> simp only [zero_mul] <;> linarith
+    · have gen : ∀ x : ℝ, 0 < x → p w * Real.log (x * M) + (p w - x) ≤
+          p w * Real.log (p w / M⁻¹) := by
+        intro x hx
+        have e : Real.log (p w / M⁻¹) = Real.log (x * M) + Real.log (p w / x) := by
+          rw [← Real.log_mul (by positivity) (by positivity)]; congr 1; field_simp
+        rw [e, mul_add]
+        have h1 := Real.one_sub_inv_le_log_of_pos (show 0 < p w / x by positivity)
+        have h2 := mul_le_mul_of_nonneg_left h1 h.le
+        have h3 : p w * (1 - (p w / x)⁻¹) = p w - x := by field_simp
+        linarith
+      split_ifs with hw
+      · have h1 := gen _ i1
+        have e : (2 * (S.card : ℝ))⁻¹ * M = M / S.card / 2 := by field_simp
+        rw [e, Real.log_div (by positivity) (by norm_num)] at h1
+        linarith
+      · have h1 := gen _ i2
+        have e : (2 * M)⁻¹ * M = 1 / 2 := by field_simp
+        rw [e, Real.log_div (by norm_num) (by norm_num), Real.log_one] at h1
+        linarith
   have tot := sum_le_sum fun w (_ : w ∈ (univ : Finset Ω)) => pt w
-  rw [sum_add_distrib, ← sum_mul, p1, sum_sub_distrib, p1, sum_ite_mem, univ_inter, sum_const,
-    nsmul_eq_mul, mul_inv_cancel₀ c0.ne', one_mul, sub_self, add_zero] at tot
+  rw [sum_add_distrib, sum_sub_distrib, sum_sub_distrib, sum_add_distrib, ← sum_mul, ← sum_mul, p1,
+    sum_ite_mem, sum_ite_mem, univ_inter, sum_const, sum_const, nsmul_eq_mul, nsmul_eq_mul,
+    card_univ, ← hM] at tot
+  have e1 : (S.card : ℝ) * (2 * (S.card : ℝ))⁻¹ = 1 / 2 := by field_simp
+  have e2 : M * (2 * M)⁻¹ = 1 / 2 := by field_simp
+  rw [e1, e2] at tot
   simp only [Real.logb, ← mul_div_assoc]
-  rw [← sum_div]
-  exact div_le_div_of_nonneg_right tot l2.le
+  rw [← sum_div, le_div_iff₀ l2, sub_mul, div_mul_cancel₀ _ l2.ne']
+  linarith
 
 /-- Datos que determinan una ventana correcta: la pista `A`, las lecturas anteriores al plazo y las
 dos palabras correctas posteriores. -/
 abbrev Code (L T : ℕ) :=
   (Icc (-(L : ℤ)) L → Bool) × (Fin T → Bool) × (Fin T → Bool) × List Bool × List Bool
 
+/-- Ventanas compatibles con acertar desde `T`. -/
+noncomputable def good {V : Type*} (f : V → Bool → V) (g : V → Bool → Bool) (q : V) (T L : ℕ) :
+    Finset (Win L) :=
+  open Classical in univ.filter fun w => ∃ ω, restr L ω = w ∧ Correct f g q T ω
+
+lemma restr_mem_good {V : Type*} {f : V → Bool → V} {g : V → Bool → Bool} {q : V} {T : ℕ}
+    {ω : Conf} (hω : Correct f g q T ω) (L : ℕ) : restr L ω ∈ good f g q T L := by
+  classical
+  unfold good; exact mem_filter.2 ⟨mem_univ _, ω, rfl, hω⟩
+
 omit [DecidableEq V] in
-/-- Recuento de las ventanas con probabilidad positiva. -/
-lemma support_card (q : V) (T : ℕ) (ν : Measure Conf) [IsProbabilityMeasure ν]
-    (hν : ∀ᵐ ω ∂ν, Correct f g q T ω) {C₀ C₁ μ₀ μ₁ : ℝ} (hC₀ : 1 ≤ C₀) (hμ₀ : 1 ≤ μ₀)
+/-- Recuento de las ventanas compatibles con acertar desde `T`. -/
+lemma good_card (q : V) (T : ℕ) {C₀ C₁ μ₀ μ₁ : ℝ} (hC₀ : 1 ≤ C₀) (hμ₀ : 1 ≤ μ₀)
     (h₀ : ∀ m v, ((words f g false m v).card : ℝ) ≤ C₀ * μ₀ ^ m)
     (h₁ : ∀ m v, ((words f g true m v).card : ℝ) ≤ C₁ * μ₁ ^ m) (L : ℕ) (hL : T ≤ L) :
-    (((univ : Finset (Win L)).filter fun w => marg ν L w ≠ 0).card : ℝ) ≤
+    ((good f g q T L).card : ℝ) ≤
       2 ^ (2 * L + 1) * (2 ^ T * 2 ^ T *
         ((Fintype.card V * (C₀ * μ₀ ^ (L + 1 - T))) * (Fintype.card V * (C₁ * μ₁ ^ (L + 1 - T))))) := by
   classical
   set m := L + 1 - T with hm
-  set Sup := (univ : Finset (Win L)).filter fun w => marg ν L w ≠ 0 with hSup
-  have ex : ∀ w ∈ Sup, ∃ ω, restr L ω = w ∧ Correct f g q T ω := by
-    intro w hw
-    by_contra hc; push Not at hc
-    apply (mem_filter.1 hw).2
-    have : restr L ⁻¹' {w} ⊆ {ω | ¬ Correct f g q T ω} := fun ω hω => hc ω hω
-    have h0 : ν (restr L ⁻¹' {w}) = 0 := measure_mono_null this hν
-    simp [marg, Measure.real, h0]
+  set Sup := good f g q T L with hSup
+  have ex : ∀ w ∈ Sup, ∃ ω, restr L ω = w ∧ Correct f g q T ω := fun w hw => by
+    simpa [hSup, good] using hw
   choose! ω hω hcor using ex
   let U : Bool → Finset (List Bool) := fun law => univ.biUnion fun v => words f g law m v
   let Φ : Win L → Code L T := fun w =>
@@ -785,18 +816,20 @@ lemma support_card (q : V) (T : ℕ) (ν : Measure Conf) [IsProbabilityMeasure �
   rw [mul_assoc (2 ^ T : ℝ)]
   gcongr
 
-/-- Densidad propuesta en la sección 6. -/
+/-- Densidad mínima de la sección 6. -/
 noncomputable def δ (n : ℕ) : ℝ := 1 - Real.logb 2 (h ((n + 1) / 2) * h ((n + 2) / 2)) / 2
 
-/-- Cota cuando todos los estados son alcanzables. -/
-theorem bound_trans (hf : ∀ r, Function.Bijective fun v => f v r) (ht : Trans f) {n : ℕ}
-    (hn : Fintype.card V ≤ n) (q : V) (T : ℕ) (ν : Measure Conf) [IsProbabilityMeasure ν]
-    (hν : ∀ᵐ ω ∂ν, Correct f g q T ω) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ L : ℕ in atTop, δ n - ε ≤ D ν L / (2 * L + 1) := by
+omit [DecidableEq V] in
+/-- Recuento asintótico cuando todos los estados son alcanzables. No interviene la preparación. -/
+theorem count_trans (hf : ∀ r, Function.Bijective fun v => f v r) (ht : Trans f) {n : ℕ}
+    (hn : Fintype.card V ≤ n) (q : V) (T : ℕ)
+    (hT : ∃ ω, Correct f g q T ω) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ L : ℕ in atTop, (δ n - ε) * (2 * L + 1) ≤
+      Real.logb 2 (Fintype.card (Win L) / (good f g q T L).card) := by
   classical
   -- ambos colores aparecen
   have hcol : ∀ i, ∃ v r, g v r = i := by
-    obtain ⟨ω, hω⟩ := hν.exists
+    obtain ⟨ω, hω⟩ := hT
     exact fun i => ⟨_, _, hω i T le_rfl⟩
   have hcol' : ∀ i, ∃ v r, g v r ≠ i := by
     intro i; obtain ⟨v, r, hv⟩ := hcol (!i)
@@ -832,9 +865,9 @@ theorem bound_trans (hf : ∀ r, Function.Bijective fun v => f v r) (ht : Trans 
   have hεL : l / 2 + β + ε ≤ ε * L := by
     have := (div_le_iff₀ hε).1 (hL₀.trans hLL); linarith
   -- recuento
-  have hcard := support_card q T ν hν (C₀ := C₀) (C₁ := C₁) hC₀
+  have hcard := good_card q T (C₀ := C₀) (C₁ := C₁) hC₀
     (show 1 ≤ a * c by nlinarith) hw₀ hw₁ L hTL
-  set Sup := (univ : Finset (Win L)).filter fun w => marg ν L w ≠ 0 with hSup
+  set Sup := good f g q T L with hSup
   have mono : ∀ y : ℝ, 1 ≤ y → y ^ (L + 1 - T) ≤ y ^ (L + 1) := fun y hy =>
     pow_le_pow_right₀ hy (by omega)
   have hcard' : (Sup.card : ℝ) ≤ 2 ^ (2 * L + 1) * (B * (H * (c * c)) ^ (L + 1)) := by
@@ -847,29 +880,13 @@ theorem bound_trans (hf : ∀ r, Function.Bijective fun v => f v r) (ht : Trans 
     have h2 : 1 ≤ H * (c * c) := by nlinarith [mul_pos cpos cpos]
     have h3 := (pow_le_pow_left₀ (by positivity) h1 (L + 1 - T)).trans (mono _ h2)
     gcongr
-  -- la marginal es una probabilidad
-  have p0 : ∀ w, 0 ≤ marg ν L w := fun w => measureReal_nonneg
-  have p1 : ∑ w, marg ν L w = 1 := by
-    have h1 := sum_measureReal_preimage_singleton (μ := ν) (univ : Finset (Win L))
-      (f := restr L) (fun y _ => measurable_restr L (measurableSet_singleton y))
-    simpa [marg] using h1
-  have hent := entropy_bound (marg ν L) p0 p1 Sup
-    (fun w hw => by by_contra hc; exact hw (mem_filter.2 ⟨mem_univ _, hc⟩))
-    (M := (Fintype.card (Win L) : ℝ)) (by exact_mod_cast Fintype.card_pos)
   have Spos : (0 : ℝ) < Sup.card := by
-    have : Sup.Nonempty := by
-      by_contra hc
-      rw [not_nonempty_iff_eq_empty] at hc
-      have h1 : ∀ w, marg ν L w = 0 := fun w => by
-        by_contra hw
-        have : w ∈ Sup := mem_filter.2 ⟨mem_univ _, hw⟩
-        rw [hc] at this; simp at this
-      simp [h1] at p1
-    exact_mod_cast card_pos.2 this
+    obtain ⟨ω, hω⟩ := hT
+    exact_mod_cast card_pos.2 ⟨_, restr_mem_good hω L⟩
   have hM : (Fintype.card (Win L) : ℝ) = 2 ^ (2 * L + 1) * 2 ^ (2 * L + 1) := by
     rw [card_win]; push_cast; ring
-  have hD : (2 * L + 1 : ℝ) - β - (L + 1) * (l + ε) ≤ D ν L := by
-    refine le_trans ?_ hent
+  have hD : (2 * L + 1 : ℝ) - β - (L + 1) * (l + ε) ≤
+      Real.logb 2 ((Fintype.card (Win L) : ℝ) / Sup.card) := by
     have h1 : (2 : ℝ) ^ (2 * L + 1) / (B * (H * (c * c)) ^ (L + 1)) ≤
         (Fintype.card (Win L) : ℝ) / Sup.card := by
       rw [hM, div_le_div_iff₀ (by positivity) Spos]
@@ -883,7 +900,6 @@ theorem bound_trans (hf : ∀ r, Function.Bijective fun v => f v r) (ht : Trans 
     rw [Real.logb_div (by positivity) (by positivity), hl2, Real.logb_mul B0.ne' (by positivity),
       Real.logb_pow, Real.logb_mul H0 (by positivity), Real.logb_mul cpos.ne' cpos.ne', lc]
     push_cast; ring
-  rw [le_div_iff₀ (by positivity)]
   refine le_trans ?_ hD
   have : δ n = 1 - l / 2 := rfl
   rw [this]
@@ -895,14 +911,12 @@ inductive Reach {V : Type*} (f : V → Bool → V) (q : V) : V → Prop
   | base : Reach f q q
   | step {v : V} (r : Bool) : Reach f q v → Reach f q (f v r)
 
-/-- **Cota inferior de la sección 6.** Una máquina de `n` estados, preparada en `q` y con ambas
-actualizaciones biyectivas, identifica las dos leyes desde un plazo común `T` con probabilidad uno.
-Entonces, para todo `ε > 0`, la divergencia por celda supera `δ n - ε` en toda ventana grande. -/
-theorem density_lower_bound {n : ℕ} (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool)
+/-- El recuento vale para cualquier máquina con actualizaciones biyectivas. -/
+theorem count_lower {n : ℕ} (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool)
     (hf : ∀ r, Function.Bijective fun v => f v r) (q : Fin n) (T : ℕ)
-    (ν : Measure Conf) [IsProbabilityMeasure ν] (hν : ∀ᵐ ω ∂ν, Correct f g q T ω)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ L : ℕ in atTop, δ n - ε ≤ D ν L / (2 * L + 1) := by
+    (hT : ∃ ω, Correct f g q T ω) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ L : ℕ in atTop, (δ n - ε) * (2 * L + 1) ≤
+      Real.logb 2 (Fintype.card (Win L) / (good f g q T L).card) := by
   classical
   let R := {v // Reach f q v}
   let f' : R → Bool → R := fun v r => ⟨f v.1 r, v.2.step r⟩
@@ -938,16 +952,106 @@ theorem density_lower_bound {n : ℕ} (f : Fin n → Bool → Fin n) (g : Fin n 
     intro r t; induction t with
     | zero => rfl
     | succ t ih => show f (state f' q' r t).1 (r t) = _; rw [ih]; rfl
-  have hν' : ∀ᵐ ω ∂ν, Correct f' g' q' T ω := by
-    filter_upwards [hν] with ω hω law t ht
-    show g (state f' q' (reading law ω) t).1 _ = law
-    rw [hst]; exact hω law t ht
-  exact bound_trans hf' ht ((Fintype.card_subtype_le _).trans (by simp)) q' T ν hν' hε
+  have hco : ∀ ω, Correct f' g' q' T ω ↔ Correct f g q T ω := by
+    intro ω
+    refine forall_congr' fun law => forall_congr' fun t => imp_congr_right fun _ => ?_
+    show g (state f' q' (reading law ω) t).1 _ = law ↔ _
+    rw [hst]
+  have hgood : ∀ L, good f' g' q' T L = good f g q T L := fun L => by simp only [good, hco]
+  have := count_trans (f := f') (g := g') (n := n) hf' ht ((Fintype.card_subtype_le _).trans (by simp)) q' T
+    (hT.imp fun ω => (hco ω).2) hε
+  simpa only [hgood] using this
 
-/-- La misma cota como límite inferior. -/
-theorem density_liminf {n : ℕ} (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool)
+/-- **Cota inferior con plazo aleatorio.** Una máquina de `n` estados, preparada en `q` y con ambas
+actualizaciones biyectivas, acierta bajo las dos leyes desde algún instante con probabilidad uno.
+Ese instante puede depender de la configuración y no estar acotado. Entonces, para todo `ε > 0`,
+la divergencia por celda supera `δ n - ε` en toda ventana grande. -/
+theorem density_lower_bound_eventual {n : ℕ} (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool)
+    (hf : ∀ r, Function.Bijective fun v => f v r) (q : Fin n)
+    (ν : Measure Conf) [IsProbabilityMeasure ν] (hν : ∀ᵐ ω ∂ν, ∃ T, Correct f g q T ω)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ L : ℕ in atTop, δ n - ε ≤ D ν L / (2 * L + 1) := by
+  classical
+  let F : ℕ → Set Conf := fun T => {ω | Correct f g q T ω}
+  have Fmono : Monotone F := fun T T' h ω hω law t ht => hω law t (h.trans ht)
+  have Fone : ν (⋃ T, F T) = 1 := by
+    have h1 : ∀ᵐ ω ∂ν, ω ∈ ⋃ T, F T := hν.mono fun ω hω => Set.mem_iUnion.2 hω
+    exact (measure_congr (eventuallyEqSet_univ.2 h1)).trans measure_univ
+  have Flim : Tendsto (fun T => ν.real (F T)) atTop (𝓝 1) := by
+    have h1 := tendsto_measure_iUnion_atTop (μ := ν) Fmono
+    rw [Fone] at h1
+    have h2 := (ENNReal.tendsto_toReal ENNReal.one_ne_top).comp h1
+    rwa [ENNReal.toReal_one] at h2
+  -- un plazo que capta casi toda la probabilidad
+  set x := δ n - ε / 4 with hx
+  set η := min (1 / 2) (ε / (4 * (|x| + 1))) with hη
+  have x0 := abs_nonneg x
+  have η0 : 0 < η := lt_min (by norm_num) (by positivity)
+  have ηx : η * |x| ≤ ε / 4 := by
+    have h1 : η * (|x| + 1) ≤ ε / 4 := by
+      refine (mul_le_mul_of_nonneg_right (min_le_right _ _) (by positivity)).trans (le_of_eq ?_)
+      field_simp
+    nlinarith
+  obtain ⟨T, hTη⟩ := (Flim.eventually_const_lt (show 1 - η < 1 by linarith)).exists
+  have hT2 : (0 : ℝ) < ν.real (F T) := by
+    have := min_le_left (1 / 2 : ℝ) (ε / (4 * (|x| + 1))); linarith
+  have hT1 : ν.real (F T) ≤ 1 := measureReal_le_one
+  have hTne : ∃ ω, Correct f g q T ω := by
+    by_contra hc
+    have : F T = ∅ := Set.eq_empty_iff_forall_notMem.2 fun ω hω => hc ⟨ω, hω⟩
+    rw [this] at hT2; simp at hT2
+  obtain ⟨N, hN⟩ := exists_nat_ge (1 / ε)
+  filter_upwards [count_lower f g hf q T hTne (show 0 < ε / 4 by positivity),
+    eventually_ge_atTop N] with L hL hNL
+  have Gne : (good f g q T L).Nonempty := by
+    obtain ⟨ω, hω⟩ := hTne
+    exact ⟨_, restr_mem_good hω L⟩
+  have hent := entropy_partial (marg ν L) (fun _ => measureReal_nonneg) (marg_sum ν L) _ Gne
+  have hs : ν.real (F T) ≤ ∑ w ∈ good f g q T L, marg ν L w := by
+    have h1 := sum_measureReal_preimage_singleton (μ := ν) (good f g q T L)
+      (f := restr L) (fun y _ => measurable_restr L (measurableSet_singleton y))
+    simp only [marg]
+    rw [h1]
+    exact measureReal_mono fun ω hω => restr_mem_good hω L
+  set G := Real.logb 2 ((Fintype.card (Win L) : ℝ) / (good f g q T L).card) with hG
+  have G0 : 0 ≤ G := by
+    refine Real.logb_nonneg (by norm_num) ((one_le_div ?_).2 ?_)
+    · exact_mod_cast card_pos.2 Gne
+    · exact_mod_cast card_le_univ _
+  have W0 : (0 : ℝ) < 2 * L + 1 := by positivity
+  have h1 : ν.real (F T) * G - 1 ≤ D ν L :=
+    (sub_le_sub_right (mul_le_mul_of_nonneg_right hs G0) 1).trans hent
+  have h2 : ν.real (F T) * (x * (2 * L + 1)) ≤ ν.real (F T) * G :=
+    mul_le_mul_of_nonneg_left hL hT2.le
+  have h3 : x - ε / 4 ≤ ν.real (F T) * x := by
+    have h4 : (1 - ν.real (F T)) * x ≤ η * |x| :=
+      (mul_le_mul_of_nonneg_left (le_abs_self x) (by linarith)).trans
+        (mul_le_mul_of_nonneg_right (by linarith) x0)
+    linarith
+  have h5 : (x - ε / 4) * (2 * L + 1) ≤ ν.real (F T) * x * (2 * L + 1) :=
+    mul_le_mul_of_nonneg_right h3 W0.le
+  have h6 : 1 ≤ ε * L := by
+    have h7 : 1 / ε ≤ (L : ℝ) := hN.trans (by exact_mod_cast hNL)
+    have := (div_le_iff₀ hε).1 h7; linarith
+  rw [le_div_iff₀ W0]
+  have h8 : (δ n - ε) * (2 * L + 1) = (x - ε / 4) * (2 * L + 1) - ε / 2 * (2 * L + 1) := by
+    rw [hx]; ring
+  rw [h8]
+  linarith
+
+/-- **Cota inferior con plazo fijo.** Caso particular en que un mismo `T` sirve para casi toda
+configuración. -/
+theorem density_lower_bound {n : ℕ} (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool)
     (hf : ∀ r, Function.Bijective fun v => f v r) (q : Fin n) (T : ℕ)
-    (ν : Measure Conf) [IsProbabilityMeasure ν] (hν : ∀ᵐ ω ∂ν, Correct f g q T ω) :
+    (ν : Measure Conf) [IsProbabilityMeasure ν] (hν : ∀ᵐ ω ∂ν, Correct f g q T ω)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ L : ℕ in atTop, δ n - ε ≤ D ν L / (2 * L + 1) :=
+  density_lower_bound_eventual f g hf q ν (hν.mono fun _ h => ⟨T, h⟩) hε
+
+/-- La cota con plazo aleatorio, como límite inferior. -/
+theorem density_liminf_eventual {n : ℕ} (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool)
+    (hf : ∀ r, Function.Bijective fun v => f v r) (q : Fin n)
+    (ν : Measure Conf) [IsProbabilityMeasure ν] (hν : ∀ᵐ ω ∂ν, ∃ T, Correct f g q T ω) :
     ((δ n : ℝ) : EReal) ≤ liminf (fun L : ℕ => ((D ν L / (2 * L + 1) : ℝ) : EReal)) atTop := by
   refine le_of_forall_lt_imp_le_of_dense fun c hc => ?_
   induction c with
@@ -956,9 +1060,16 @@ theorem density_liminf {n : ℕ} (f : Fin n → Bool → Fin n) (g : Fin n → B
   | coe c =>
     have hc' : c < δ n := by exact_mod_cast hc
     refine le_liminf_of_le (by isBoundedDefault) ?_
-    filter_upwards [density_lower_bound f g hf q T ν hν (sub_pos.2 hc')] with L hL
+    filter_upwards [density_lower_bound_eventual f g hf q ν hν (sub_pos.2 hc')] with L hL
     have : c ≤ D ν L / (2 * L + 1) := by linarith
     exact_mod_cast this
+
+/-- La cota con plazo fijo, como límite inferior. -/
+theorem density_liminf {n : ℕ} (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool)
+    (hf : ∀ r, Function.Bijective fun v => f v r) (q : Fin n) (T : ℕ)
+    (ν : Measure Conf) [IsProbabilityMeasure ν] (hν : ∀ᵐ ω ∂ν, Correct f g q T ω) :
+    ((δ n : ℝ) : EReal) ≤ liminf (fun L : ℕ => ((D ν L / (2 * L + 1) : ℝ) : EReal)) atTop :=
+  density_liminf_eventual f g hf q ν (hν.mono fun _ h => ⟨T, h⟩)
 
 /-! ### Preparación a partir de un vector propio positivo por ley -/
 
@@ -1110,11 +1221,6 @@ lemma entropy_upper {Ω : Type*} [Fintype Ω] (p : Ω → ℝ) (p0 : ∀ w, 0 �
           exact Real.logb_le_logb_of_le (by norm_num) (by positivity)
             (mul_le_mul_of_nonneg_right (hB w) hM.le)
     _ = _ := by rw [← sum_mul, p1, one_mul]
-
-lemma marg_sum (ν : Measure Conf) [IsProbabilityMeasure ν] (L : ℕ) : ∑ w, marg ν L w = 1 := by
-  have h1 := sum_measureReal_preimage_singleton (μ := ν) (univ : Finset (Win L))
-    (f := restr L) (fun y _ => measurable_restr L (measurableSet_singleton y))
-  simpa [marg] using h1
 
 /-- Probabilidad de leer `r` en el estado `v`, proporcional al peso del destino. -/
 noncomputable def weight (f : V → Bool → V) (g : V → Bool → Bool) (i : Bool) (y : V → ℝ) (l : ℝ)
@@ -1513,6 +1619,20 @@ theorem density_isLeast (hn : 1 ≤ n) :
   · rintro c ⟨f, g, q, T, ν, hf, hν, hc, rfl⟩
     exact density_liminf f g hf q T ν hc
 
+/-- **Mínimo exacto con plazo aleatorio.** Esperar un tiempo variable, aunque no esté acotado, no
+abarata la preparación: el mínimo sigue siendo `δ n`. -/
+theorem density_isLeast_eventual (hn : 1 ≤ n) :
+    IsLeast {c : EReal | ∃ (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool) (q : Fin n)
+        (ν : Measure Conf), (∀ r, Function.Bijective fun v => f v r) ∧
+        IsProbabilityMeasure ν ∧ (∀ᵐ ω ∂ν, ∃ T, Correct f g q T ω) ∧
+        c = liminf (fun L : ℕ => ((D ν L / (2 * L + 1) : ℝ) : EReal)) atTop}
+      ((δ n : ℝ) : EReal) := by
+  constructor
+  · obtain ⟨f, g, q, T, ν, hf, hν, hc, h⟩ := (density_isLeast hn).1
+    exact ⟨f, g, q, ν, hf, hν, hc.mono fun _ h => ⟨T, h⟩, h⟩
+  · rintro c ⟨f, g, q, ν, hf, hν, hc, rfl⟩
+    exact density_liminf_eventual f g hf q ν hc
+
 end E10
 
 #print axioms E10.spectral
@@ -1520,3 +1640,5 @@ end E10
 #print axioms E10.density_liminf
 #print axioms E10.density_attained
 #print axioms E10.density_isLeast
+#print axioms E10.density_lower_bound_eventual
+#print axioms E10.density_isLeast_eventual
