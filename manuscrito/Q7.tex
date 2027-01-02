@@ -1,0 +1,448 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=23mm,vmargin=21mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,array}
+\newtheorem{teo}{Teorema}
+\newtheorem{lem}[teo]{Lema}
+\newtheorem{prop}[teo]{Proposición}
+\newcommand{\nor}[1]{\|#1\|_{1}}
+\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}
+{\Large\bfseries Q7. Distinguir dos leyes a lo largo del tiempo:\\[3pt] ventana fija y ventana creciente\par}
+\smallskip
+{\small Nota de trabajo, 31 de diciembre de 2026. Elaborada con asistencia de IA.\\
+Sin revisión humana ni reivindicación de prioridad. La sección \ref{ant} separa lo conocido de lo adaptado.}
+\end{center}
+
+Q6 prueba que, con una ventana de lectura fija, el error al distinguir dos leyes no puede quedarse a la larga
+por debajo de $2^{-(m+1)}$, donde $m$ es el número de qubits preparados. Quedan dos preguntas.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \emph{¿Y si la ventana crece con el tiempo?} Si las leyes conmutan sigue habiendo una cota, algo menor
+(teorema \ref{main}). Si no conmutan, no hay ninguna (teorema \ref{nc}).
+\item \emph{Con ventana fija, ¿cada cuánto vuelve el error a ese nivel?} Con huecos acotados y frecuencia
+positiva (teorema \ref{rec}), pero esa frecuencia puede ser tan pequeña como se quiera
+(proposición \ref{reloj}).
+\end{itemize}
+
+\section{Ventana creciente: enunciados}
+Como en la sección 5 de Q6, hay una cadena infinita de celdas iguales de dimensión finita,
+con traza normalizada $\tau$. Una \emph{ley} es un automorfismo invariante por traslación,
+con propagación acotada en ambos sentidos. Las leyes conservan $\tau$.
+Se preparan $m$ qubits en un estado puro común $v$ y el resto queda en el estado tracial.
+Sea $P=|v\rangle\langle v|\otimes I$ y $a=\tau(P)=2^{-m}$. Bajo la ley $\alpha_i$,
+la densidad en el tiempo $t$ es $\alpha_i^t(P)/a$. Las dos leyes son equiprobables.
+
+Ahora el lector puede medir \textbf{cualquier región finita}, elegida según $t$.
+Sea $p(t)$ su error mínimo. Se alcanza en cuanto la región contiene los soportes de
+$\alpha_0^t(P)$ y $\alpha_1^t(P)$, que son finitos, y vale (Helstrom)
+\begin{equation}\label{hel}
+p(t)=\frac12-\frac1{4a}\,\nor{\alpha_0^t(P)-\alpha_1^t(P)},\qquad \nor{A}=\tau(|A|).
+\end{equation}
+
+\begin{teo}\label{main}
+Si $\alpha_0\alpha_1=\alpha_1\alpha_0$, entonces
+\[
+\liminf_{N\to\infty}\frac1N\sum_{t=1}^N p(t)\;\ge\;\frac{1-\sqrt{1-2^{-m}}}{2}.
+\]
+En particular, $\limsup_t p(t)$ no es menor que ese valor. La constante es óptima para
+todo $m\ge1$. Hay dos leyes que conmutan, con dos qubits por celda, para las que
+$p(t)$ vale exactamente eso en todo $t\ge1$.
+\end{teo}
+
+\begin{prop}[Caso clásico]\label{clas}
+Si además $\alpha_0^t(P)$ y $\alpha_1^t(P)$ conmutan para todo $t$, como ocurre cuando todo es
+diagonal, la cota inferior sube a $2^{-(m+1)}$, y también es óptima.
+\end{prop}
+
+\begin{teo}[Sin conmutación]\label{nc}
+Para cada $M\ge2$ hay dos leyes clásicas, que sólo conectan celdas vecinas y no conmutan, tales que
+\[
+p(t)=\tfrac12\,M^{-m}\qquad\text{para todo }t\ge1\text{ y todo }m\ge1 .
+\]
+El registro sigue siendo de un qubit por celda. La celda tiene dimensión $M\,2^M$.
+En consecuencia, ninguna constante positiva que dependa sólo de $m$ acota $\limsup_t p(t)$
+por debajo para todos los pares de leyes.
+\end{teo}
+
+\section{Un lema sobre dos proyecciones}
+\begin{lem}\label{dos}
+Sean $P,Q$ proyecciones de $\mathbb M_d$ con $\tau(P)=\tau(Q)=a$. Entonces
+\[
+\nor{P-Q}\le 2\sqrt{a\,\big(a-\tau(PQ)\big)}.
+\]
+\end{lem}
+\begin{proof}
+Sean $D=P-Q$ y $G=I-P-Q$. Al desarrollar se obtiene $DG=QP-PQ$ y $GD=PQ-QP$, luego
+$DG=-GD$. Por tanto $G$ conmuta con $D^2$ y con $|D|$. Sea $S$ el signo de $D$, de modo
+que $|D|=SD=DS$. La ciclicidad de la traza da
+\[
+\tau(|D|G)=\tau(SDG)=-\tau(SGD)=-\tau(DSG)=-\tau(|D|G),
+\]
+así que $\tau(|D|G)=0$, es decir, $\nor D=\tau(|D|P)+\tau(|D|Q)$.
+Por Cauchy--Schwarz, $\tau(|D|P)\le\sqrt{\tau(P)}\sqrt{\tau(PD^2P)}$. Como
+$PD^2P=P-PQP$, el segundo factor es $\sqrt{a-\tau(PQ)}$. Lo mismo vale para $Q$.
+\end{proof}
+No es nuevo: es el caso de rangos iguales de un teorema de Coles, Cerezo y Cincio [9, teorema 1]. Se
+conserva la prueba porque la identidad $\nor D=\tau(|D|P)+\tau(|D|Q)$ se usa al calcular el error exacto.
+
+\section{Cota inferior}
+\begin{proof}[Demostración de la cota del teorema \ref{main}]
+\emph{Paso 1, una sola ley relativa.} Sea $\beta=\alpha_0^{-1}\alpha_1$. Como las leyes
+conmutan, $\alpha_0^{-t}\alpha_1^t=\beta^t$. Un automorfismo que conserva $\tau$ conserva
+$\nor\cdot$, luego
+\[
+\nor{\alpha_0^t(P)-\alpha_1^t(P)}=\nor{P-\beta^t(P)}.
+\]
+Ambas son proyecciones de traza $a$ en un álgebra de matrices finita.
+
+\emph{Paso 2, error y solapamiento.} Sea $c_t=\tau\big(P\beta^t(P)\big)/a\in[0,1]$.
+Por \eqref{hel} y el lema \ref{dos},
+\[
+p(t)\ge f(c_t),\qquad f(x)=\frac{1-\sqrt{1-x}}2 .
+\]
+La función $f$ es creciente, continua y convexa en $[0,1]$.
+
+\emph{Paso 3, promedio.} $\beta$ induce un operador unitario en el espacio de Hilbert de
+$\langle A,B\rangle=\tau(A^*B)$. Sea $E$ la proyección sobre sus vectores invariantes.
+El teorema ergódico de von Neumann da
+\[
+\frac1N\sum_{t=1}^N\tau\big(P\beta^t(P)\big)\longrightarrow\langle P,EP\rangle=\|EP\|_2^2
+\ge|\langle I,EP\rangle|^2=a^2,
+\]
+porque $I$ es invariante y unitario. Así, el límite de las medias de $c_t$ es al menos $a$.
+Por Jensen, $\frac1N\sum_{t\le N} p(t)\ge f\big(\frac1N\sum_{t\le N} c_t\big)$, y el límite
+inferior del lado derecho es al menos $f(a)$.
+\end{proof}
+La conmutación sólo se usa en el paso 1. La localidad sólo se usa para que todo sea finito.
+
+\begin{proof}[Demostración de la proposición \ref{clas}]
+Si $P$ y $Q=\beta^t(P)$ conmutan, $|P-Q|=P+Q-2PQ$ y $\nor{P-Q}=2(a-\tau(PQ))$.
+Entonces $p(t)=c_t/2$, y el paso 3 da una media límite de al menos $a/2$. La identidad y la
+traslación de $m$ celdas por paso la alcanzan para todo $t\ge1$, ya que $P$ y $\beta^t(P)$
+tienen soportes disjuntos y $\tau(P\beta^t(P))=a^2$.
+\end{proof}
+
+\section{Leyes que alcanzan la constante}
+Cada celda tiene dos qubits, $y$ y $x$. La ley $\alpha_0$ es la identidad, que conmuta con todo.
+La ley $\alpha_1$ aplica en cada celda $j$ una puerta y traslada después $x$ una celda a la
+derecha. En conjunto,
+\[
+Z_{y,j}\mapsto X_{y,j}Z_{x,j+1},\quad X_{y,j}\mapsto X_{y,j}X_{x,j+1},\quad
+Z_{x,j}\mapsto X_{y,j},\quad X_{x,j}\mapsto Z_{y,j}Y_{x,j+1}.
+\]
+Las cuatro imágenes son autoadjuntas y unitarias. Las dos primeras anticonmutan, las dos últimas
+también, y cada una del primer par conmuta con cada una del segundo. Son las relaciones de dos
+qubits, luego la puerta existe y es unitaria. Las imágenes de celdas distintas conmutan.
+
+\emph{Forma de la evolución.} Sea $\mathcal B_{>j}$ el álgebra de las celdas a la derecha de $j$.
+Entonces $\alpha_1(\mathcal B_{>j})\subseteq\mathcal B_{>j}$, pues nada se mueve a la izquierda.
+Por inducción, para todo $t\ge1$,
+\begin{equation}\label{W}
+W_j:=\alpha_1^t(Z_{y,j})=X_{y,j}V_{j},\qquad V_{j}\in\mathcal B_{>j}.
+\end{equation}
+Para $t=1$ es la primera regla. Si vale en $t$, la imagen siguiente es
+$X_{y,j}X_{x,j+1}\alpha_1(V_j)$, de la misma forma.
+
+\emph{Solapamiento.} Se prepara $0^m$ en $y_1,\dots,y_m$. Entonces
+\[
+P=\prod_{j=1}^m\frac{I+Z_{y,j}}2,\qquad
+Q=\alpha_1^t(P)=2^{-m}\sum_{S\subseteq\{1,\dots,m\}}W_S,\qquad W_S=\prod_{j\in S}W_j .
+\]
+Sea $S\ne\emptyset$ y $s=\min S$. Por \eqref{W}, $W_S=X_{y,s}V$ con $V\in\mathcal B_{>s}$, luego
+$W_S$ anticonmuta con $Z_{y,s}$. Como $PZ_{y,s}=Z_{y,s}P=P$,
+\[
+PW_SP=PZ_{y,s}W_SP=-PW_SZ_{y,s}P=-PW_SP=0 .
+\]
+Sólo sobrevive $S=\emptyset$, y por tanto $PQP=aP$.
+
+\emph{Error exacto.} De $PQP=aP$ sale $(QPQ)^2=a\,QPQ$. Así, $QPQ/a$ es una proyección, está por
+debajo de $Q$ y tiene traza $\tau(PQ)/a=a=\tau(Q)$. Luego $QPQ=aQ$. Con $D=P-Q$,
+\[
+D^2P=P-PQP=(1-a)P,\qquad D^2Q=(1-a)Q,
+\]
+de donde $|D|P=\sqrt{1-a}\,P$ y $|D|Q=\sqrt{1-a}\,Q$. La identidad del lema \ref{dos} da
+$\nor D=2a\sqrt{1-a}$, y \eqref{hel} da $p(t)=\frac12(1-\sqrt{1-a})$ para todo $t\ge1$.\hfill$\square$
+
+\emph{Relación con un objeto conocido.} Sea $u_t=\alpha_1^t(Z_{y,1})$. Por \eqref{W}, $u_0$ anticonmuta con $u_t$ si
+$t\ge1$, y al aplicar $\alpha_1^s$ se ve que $u_s$ y $u_{s+t}$ también anticonmutan. En el álgebra que generan, $\alpha_1$
+actúa como $u_t\mapsto u_{t+1}$. Eso es un desplazamiento binario de Powers [10, 11] con todos los signos negativos.
+Con $m=1$ basta esa propiedad para el error exacto.
+
+\section{Sin conmutación no hay cota universal}\label{nocon}
+\begin{proof}[Demostración del teorema \ref{nc}]
+\emph{Las leyes.} El estado de una celda es $(x,j)$, con $x\in\{0,1\}^M$ y un puntero
+$j\in\{1,\dots,M\}$. El registro es el bit señalado, $x[j]$. Dar $(x,j)$ equivale a dar $x[j]$,
+los otros $M-1$ bits y $j$, así que el registro es un qubit de la celda.
+Sea $e_j$ la cadena con un único 1 en el lugar $j$, y $\oplus$ la suma módulo 2. En la celda $i$,
+\[
+\alpha_0:\ (x_i,j_i)\mapsto(x_i,\;j_{i-1}),\qquad
+\alpha_1:\ (x_i,j_i)\mapsto(x_i\oplus e_{j_i}\oplus e_{j_{i-1}},\;j_{i-1}).
+\]
+En ambas el puntero pasa a la celda siguiente. En $\alpha_1$ se invierten además el bit que
+señalaba el puntero que sale y el que señala el que entra. Sea $\varphi$ la permutación que
+en cada celda hace $(x,j)\mapsto(x\oplus e_j,j)$. Cumple $\varphi^2=1$ y
+$\alpha_1=\varphi\,\alpha_0\,\varphi$, luego $\alpha_1$ es reversible y su inversa también es local.
+No conmutan: $\alpha_0\alpha_1$ y $\alpha_1\alpha_0$ invierten bits señalados por parejas de
+punteros distintas, $(j_i,j_{i-1})$ y $(j_{i-1},j_{i-2})$.
+
+\emph{Evolución.} De $\alpha_1^t=\varphi\,\alpha_0^t\,\varphi$ se obtiene
+$x_i\mapsto x_i\oplus e_{j_i}\oplus e_{j_{i-t}}$. Todas las inversiones intermedias se cancelan.
+Con $S_t=\alpha_0^{-t}\alpha_1^t$, el puntero vuelve a su celda y el registro de la celda $i$ pasa a ser
+\begin{equation}\label{reg}
+x_i[j_i]\oplus1\oplus[\,j_{i-t}=j_i\,],
+\end{equation}
+donde el corchete vale 1 si la igualdad es cierta y 0 si no.
+
+\emph{Solapamiento.} Sea $A$ el suceso «los registros de las celdas $1,\dots,m$ valen 0», con
+probabilidad $a=2^{-m}$. Por \eqref{reg}, una configuración de $A$ sigue en $A$ tras $S_t$ si y
+sólo si $j_{i-t}=j_i$ para $i=1,\dots,m$. Los registros son independientes de los punteros. Al
+recorrer $i$ en orden creciente, $j_i$ es independiente de todos los punteros anteriores,
+incluido $j_{i-t}$, y cada igualdad aporta un factor $1/M$. Así,
+$\tau\big(\alpha_0^t(P)\alpha_1^t(P)\big)=a\,M^{-m}$. Las dos proyecciones son diagonales, luego
+$\nor{\alpha_0^t(P)-\alpha_1^t(P)}=2a(1-M^{-m})$, y \eqref{hel} da $p(t)=\frac12M^{-m}$.
+\end{proof}
+
+\emph{El lector.} Le bastan $2m$ celdas. Para cada $i\le m$ lee el puntero de la celda $i+t$, que es
+el que estaba al principio en $i$, y mira en la celda $i$ el bit que señala. Si los $m$ bits son 0,
+responde $\alpha_0$. Sólo se equivoca bajo $\alpha_1$ cuando coinciden los $m$ pares de punteros.
+
+\emph{Comparación.} Con $M=3$ ya se baja de $2^{-(m+1)}$, la cota clásica con conmutación. Con $M=4$
+se baja también de la cuántica para todo $m$, porque
+$\frac12 4^{-m}\le\frac a4<\frac12(1-\sqrt{1-a})$. No hay conflicto con la ventana fija de Q6: el
+puntero necesario acaba saliendo de cualquier región fija.
+
+\emph{Comprobación.} Un recuento exhaustivo en anillos finitos, usando sólo la regla de un paso,
+coincide con $\frac12M^{-m}$ en 14 casos, con $M$ entre 2 y 6 y con $m,t\le3$. El guion
+\texttt{comprobar\_q7.py} lo reproduce, junto con controles de la sección \ref{fija}. No sustituye a la prueba.
+
+\section{Ventana fija: el error vuelve una y otra vez}\label{fija}
+Ahora la región $R$ es finita y fija, como en Q6. Sea $d_R$ la dimensión de su espacio de Hilbert y
+$p^*(t;R)$ el error mínimo del lector. Para $0<\varepsilon<a/2$ se define
+\[
+D_\varepsilon=\{t\ge1:\ p^*(t;R)\ge\tfrac a2-\varepsilon\},\qquad \tfrac a2=2^{-(m+1)}.
+\]
+Se escribe $R_K(q)$ para el número de Ramsey de $K$ colores: toda coloración de los pares de
+$R_K(q)$ puntos con $K$ colores tiene $q$ puntos cuyos pares son todos del mismo color.
+
+\begin{teo}\label{rec}
+Hay un entero $N$, que sólo depende de $a$, $d_R$ y $\varepsilon$, tal que entre $N$ tiempos cualesquiera
+siempre hay dos cuya diferencia está en $D_\varepsilon$. En consecuencia, $D_\varepsilon$ tiene huecos
+acotados y su densidad inferior de Banach es al menos $1/(N-1)$. Vale $N=R_K(2^h)$ con
+\[
+K=\Big\lceil\big(1+\tfrac2\varepsilon\big)^{d_R^2}\Big\rceil,\qquad
+h=\Big\lceil\frac{4(1-a)}{a\,\varepsilon^2}\Big\rceil+1 .
+\]
+\end{teo}
+\begin{proof}
+Sea $M$ el efecto de $R$ con el que el lector se equivoca bajo $\alpha_0$. Su error es
+\[
+e_M(t)=\frac1{2a}\Big[\tau\big(M\alpha_0^t(P)\big)+\tau\big((I-M)\alpha_1^t(P)\big)\Big],\qquad
+p^*(t;R)=\min_M e_M(t).
+\]
+Como $\nor{\alpha_0^t(P)-\alpha_1^t(P)}\le2a$, se tiene $|e_M(t)-e_{M'}(t)|\le\|M-M'\|$.
+
+\emph{Paso 1, finitas mediciones.} Los efectos de $R$ forman la bola de radio $\frac12$ y centro $I/2$ en
+norma de operador, en un espacio real de dimensión $d_R^2$. Hay $K$ de ellos tales que todo efecto
+dista a lo sumo $\varepsilon/2$ de alguno. Dados $N$ tiempos, se asigna a cada par $s<t$ uno de esos $K$
+efectos, $M$, con $e_M(t-s)\le p^*(t-s;R)+\varepsilon/2$. Por Ramsey hay $2^h$ tiempos cuyos pares
+comparten el mismo $M$. Se fija ese $M$ y se pone $M_0=M$, $M_1=I-M$.
+
+\emph{Paso 2, dos bloques.} Sean $A$ y $B$ dos conjuntos finitos de tiempos, con $A$ anterior a $B$, y sea
+$T_{i,A}$ la media de $\alpha_i^s$ para $s\in A$. Es positiva, unital y conserva $\tau$. Por invariancia de $\tau$,
+la media de $e_M(t-s)$ sobre $s\in A$ y $t\in B$ es
+\[
+\frac1{2a}\sum_{i=0}^1\tau\big(T_{i,A}(M_i)\,T_{i,B}(P)\big).
+\]
+Si se cambia $T_{i,B}(P)$ por $T_{i,A}(P)$, la suma es al menos $a^2$, por el teorema 1 de Q6 con $n=2$.
+El cambio cuesta $\sum_i\tau(T_{i,A}(M_i)\Delta_i)$, con $\Delta_i=T_{i,B}(P)-T_{i,A}(P)$. Como
+$\tau(\Delta_i)=0$, ahí se puede poner $M_i-I/2$ en lugar de $M_i$. Se tiene $\|M_i-I/2\|_2\le\frac12$, y
+$T_{i,A}$ no aumenta la norma 2. Por Cauchy--Schwarz, con $\delta^2=\|\Delta_0\|_2^2+\|\Delta_1\|_2^2$,
+\begin{equation}\label{bloques}
+\text{media de }e_M(t-s)\ \ge\ \frac a2-\frac{\delta}{2\sqrt2\,a}.
+\end{equation}
+
+\emph{Paso 3, bloques casi iguales.} Sea $v_t=\big(\alpha_0^t(P-aI),\alpha_1^t(P-aI)\big)$, con
+$\|v_t\|_2^2=2a(1-a)$. Los $2^h$ tiempos, en orden, se agrupan en bloques de $2^j$ consecutivos, para
+$j=0,\dots,h$. Si $u$ y $w$ son las medias de $v_t$ en dos bloques hermanos, la media del bloque que los une cumple
+$\|\frac{u+w}2\|^2=\frac{\|u\|^2+\|w\|^2}2-\frac{\|u-w\|^2}4$. Al sumar los $h$ niveles, el total de las medias de
+$\|u-w\|^2/4$ no pasa de $2a(1-a)$. Hay entonces dos hermanos $A$, $B$ con
+$\delta=\|u-w\|\le2\sqrt{2a(1-a)/h}$. Por \eqref{bloques}, la media de $e_M(t-s)$ entre ellos es al menos
+\[
+\frac a2-\sqrt{\frac{1-a}{a\,h}}\ >\ \frac a2-\frac\varepsilon2 .
+\]
+Algún par cumple $e_M(t-s)>\frac a2-\frac\varepsilon2$, luego $p^*(t-s;R)>\frac a2-\varepsilon$ y
+$t-s\in D_\varepsilon$.
+
+\emph{Paso 4, huecos y densidad.} Sea $F$ un conjunto de tiempos, maximal entre los que no tienen ninguna
+diferencia en $D_\varepsilon$. Tiene a lo sumo $N-1$ elementos. Por maximalidad, para cada $n>\max F$ hay
+$f\in F$ con $n-f\in D_\varepsilon$. Eso acota los huecos. Además, los trasladados $D_\varepsilon+f$, a lo sumo
+$N-1$, cubren todos los $n>\max F$. En cada intervalo de $\ell$ enteros más allá de $\max F$, alguno
+ocupa al menos $\ell/(N-1)$ puntos, y $D_\varepsilon$ ocupa en él los mismos salvo a lo sumo $\max F$. Al
+hacer $\ell\to\infty$ se obtiene la cota $1/(N-1)$.
+\end{proof}
+
+\emph{Qué dice y qué no.} El umbral $2^{-(m+1)}$ es muy pequeño si $m$ es grande. El teorema no afirma que el
+lector deje de distinguir las leyes, sino que no puede mantener un error menor que ese. Con la identidad y la
+traslación de $m$ celdas el error vale $2^{-(m+1)}$ en todo $t$ grande, y el lector casi siempre acierta. La
+constante $N$ es enorme: con un qubit leído, $m=1$ y $\varepsilon=0{,}05$, el paso 1 pide $2^{1601}$ tiempos con la misma
+medición. La ventana fija es imprescindible. En el teorema \ref{nc}, con $M\ge3$ y ventana creciente, el error
+está siempre por debajo del umbral.
+
+\emph{No hay un hueco máximo universal.} Con $m=1$, sean $\alpha_0$ la identidad y $\alpha_1$ la rotación
+$e^{-i\theta\sigma_y}$ en cada celda, y $v=|0\rangle$. Entonces $p^*(t)=\frac12(1-|\sin t\theta|)$. Con
+$\theta=\pi/(2J)$ hay huecos de $D_\varepsilon$ de longitud proporcional a $J$, con $d_R=2$ fijo. Ahí la
+frecuencia no se hace pequeña. En el ejemplo siguiente sí.
+
+\emph{Observación: otra prueba, más corta y sin constante.} Que los huecos estén acotados y que la densidad inferior
+de Banach sea positiva se deduce también, sin Ramsey, de técnicas conocidas. Sea $H$ la suma directa de dos copias
+del espacio de Hilbert de $\langle A,B\rangle=\tau(A^*B)$. Las dos leyes forman un único unitario
+$U=\alpha_0\oplus\alpha_1$ de $H$, \textbf{conmuten o no}. Con $\xi=(P,P)$ y $w_M=(M,I-M)$ se tiene
+$e_M(t)=\frac1{2a}\langle w_M,U^t\xi\rangle$ y $\|w_M\|\le1$. Sea $E$ la proyección sobre el
+subespacio cerrado que generan los vectores propios de $U$, y sea $\delta=a\varepsilon$.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item[(i)] Los $t$ con $\|U^tE\xi-E\xi\|<\delta$ contienen un conjunto de Bohr en torno a 0, es decir, los tiempos en que
+un número finito de rotaciones vuelve cerca del origen. Su densidad inferior de Banach es positiva.
+\item[(ii)] Los $t$ para los que algún efecto $M$ de $R$ cumple $|\langle w_M,U^t(\xi-E\xi)\rangle|\ge\delta$ tienen
+densidad de Banach nula. Para un vector fijo en lugar de $w_M$, la media de los cuadrados tiende a 0 de modo uniforme en
+la posición del intervalo, por el teorema ergódico aplicado a $U\otimes\overline U$. Basta con un número
+finito de vectores, porque los $w_M$ están en un espacio de dimensión finita.
+\item[(iii)] $\langle w_M,E\xi\rangle\ge a^2$. Lo dicho en (i) y (ii) vale para cualquier familia finita de vectores, luego $E$
+es límite débil de potencias $U^t$ y, por tanto, límite fuerte de combinaciones convexas suyas. Cada una es
+$T=T_0\oplus T_1$, con $T_i$ positiva, unital y que conserva $\tau$. El teorema 1 de Q6 con $n=2$ da
+$\langle Tw_M,T\xi\rangle\ge a^2$, y en el límite $\langle Ew_M,E\xi\rangle=\langle w_M,E\xi\rangle\ge a^2$.
+\end{itemize}
+Si $t$ está en el conjunto de (i) y no en el de (ii), todo $M$ cumple
+$e_M(t)\ge\frac1{2a}(a^2-2\delta)=\frac a2-\varepsilon$, luego $t\in D_\varepsilon$. Así, $D_\varepsilon$ contiene un conjunto
+de Bohr en torno a 0, salvo un conjunto de densidad nula. La falta de conmutación no es, pues, la dificultad del teorema
+\ref{rec}. Ese conjunto de Bohr depende de las leyes, y esta prueba no da un $N$ que dependa sólo de $a$, $d_R$ y
+$\varepsilon$. Para eso se ha usado Ramsey.
+
+\begin{prop}[El reloj]\label{reloj}
+Sea $L$ un primo con $L\equiv1$ módulo 3. Hay dos leyes clásicas que actúan dentro de cada celda, de dimensión
+$8L$, tales que, con $m=1$ y $R$ igual a esa celda,
+\[
+p^*(t;R)=\tfrac12\ \text{ si } L\mid t,\qquad p^*(t;R)\le\tfrac16+\tfrac1{3L}\ \text{ si } L\nmid t .
+\]
+Para $0<\varepsilon<\frac1{12}-\frac1{3L}$, $D_\varepsilon$ son los múltiplos de $L$, con densidad $1/L=8/d_R$.
+\end{prop}
+\begin{proof}
+El estado es $(x,c)$, con $x\in\{0,1\}^3$ y un reloj $c\in\mathbb Z_L$. Sea $\chi$ un carácter cúbico módulo $L$.
+Para $c\ne0$, $J(c)\in\{1,2,3\}$ indica cuál de los tres valores toma $\chi(c)$, y $J(0)=1$. El
+registro es el bit $x[J(c)]$, que con los otros dos bits y $c$ determina el estado. Sea
+$\alpha_0(x,c)=(x,c+1)$ y $\alpha_1=\varphi\,\alpha_0\,\varphi$, con $\varphi(x,c)=(x\oplus e_{J(c)},c)$. Como en la
+sección \ref{nocon}, $\alpha_0^{-t}\alpha_1^t$ lleva el registro a $x[J(c)]\oplus1\oplus[J(c+t)=J(c)]$, y
+\[
+p^*(t;R)=\tfrac12\,\mathrm{Prob}_c\big(J(c+t)=J(c)\big).
+\]
+Si $L\mid t$, vale $\frac12$. Si no, para $c\ne0,-t$ el cociente $c/(c+t)$ recorre una vez cada valor distinto de 0 y 1,
+luego $\sum_c\chi\big(c/(c+t)\big)=-1$. El número de coincidencias entre esos $c$ es
+$\frac13\big[(L-2)+2\,\mathrm{Re}(-1)\big]=\frac{L-4}3$. Los dos valores excluidos añaden a lo sumo 2. La probabilidad no
+pasa de $\frac{L+2}{3L}$.
+\end{proof}
+Hay infinitos primos así. Por tanto, con $m=1$ y $\varepsilon<\frac1{12}$, ninguna cota positiva de la densidad puede
+depender sólo de $\varepsilon$, y una que dependa también de $d_R$ no puede pasar de $8/d_R$ cuando $d_R=8L$ y $L$ es
+bastante grande. Quitar Ramsey de la prueba podría mejorar $N$, pero no evitaría esa dependencia.
+
+\section{Lectura del resultado}
+\begin{center}
+\begin{tabular}{lll}
+Lector & Leyes & Cota inferior óptima del $\limsup_t$ del error\\\hline
+\rule{0pt}{13pt}Ventana fija (Q6) & cualesquiera & $2^{-(m+1)}$\\
+Ventana creciente, caso clásico & conmutan & $2^{-(m+1)}$\\
+Ventana creciente, caso cuántico & conmutan & $\frac12(1-\sqrt{1-2^{-m}})$\\
+Ventana creciente & no conmutan & ninguna cota positiva (teorema \ref{nc})
+\end{tabular}
+\end{center}
+Si $a=2^{-m}$ es pequeño, el valor cuántico es $\frac a4+\frac{a^2}{16}+\cdots$, la mitad del
+clásico en primer orden. La ganancia nunca llega a un factor 2.
+
+\textbf{Papel de la conmutación.} Sin ella, $\alpha_0^{-t}\alpha_1^t$ deja de ser la potencia $t$ de
+una sola ley y el paso 3 no tiene a qué aplicarse. El teorema \ref{nc} muestra que no es un
+defecto de la prueba. Allí las dos leyes son la misma salvo un cambio de nombres dentro de
+cada celda, $\varphi$, y aun así, si $M$ es grande, el lector las distingue casi siempre.
+
+\pagebreak[2]\textbf{Límites.}\nopagebreak
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item En el teorema \ref{nc} lo que crece es la celda, no el registro. Para cada par de leyes
+de esa familia el error es constante y positivo. Sólo tiende a 0 al cambiar de leyes con $M\to\infty$.
+\item Queda abierto el menor error posible con un tamaño de celda fijado. No se afirma que
+$M\,2^M$ sea el mejor tamaño para un error dado.
+\item Queda abierto si un único par de leyes locales puede cumplir $p(t)\to0$.
+\item En el caso cuántico del teorema \ref{main}, el lector óptimo hace una medida colectiva sobre
+una región que puede crecer con $t$. No se afirma que baste un qubit por celda para alcanzar la
+constante, ni qué velocidad mínima de crecimiento hace falta.
+\end{itemize}
+
+\section{Antecedentes}\label{ant}
+Búsqueda por palabras clave y por significado en alphaXiv, OpenAlex y la web, para los tres teoremas, con lectura de las
+páginas pertinentes y no de los textos completos. «No encontrado» significa sólo eso: no prueba que sea nuevo.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{26mm}>{\raggedright\arraybackslash}p{46mm}>{\raggedright\arraybackslash}p{34mm}>{\raggedright\arraybackslash}p{43mm}@{}}
+Resultado & Conocido & Adaptado aquí & No encontrado publicado\\\hline
+Teorema \ref{main}, cota & Los tres pasos por separado [8, 2, 9] & Unirlos por convexidad & El enunciado sobre la media temporal
+del error\\
+Teorema \ref{main}, constante óptima & Sucesiones que anticonmutan [10, 11] y autómatas de Clifford [12] & Leyes locales sobre qubits &
+Igualdad exacta en todo $t\ge1$ y para todo $m$\\
+Teorema \ref{nc} & El mecanismo, de Furstenberg [6, 7, 8] & Leyes locales, celda finita & El error exacto $\frac12M^{-m}$\\
+Teorema \ref{rec}, huecos y densidad & Las técnicas [2, 5, 8] & Dos leyes y medición óptima & ---\\
+Teorema \ref{rec}, valor de $N$ & Ramsey y conjuntos de diferencias [13] & Uso de la cota de Q6 & Un $N$ que sólo depende de $a$, $d_R$ y
+$\varepsilon$\\
+Proposición \ref{reloj} & El mismo mecanismo y sumas de caracteres & Celda finita & El ejemplo con densidad $1/L$
+\end{tabular}
+\end{center}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Teorema \ref{main}, cota.} Es una combinación de piezas conocidas. El paso 1, reducir dos leyes que
+conmutan a una sola, está en Hirayama, Kim y Son [8, observación 1.3], que obtienen así recurrencia con huecos
+acotados. El paso 3 es la recurrencia de Khintchine, cuya versión no conmutativa está en Niculescu, Ströh y Zsidó
+[2, teorema 1.2]. El lema \ref{dos} es un caso de [9, teorema 1]. Sólo se añade la convexidad del paso 2.
+\item \textbf{Teorema \ref{main}, constante óptima.} La igualdad en el lema pide $PQP=cP$, y basta con que los observables
+evolucionados anticonmuten. Para $m=1$ eso ya lo cumplen los desplazamientos binarios de Powers [10], leídos en
+Price [11]. La ley $\alpha_1$ es un autómata de Clifford, clase estudiada en [12], aquí con dos qubits por
+celda. No se ha encontrado la realización por leyes locales con $m$ qubits preparados.
+\item \textbf{Teorema \ref{nc}.} La idea es de Furstenberg [6, p.~40]: un desplazamiento de una cadena de bits y su
+conjugado por la inversión de todos los bits salvo uno. En ningún tiempo $t\ge1$ puede ese bit valer 0 bajo las dos
+leyes a la vez. \emph{No se ha visto el libro}. El ejemplo se conoce por Frantzikinakis y Host [7], que lo generalizan, y por [8, ejemplo 1.7].
+Kosloff y Sanadhya [1, sección 2] añaden un segundo sistema que decide cuánto se desplaza la cadena, y el solapamiento pasa a ser
+proporcional a la probabilidad de volver al mismo lugar. Aquí ese papel lo hace el puntero. Invertir
+todos los bits salvo uno o sólo ese uno da la misma $\alpha_1$. En aquellos ejemplos la inversión distingue un
+lugar de una cadena infinita, y no son leyes locales invariantes por traslación. Bergelson y Leibman [14] tratan un fallo
+relacionado para grupos resolubles. De ese artículo sólo se ha leído el resumen. La proposición \ref{reloj} usa el mismo mecanismo.
+\item \textbf{Teorema \ref{rec}.} Los huecos acotados para una sola ley ya están en [2, teorema 1.2] y, para una proyección en
+mecánica cuántica, en Duvenhage [5, teorema 4.4]. Para varias leyes que no conmutan, están en [8, teoremas 1.1 y 1.2] si son disjuntas. El segundo se prueba
+con la misma descomposición (Jacobs, de Leeuw y Glicksberg) que usa la observación de la sección \ref{fija}. Los conjuntos que cortan a todo conjunto de diferencias son
+objeto habitual. Véase [13], que cita a Bergelson, Furstenberg y Weiss [4], no consultado. El enunciado y el
+esquema de la prueba con Ramsey, así como el ejemplo de la rotación, proceden de un informe elaborado con otro asistente
+de IA. Aquí se han completado el paso 2 y la observación, y se ha añadido la proposición \ref{reloj}.
+\item \textbf{Problema cercano.} Bisio, D'Ariano y Tosini [3] acotan el error al distinguir un autómata
+cuántico de la evolución de Dirac según el tiempo, con otra preparación y sin límite a largo plazo.
+\end{itemize}
+{\small
+[1] Z. Kosloff y S. Sanadhya, \emph{Counterexamples to double recurrence for non-commuting
+deterministic transformations}, arXiv:2507.15528.\\{}
+[2] C. P. Niculescu, A. Ströh y L. Zsidó, \emph{Noncommutative extensions of classical and multiple
+recurrence theorems}, J. Operator Theory 50 (2003), 3--52.\\{}
+[3] A. Bisio, G. M. D'Ariano y A. Tosini, \emph{Quantum field as a quantum cellular automaton: the Dirac
+free evolution in one dimension}, Annals of Physics, doi:10.1016/j.aop.2014.12.016, arXiv:1212.2839.\\{}
+[4] V. Bergelson, H. Furstenberg y B. Weiss, \emph{Piecewise-Bohr sets of integers and combinatorial number
+theory}, doi:10.1007/3-540-33700-8\_2.\\{}
+[5] R. Duvenhage, \emph{Recurrence in quantum mechanics}, Int. J. Theor. Phys. (2002), arXiv:quant-ph/0202023.\\{}
+[6] H. Furstenberg, \emph{Recurrence in ergodic theory and combinatorial number theory}, Princeton University Press, 1981.\\{}
+[7] N. Frantzikinakis y B. Host, \emph{Multiple recurrence and convergence without commutativity}, J. London Math. Soc.
+107 (2023), 1635--1659, arXiv:2111.01518.\\{}
+[8] M. Hirayama, D. H. Kim y Y. Son, \emph{On the multiple recurrence properties for disjoint systems}, Israel J. Math.
+(2021), doi:10.1007/s11856-021-2271-5, arXiv:2009.10566.\\{}
+[9] P. J. Coles, M. Cerezo y L. Cincio, \emph{Strong bound between trace distance and Hilbert--Schmidt distance for low-rank
+states}, Phys. Rev. A 100 (2019), 022103, arXiv:1903.11738.\\{}
+[10] R. T. Powers, \emph{An index theory for semigroups of *-endomorphisms of $B(H)$ and type II$_1$ factors}, Canad. J.
+Math. 40 (1988), 86--114. No consultado directamente.\\{}
+[11] G. L. Price, \emph{Cocycle conjugacy classes of binary shifts}, arXiv:1602.05647.\\{}
+[12] D.-M. Schlingemann, H. Vogts y R. F. Werner, \emph{On the structure of Clifford quantum cellular automata}, J. Math.
+Phys. 49 (2008), 112104, arXiv:0804.4447.\\{}
+[13] A. Blahodatna, L. Detmold, D. Glasscock y A. N. Le, \emph{The local dynamical structure of $\Delta^*$ sets via a new
+Furstenberg family algebra}, arXiv:2610.10416.\\{}
+[14] V. Bergelson y A. Leibman, \emph{Failure of the Roth theorem for solvable groups of exponential growth}, Ergodic Theory
+Dynam. Systems 24 (2004), 45--53.\par}
+\end{document}
