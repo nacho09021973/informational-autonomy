@@ -1,5 +1,5 @@
 /-
-E10 · Densidad mínima para memoria preparada reversible (sección 6)
+E10 · Densidad mínima para memoria preparada reversible (sección 6) y umbral de cuatro estados
 Lean 4.37.1 con Mathlib 4.37.1. Desde lean/: lake exe cache get && lake build E10
 
 Una máquina fija de n ≥ 1 estados arranca en un estado q. Cada lectura actúa sobre la memoria por
@@ -18,6 +18,10 @@ Enunciados principales:
   δ_asymptotic                          n² δ n → π² / (2 ln 2)
   δ_doubling                            δ n / δ (2n) → 4
   δ_tendsto_zero, δ_pos                 δ n → 0, y δ n > 0 para todo n ≥ 1
+Sin exigir actualizaciones biyectivas:
+  three_states                          con n ≤ 3 la densidad es al menos 1/2 − log₂ 7 / 6 > 0
+  four_states                           con n ≥ 4 hay una preparación de divergencia acotada
+  threshold                             densidad cero posible si y solo si n ≥ 4
 
 Cota inferior: lecturas a partir de las leyes, recuento de ventanas, cota de entropía por el
 soporte, lema espectral por sumas parciales y reparto óptimo de estados. El plazo fijo sale como
@@ -31,8 +35,11 @@ monedas independientes, una por ley, instante y estado, con probabilidades dadas
 propio (`attain` vale para cualquier máquina con vectores así). Basta acotar la probabilidad de
 cada ventana, sin calcular la divergencia exacta.
 
-No se formalizan los casos con arranque arbitrario o actualización libre, ni las cifras que la nota
-da para tamaños concretos.
+Umbral: con tres estados o menos, desde los estados alcanzables una de las leyes nunca queda a salvo
+de errores. De cada bloque de tres lecturas admite a lo sumo 7 de las 8 palabras.
+
+No se formalizan los casos con arranque arbitrario, los óptimos de dos y tres estados con
+actualización libre (1/2 y (1 − log₂ φ)/2), ni las cifras que la nota da para tamaños concretos.
 -/
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -733,38 +740,33 @@ lemma restr_mem_good {V : Type*} {f : V → Bool → V} {g : V → Bool → Bool
   classical
   unfold good; exact mem_filter.2 ⟨mem_univ _, ω, rfl, hω⟩
 
-omit [DecidableEq V] in
-/-- Recuento de las ventanas compatibles con acertar desde `T`. -/
-lemma good_card (q : V) (T : ℕ) {C₀ C₁ μ₀ μ₁ : ℝ} (hC₀ : 1 ≤ C₀) (hμ₀ : 1 ≤ μ₀)
-    (h₀ : ∀ m v, ((words f g false m v).card : ℝ) ≤ C₀ * μ₀ ^ m)
-    (h₁ : ∀ m v, ((words f g true m v).card : ℝ) ≤ C₁ * μ₁ ^ m) (L : ℕ) (hL : T ≤ L) :
-    ((good f g q T L).card : ℝ) ≤
-      2 ^ (2 * L + 1) * (2 ^ T * 2 ^ T *
-        ((Fintype.card V * (C₀ * μ₀ ^ (L + 1 - T))) * (Fintype.card V * (C₁ * μ₁ ^ (L + 1 - T))))) := by
+/-- Lecturas de la ley `law` en los instantes `T, …, T + m - 1`. -/
+def wordFrom (T m : ℕ) (law : Bool) (ω : Conf) : List Bool :=
+  (List.range m).map fun s => reading law ω (T + s)
+
+/-- Si las dos palabras posteriores al plazo están siempre en `U`, las ventanas compatibles son a
+lo sumo las elecciones de la pista `A`, de las lecturas anteriores y de un elemento de `U`. -/
+lemma good_card_le {V : Type*} {f : V → Bool → V} {g : V → Bool → Bool} (q : V) (T L : ℕ)
+    (U : Finset (List Bool × List Bool))
+    (hU : ∀ ω, Correct f g q T ω →
+      (wordFrom T (L + 1 - T) false ω, wordFrom T (L + 1 - T) true ω) ∈ U) :
+    ((good f g q T L).card : ℝ) ≤ 2 ^ (2 * L + 1) * (2 ^ T * 2 ^ T * U.card) := by
   classical
   set m := L + 1 - T with hm
   set Sup := good f g q T L with hSup
   have ex : ∀ w ∈ Sup, ∃ ω, restr L ω = w ∧ Correct f g q T ω := fun w hw => by
     simpa [hSup, good] using hw
   choose! ω hω hcor using ex
-  let U : Bool → Finset (List Bool) := fun law => univ.biUnion fun v => words f g law m v
   let Φ : Win L → Code L T := fun w =>
     (w.1, fun t => reading false (ω w) t, fun t => reading true (ω w) t,
-      (List.range m).map (fun s => reading false (ω w) (T + s)),
-      (List.range m).map (fun s => reading true (ω w) (T + s)))
-  have maps : ∀ w ∈ Sup, Φ w ∈ (univ ×ˢ univ ×ˢ univ ×ˢ U false ×ˢ U true : Finset (Code L T)) := by
+      wordFrom T m false (ω w), wordFrom T m true (ω w))
+  have maps : ∀ w ∈ Sup, Φ w ∈ (univ ×ˢ univ ×ˢ univ ×ˢ U : Finset (Code L T)) := by
     intro w hw
-    have hU : ∀ law, (List.range m).map (fun s => reading law (ω w) (T + s)) ∈ U law := by
-      intro law
-      refine mem_biUnion.2 ⟨state f q (reading law (ω w)) T, mem_univ _, ?_⟩
-      refine mem_words law m _ _ fun t _ => ?_
-      rw [← state_add]
-      exact hcor w hw law (T + t) (by omega)
     simp only [mem_product, mem_univ, true_and]
-    exact ⟨hU false, hU true⟩
+    exact hU _ (hcor w hw)
   have inj : Set.InjOn Φ Sup := by
     intro w hw w' hw' he
-    simp only [Φ, Prod.mk.injEq] at he
+    simp only [Φ, wordFrom, Prod.mk.injEq] at he
     obtain ⟨e1, e2, e3, e4, e5⟩ := he
     have rd : ∀ t, t ≤ L → reading false (ω w) t = reading false (ω w') t ∧
         reading true (ω w) t = reading true (ω w') t := by
@@ -798,13 +800,6 @@ lemma good_card (q : V) (T : ℕ) {C₀ C₁ μ₀ μ₁ : ℝ} (hC₀ : 1 ≤ C
         exact Bool.xor_right_inj.1 this
     rw [← hω w hw, ← hω w' hw']
     exact Prod.ext (funext fun j => hA j j.2) (funext fun j => hB j j.2)
-  have cU : ∀ (law : Bool) (C μ : ℝ), (∀ v, ((words f g law m v).card : ℝ) ≤ C * μ ^ m) →
-      ((U law).card : ℝ) ≤ Fintype.card V * (C * μ ^ m) := by
-    intro law C μ hb
-    have h1 : ((U law).card : ℝ) ≤ ∑ v, ((words f g law m v).card : ℝ) := by
-      exact_mod_cast card_biUnion_le
-    refine h1.trans ((sum_le_sum fun v _ => hb v).trans ?_)
-    simp
   have h1 := card_le_card_of_injOn Φ maps inj
   simp only [card_product, card_univ] at h1
   have e1 : Fintype.card (Icc (-(L : ℤ)) L → Bool) = 2 ^ (2 * L + 1) := by
@@ -812,13 +807,76 @@ lemma good_card (q : V) (T : ℕ) {C₀ C₁ μ₀ μ₁ : ℝ} (hC₀ : 1 ≤ C
     simp [this]
   have e2 : Fintype.card (Fin T → Bool) = 2 ^ T := by simp
   rw [e1, e2] at h1
-  have h2 : (Sup.card : ℝ) ≤ 2 ^ (2 * L + 1) *
-      (2 ^ T * (2 ^ T * ((U false).card * (U true).card))) := by exact_mod_cast h1
+  have h2 : (Sup.card : ℝ) ≤ 2 ^ (2 * L + 1) * (2 ^ T * (2 ^ T * U.card)) := by exact_mod_cast h1
+  rwa [mul_assoc (2 ^ T : ℝ)]
+
+lemma wordFrom_mem {V : Type*} {f : V → Bool → V} {g : V → Bool → Bool} {q : V} {T m : ℕ}
+    {i law : Bool} {ω : Conf}
+    (h : ∀ t, T ≤ t → g (state f q (reading law ω) t) (reading law ω t) = i) :
+    wordFrom T m law ω ∈ words f g i m (state f q (reading law ω) T) :=
+  mem_words i m _ _ fun t _ => by rw [← state_add]; exact h (T + t) (by omega)
+
+omit [DecidableEq V] in
+/-- Recuento de las ventanas compatibles con acertar desde `T`. -/
+lemma good_card (q : V) (T : ℕ) {C₀ C₁ μ₀ μ₁ : ℝ} (hC₀ : 1 ≤ C₀) (hμ₀ : 1 ≤ μ₀)
+    (h₀ : ∀ m v, (∃ r, state f q r T = v) → ((words f g false m v).card : ℝ) ≤ C₀ * μ₀ ^ m)
+    (h₁ : ∀ m v, (∃ r, state f q r T = v) → ((words f g true m v).card : ℝ) ≤ C₁ * μ₁ ^ m) (L : ℕ) :
+    ((good f g q T L).card : ℝ) ≤
+      2 ^ (2 * L + 1) * (2 ^ T * 2 ^ T *
+        ((Fintype.card V * (C₀ * μ₀ ^ (L + 1 - T))) * (Fintype.card V * (C₁ * μ₁ ^ (L + 1 - T))))) := by
+  classical
+  set m := L + 1 - T with hm
+  let R : Finset V := univ.filter fun v => ∃ r, state f q r T = v
+  let U : Bool → Finset (List Bool) := fun law => R.biUnion fun v => words f g law m v
+  have cU : ∀ (law : Bool) (C μ : ℝ), 0 ≤ C * μ ^ m →
+      (∀ v, (∃ r, state f q r T = v) → ((words f g law m v).card : ℝ) ≤ C * μ ^ m) →
+      ((U law).card : ℝ) ≤ Fintype.card V * (C * μ ^ m) := by
+    intro law C μ h0 hb
+    have h1 : ((U law).card : ℝ) ≤ ∑ v ∈ R, ((words f g law m v).card : ℝ) := by
+      exact_mod_cast card_biUnion_le
+    refine h1.trans ((sum_le_sum fun v hv => hb v (mem_filter.1 hv).2).trans ?_)
+    rw [sum_const, nsmul_eq_mul]
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast card_le_univ R) h0
+  have pos₁ : 0 ≤ C₁ * μ₁ ^ m :=
+    (Nat.cast_nonneg _).trans (h₁ m (state f q (fun _ => false) T) ⟨_, rfl⟩)
+  have h2 := good_card_le (f := f) (g := g) q T L (U false ×ˢ U true) fun ω hω =>
+    mem_product.2 ⟨mem_biUnion.2 ⟨_, mem_filter.2 ⟨mem_univ _, _, rfl⟩, wordFrom_mem (hω false)⟩,
+      mem_biUnion.2 ⟨_, mem_filter.2 ⟨mem_univ _, _, rfl⟩, wordFrom_mem (hω true)⟩⟩
   refine h2.trans ?_
-  have h3 := mul_le_mul (cU false C₀ μ₀ (h₀ m)) (cU true C₁ μ₁ (h₁ m)) (by positivity)
+  have h3 := mul_le_mul (cU false C₀ μ₀ (by positivity) (h₀ m)) (cU true C₁ μ₁ pos₁ (h₁ m)) (by positivity)
     (by positivity)
-  rw [mul_assoc (2 ^ T : ℝ)]
+  rw [card_product]; push_cast
   gcongr
+
+/-- Si las ventanas compatibles son a lo sumo `2 ^ (2 L + 1) B H ^ (L + 1)`, el logaritmo del
+cociente entre el total y ellas crece al menos como `(1 - log₂ H / 2) (2 L + 1)`. -/
+lemma log_count {G : ℕ → ℝ} {B H : ℝ} (hB : 0 < B) (hH : 1 ≤ H) {L₁ : ℕ}
+    (hG0 : ∀ L, 0 < G L) (hG : ∀ L, L₁ ≤ L → G L ≤ 2 ^ (2 * L + 1) * (B * H ^ (L + 1)))
+    {ε : ℝ} (hε : 0 < ε) : ∀ᶠ L : ℕ in atTop,
+      (1 - Real.logb 2 H / 2 - ε) * (2 * L + 1) ≤ Real.logb 2 (Fintype.card (Win L) / G L) := by
+  set l := Real.logb 2 H with hl
+  set β := Real.logb 2 B with hβ
+  have H0 : 0 < H := by linarith
+  obtain ⟨L₀, hL₀⟩ := exists_nat_ge ((l / 2 + β) / ε)
+  filter_upwards [eventually_ge_atTop (max L₁ L₀)] with L hL
+  have hLL : ((L₀ : ℕ) : ℝ) ≤ L := by exact_mod_cast (le_max_right _ _).trans hL
+  have hεL : l / 2 + β ≤ ε * L := by
+    have := (div_le_iff₀ hε).1 (hL₀.trans hLL); linarith
+  have hM : (Fintype.card (Win L) : ℝ) = 2 ^ (2 * L + 1) * 2 ^ (2 * L + 1) := by
+    rw [card_win]; push_cast; ring
+  have h1 : (2 : ℝ) ^ (2 * L + 1) / (B * H ^ (L + 1)) ≤ (Fintype.card (Win L) : ℝ) / G L := by
+    rw [hM, div_le_div_iff₀ (by positivity) (hG0 L)]
+    calc (2 : ℝ) ^ (2 * L + 1) * G L
+        ≤ 2 ^ (2 * L + 1) * (2 ^ (2 * L + 1) * (B * H ^ (L + 1))) :=
+          mul_le_mul_of_nonneg_left (hG L ((le_max_left _ _).trans hL)) (by positivity)
+      _ = _ := by ring
+  refine le_trans ?_ (Real.logb_le_logb_of_le (by norm_num) (by positivity) h1)
+  have hl2 : Real.logb 2 ((2 : ℝ) ^ (2 * L + 1)) = 2 * L + 1 := by
+    rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num)]; push_cast; ring
+  rw [Real.logb_div (by positivity) (by positivity), hl2, Real.logb_mul hB.ne' (by positivity),
+    Real.logb_pow, ← hl, ← hβ]
+  push_cast
+  nlinarith
 
 /-- Densidad mínima de la sección 6. -/
 noncomputable def δ (n : ℕ) : ℝ := 1 - Real.logb 2 (h ((n + 1) / 2) * h ((n + 2) / 2)) / 2
@@ -858,56 +916,34 @@ theorem count_trans (hf : ∀ r, Function.Bijective fun v => f v r) (ht : Trans 
   set B : ℝ := 2 ^ T * 2 ^ T * (N * C₀ * (N * C₁)) with hB
   have B0 : 0 < B := by positivity
   set l := Real.logb 2 H with hl
-  have l0 : 0 ≤ l := Real.logb_nonneg (by norm_num) H1
-  set β := Real.logb 2 B with hβ
   have lc : Real.logb 2 c = ε / 2 := Real.logb_rpow (by norm_num) (by norm_num)
   have cpos : 0 < c := by linarith
-  obtain ⟨L₀, hL₀⟩ := exists_nat_ge ((l / 2 + β + ε) / ε)
-  filter_upwards [eventually_ge_atTop (max T L₀)] with L hL
-  have hTL : T ≤ L := (le_max_left _ _).trans hL
-  have hLL : ((L₀ : ℕ) : ℝ) ≤ L := by exact_mod_cast (le_max_right _ _).trans hL
-  have hεL : l / 2 + β + ε ≤ ε * L := by
-    have := (div_le_iff₀ hε).1 (hL₀.trans hLL); linarith
-  -- recuento
-  have hcard := good_card q T (C₀ := C₀) (C₁ := C₁) hC₀
-    (show 1 ≤ a * c by nlinarith) hw₀ hw₁ L hTL
-  set Sup := good f g q T L with hSup
-  have mono : ∀ y : ℝ, 1 ≤ y → y ^ (L + 1 - T) ≤ y ^ (L + 1) := fun y hy =>
-    pow_le_pow_right₀ hy (by omega)
-  have hcard' : (Sup.card : ℝ) ≤ 2 ^ (2 * L + 1) * (B * (H * (c * c)) ^ (L + 1)) := by
+  have H2 : 1 ≤ H * (c * c) := by nlinarith [mul_pos cpos cpos]
+  have hcard : ∀ L, T ≤ L →
+      ((good f g q T L).card : ℝ) ≤ 2 ^ (2 * L + 1) * (B * (H * (c * c)) ^ (L + 1)) := by
+    intro L hTL
+    have hcard := good_card q T (C₀ := C₀) (C₁ := C₁) hC₀
+      (show 1 ≤ a * c by nlinarith) (fun m v _ => hw₀ m v) (fun m v _ => hw₁ m v) L
     refine hcard.trans ?_
     have e : 2 ^ T * 2 ^ T * ((N * (C₀ * (a * c) ^ (L + 1 - T))) * (N * (C₁ * (b * c) ^ (L + 1 - T))))
         = B * ((a * b) * (c * c)) ^ (L + 1 - T) := by
       rw [hB, show a * b * (c * c) = (a * c) * (b * c) by ring, mul_pow (a * c)]; ring
     rw [e]
     have h1 : (a * b) * (c * c) ≤ H * (c * c) := mul_le_mul_of_nonneg_right abH (by positivity)
-    have h2 : 1 ≤ H * (c * c) := by nlinarith [mul_pos cpos cpos]
-    have h3 := (pow_le_pow_left₀ (by positivity) h1 (L + 1 - T)).trans (mono _ h2)
+    have h3 := (pow_le_pow_left₀ (by positivity) h1 (L + 1 - T)).trans
+      (pow_le_pow_right₀ H2 (show L + 1 - T ≤ L + 1 by omega))
     gcongr
-  have Spos : (0 : ℝ) < Sup.card := by
+  have Gpos : ∀ L, (0 : ℝ) < (good f g q T L).card := fun L => by
     obtain ⟨ω, hω⟩ := hT
     exact_mod_cast card_pos.2 ⟨_, restr_mem_good hω L⟩
-  have hM : (Fintype.card (Win L) : ℝ) = 2 ^ (2 * L + 1) * 2 ^ (2 * L + 1) := by
-    rw [card_win]; push_cast; ring
-  have hD : (2 * L + 1 : ℝ) - β - (L + 1) * (l + ε) ≤
-      Real.logb 2 ((Fintype.card (Win L) : ℝ) / Sup.card) := by
-    have h1 : (2 : ℝ) ^ (2 * L + 1) / (B * (H * (c * c)) ^ (L + 1)) ≤
-        (Fintype.card (Win L) : ℝ) / Sup.card := by
-      rw [hM, div_le_div_iff₀ (by positivity) Spos]
-      calc (2 : ℝ) ^ (2 * L + 1) * Sup.card
-          ≤ 2 ^ (2 * L + 1) * (2 ^ (2 * L + 1) * (B * (H * (c * c)) ^ (L + 1))) := by gcongr
-        _ = _ := by ring
-    refine le_trans (le_of_eq ?_) (Real.logb_le_logb_of_le (by norm_num) (by positivity) h1)
-    have H0 : H ≠ 0 := by linarith
-    have hl2 : Real.logb 2 ((2 : ℝ) ^ (2 * L + 1)) = 2 * L + 1 := by
-      rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num)]; push_cast; ring
-    rw [Real.logb_div (by positivity) (by positivity), hl2, Real.logb_mul B0.ne' (by positivity),
-      Real.logb_pow, Real.logb_mul H0 (by positivity), Real.logb_mul cpos.ne' cpos.ne', lc]
-    push_cast; ring
-  refine le_trans ?_ hD
+  have hlog : Real.logb 2 (H * (c * c)) = l + ε := by
+    rw [Real.logb_mul (by linarith) (by positivity), Real.logb_mul cpos.ne' cpos.ne', lc]; ring
+  filter_upwards [log_count B0 H2 Gpos hcard (half_pos hε)] with L hL
+  rw [hlog] at hL
   have : δ n = 1 - l / 2 := rfl
   rw [this]
-  nlinarith
+  refine le_trans (le_of_eq ?_) hL
+  ring
 
 /-! ### Restricción a los estados alcanzables y teorema final -/
 
@@ -966,15 +1002,14 @@ theorem count_lower {n : ℕ} (f : Fin n → Bool → Fin n) (g : Fin n → Bool
     (hT.imp fun ω => (hco ω).2) hε
   simpa only [hgood] using this
 
-/-- **Cota inferior con plazo aleatorio.** Una máquina de `n` estados, preparada en `q` y con ambas
-actualizaciones biyectivas, acierta bajo las dos leyes desde algún instante con probabilidad uno.
-Ese instante puede depender de la configuración y no estar acotado. Entonces, para todo `ε > 0`,
-la divergencia por celda supera `δ n - ε` en toda ventana grande. -/
-theorem density_lower_bound_eventual {n : ℕ} (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool)
-    (hf : ∀ r, Function.Bijective fun v => f v r) (q : Fin n)
+/-- Del recuento a la densidad, con plazo aleatorio. Basta que para cada `T` las ventanas compatibles
+sean pocas en escala logarítmica. -/
+theorem density_of_count {V : Type*} (f : V → Bool → V) (g : V → Bool → Bool) (q : V) {κ : ℝ}
+    (hκ : ∀ T, (∃ ω, Correct f g q T ω) → ∀ ε : ℝ, 0 < ε → ∀ᶠ L : ℕ in atTop,
+      (κ - ε) * (2 * L + 1) ≤ Real.logb 2 (Fintype.card (Win L) / (good f g q T L).card))
     (ν : Measure Conf) [IsProbabilityMeasure ν] (hν : ∀ᵐ ω ∂ν, ∃ T, Correct f g q T ω)
     {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ L : ℕ in atTop, δ n - ε ≤ D ν L / (2 * L + 1) := by
+    ∀ᶠ L : ℕ in atTop, κ - ε ≤ D ν L / (2 * L + 1) := by
   classical
   let F : ℕ → Set Conf := fun T => {ω | Correct f g q T ω}
   have Fmono : Monotone F := fun T T' h ω hω law t ht => hω law t (h.trans ht)
@@ -987,7 +1022,7 @@ theorem density_lower_bound_eventual {n : ℕ} (f : Fin n → Bool → Fin n) (g
     have h2 := (ENNReal.tendsto_toReal ENNReal.one_ne_top).comp h1
     rwa [ENNReal.toReal_one] at h2
   -- un plazo que capta casi toda la probabilidad
-  set x := δ n - ε / 4 with hx
+  set x := κ - ε / 4 with hx
   set η := min (1 / 2) (ε / (4 * (|x| + 1))) with hη
   have x0 := abs_nonneg x
   have η0 : 0 < η := lt_min (by norm_num) (by positivity)
@@ -1005,7 +1040,7 @@ theorem density_lower_bound_eventual {n : ℕ} (f : Fin n → Bool → Fin n) (g
     have : F T = ∅ := Set.eq_empty_iff_forall_notMem.2 fun ω hω => hc ⟨ω, hω⟩
     rw [this] at hT2; simp at hT2
   obtain ⟨N, hN⟩ := exists_nat_ge (1 / ε)
-  filter_upwards [count_lower f g hf q T hTne (show 0 < ε / 4 by positivity),
+  filter_upwards [hκ T hTne (ε / 4) (by positivity),
     eventually_ge_atTop N] with L hL hNL
   have Gne : (good f g q T L).Nonempty := by
     obtain ⟨ω, hω⟩ := hTne
@@ -1038,10 +1073,36 @@ theorem density_lower_bound_eventual {n : ℕ} (f : Fin n → Bool → Fin n) (g
     have h7 : 1 / ε ≤ (L : ℝ) := hN.trans (by exact_mod_cast hNL)
     have := (div_le_iff₀ hε).1 h7; linarith
   rw [le_div_iff₀ W0]
-  have h8 : (δ n - ε) * (2 * L + 1) = (x - ε / 4) * (2 * L + 1) - ε / 2 * (2 * L + 1) := by
+  have h8 : (κ - ε) * (2 * L + 1) = (x - ε / 4) * (2 * L + 1) - ε / 2 * (2 * L + 1) := by
     rw [hx]; ring
   rw [h8]
   linarith
+
+/-- La misma cota como límite inferior. -/
+lemma liminf_of_eventually (ν : Measure Conf) {κ : ℝ}
+    (h : ∀ ε : ℝ, 0 < ε → ∀ᶠ L : ℕ in atTop, κ - ε ≤ D ν L / (2 * L + 1)) :
+    (κ : EReal) ≤ liminf (fun L : ℕ => ((D ν L / (2 * L + 1) : ℝ) : EReal)) atTop := by
+  refine le_of_forall_lt_imp_le_of_dense fun c hc => ?_
+  induction c with
+  | bot => exact bot_le
+  | top => simp at hc
+  | coe c =>
+    have hc' : c < κ := by exact_mod_cast hc
+    refine le_liminf_of_le (by isBoundedDefault) ?_
+    filter_upwards [h _ (sub_pos.2 hc')] with L hL
+    have : c ≤ D ν L / (2 * L + 1) := by linarith
+    exact_mod_cast this
+
+/-- **Cota inferior con plazo aleatorio.** Una máquina de `n` estados, preparada en `q` y con ambas
+actualizaciones biyectivas, acierta bajo las dos leyes desde algún instante con probabilidad uno.
+Ese instante puede depender de la configuración y no estar acotado. Entonces, para todo `ε > 0`,
+la divergencia por celda supera `δ n - ε` en toda ventana grande. -/
+theorem density_lower_bound_eventual {n : ℕ} (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool)
+    (hf : ∀ r, Function.Bijective fun v => f v r) (q : Fin n)
+    (ν : Measure Conf) [IsProbabilityMeasure ν] (hν : ∀ᵐ ω ∂ν, ∃ T, Correct f g q T ω)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ L : ℕ in atTop, δ n - ε ≤ D ν L / (2 * L + 1) :=
+  density_of_count f g q (fun T hT _ h => count_lower f g hf q T hT h) ν hν hε
 
 /-- **Cota inferior con plazo fijo.** Caso particular en que un mismo `T` sirve para casi toda
 configuración. -/
@@ -1057,16 +1118,7 @@ theorem density_liminf_eventual {n : ℕ} (f : Fin n → Bool → Fin n) (g : Fi
     (hf : ∀ r, Function.Bijective fun v => f v r) (q : Fin n)
     (ν : Measure Conf) [IsProbabilityMeasure ν] (hν : ∀ᵐ ω ∂ν, ∃ T, Correct f g q T ω) :
     ((δ n : ℝ) : EReal) ≤ liminf (fun L : ℕ => ((D ν L / (2 * L + 1) : ℝ) : EReal)) atTop := by
-  refine le_of_forall_lt_imp_le_of_dense fun c hc => ?_
-  induction c with
-  | bot => exact bot_le
-  | top => simp at hc
-  | coe c =>
-    have hc' : c < δ n := by exact_mod_cast hc
-    refine le_liminf_of_le (by isBoundedDefault) ?_
-    filter_upwards [density_lower_bound_eventual f g hf q ν hν (sub_pos.2 hc')] with L hL
-    have : c ≤ D ν L / (2 * L + 1) := by linarith
-    exact_mod_cast this
+  exact liminf_of_eventually ν fun _ h => density_lower_bound_eventual f g hf q ν hν h
 
 /-- La cota con plazo fijo, como límite inferior. -/
 theorem density_liminf {n : ℕ} (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool)
@@ -1768,6 +1820,342 @@ theorem δ_tendsto_zero : Tendsto δ atTop (𝓝 0) := by
   have : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   field_simp
 
+/-! ### Umbral de cuatro estados, con actualización libre -/
+
+section
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+/-- Estados desde los que alguna palabra de `k` lecturas produce una estimación distinta de `i`. -/
+def risk (f : V → Bool → V) (g : V → Bool → Bool) (i : Bool) : ℕ → Finset V
+  | 0 => ∅
+  | k + 1 => univ.filter fun v => ∃ r, g v r ≠ i ∨ f v r ∈ risk f g i k
+
+variable {f : V → Bool → V} {g : V → Bool → Bool} {i : Bool}
+
+lemma mem_risk {k : ℕ} {v : V} :
+    v ∈ risk f g i (k + 1) ↔ ∃ r, g v r ≠ i ∨ f v r ∈ risk f g i k := by simp [risk]
+
+lemma risk_mono : Monotone (risk f g i) := by
+  refine monotone_nat_of_le_succ fun k => ?_
+  induction k with
+  | zero => simp [risk]
+  | succ k ih =>
+    intro v hv
+    obtain ⟨r, hr⟩ := mem_risk.1 hv
+    exact mem_risk.2 ⟨r, hr.imp_right fun h => ih h⟩
+
+/-- Si un error es posible, lo es en a lo sumo tantos pasos como estados. -/
+lemma risk_le {N k : ℕ} (hN : Fintype.card V ≤ N) : risk f g i k ⊆ risk f g i N := by
+  have grow : ∀ m, m ≤ (risk f g i m).card ∨ ∃ j < m, risk f g i (j + 1) = risk f g i j := by
+    intro m; induction m with
+    | zero => simp
+    | succ m ih =>
+      rcases ih with h | ⟨j, hj, h⟩
+      · by_cases he : risk f g i (m + 1) = risk f g i m
+        · exact .inr ⟨m, by omega, he⟩
+        · have : (risk f g i m).card < (risk f g i (m + 1)).card := card_lt_card ((risk_mono (Nat.le_succ m)).lt_of_ne (Ne.symm he))
+          exact .inl (by omega)
+      · exact .inr ⟨j, by omega, h⟩
+  rcases grow (N + 1) with h | ⟨j, hj, h⟩
+  · have := card_le_univ (risk f g i (N + 1)); omega
+  · refine Subset.trans ?_ (risk_mono (show j ≤ N by omega))
+    induction k with
+    | zero => simp [risk]
+    | succ k ih =>
+      intro v hv
+      obtain ⟨r, hr⟩ := mem_risk.1 hv
+      rw [← h]
+      exact mem_risk.2 ⟨r, hr.imp_right fun h => ih h⟩
+
+/-- Un bloque de `k` lecturas multiplica las palabras correctas por `2 ^ k` a lo sumo, y por
+`2 ^ k - 1` si en él cabe un error. -/
+lemma words_block {P : V → Prop} (hP : ∀ v r, P v → P (f v r)) {m : ℕ} {M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ v, P v → ((words f g i m v).card : ℝ) ≤ M) (k : ℕ) : ∀ v, P v →
+      ((words f g i (m + k) v).card : ℝ) ≤ 2 ^ k * M ∧
+      (v ∈ risk f g i k → ((words f g i (m + k) v).card : ℝ) ≤ (2 ^ k - 1) * M) := by
+  induction k with
+  | zero => intro v hv; exact ⟨by simpa using hM v hv, by simp [risk]⟩
+  | succ k ih =>
+    intro v hv
+    have h1 : ((words f g i (m + (k + 1)) v).card : ℝ) ≤ _ := card_words_succ (f := f) (g := g) i (m + k) v
+    have p1 : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
+    have h2 : ∀ r, (if g v r = i then ((words f g i (m + k) (f v r)).card : ℝ) else 0) ≤ 2 ^ k * M := by
+      intro r; split_ifs
+      · exact (ih _ (hP v r hv)).1
+      · positivity
+    have h3 : (2 : ℝ) ^ (k + 1) * M = 2 * (2 ^ k * M) := by ring
+    simp only [op, Fintype.sum_bool] at h1
+    refine ⟨by linarith [h2 true, h2 false], fun hr => ?_⟩
+    obtain ⟨r, hr⟩ := mem_risk.1 hr
+    have h4 : (if g v r = i then ((words f g i (m + k) (f v r)).card : ℝ) else 0) ≤
+        (2 ^ k - 1) * M := by
+      split_ifs with h
+      · exact (ih _ (hP v r hv)).2 (hr.resolve_left (not_not.2 h))
+      · exact mul_nonneg (by linarith) hM0
+    cases r
+    · linarith [h2 true]
+    · linarith [h2 false]
+
+lemma card_words_le (m : ℕ) (v : V) : ((words f g i m v).card : ℝ) ≤ 2 ^ m := by
+  have := (words_block (f := f) (g := g) (i := i) (P := fun _ => True) (fun _ _ _ => trivial)
+    (m := 0) (M := 1) zero_le_one (by simp [words]) m v trivial).1
+  simpa using this
+
+/-- Si cabe un error cada tres lecturas, las palabras correctas crecen a lo sumo como `7 ^ (m/3)`. -/
+lemma words_seven {P : V → Prop} (hP : ∀ v r, P v → P (f v r)) (h3 : ∀ v, P v → v ∈ risk f g i 3)
+    {μ : ℝ} (μ1 : 1 ≤ μ) (μ3 : μ ^ 3 = 7) (m : ℕ) :
+    ∀ v, P v → ((words f g i m v).card : ℝ) ≤ 4 * μ ^ m := by
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+    intro v hv
+    rcases lt_or_ge m 3 with hm | hm
+    · refine (card_words_le m v).trans ?_
+      have h1 : (1 : ℝ) ≤ μ ^ m := one_le_pow₀ μ1
+      have h2 : (2 : ℝ) ^ m ≤ 2 ^ 2 := pow_le_pow_right₀ (by norm_num) (by omega)
+      linarith
+    · obtain ⟨m, rfl⟩ : ∃ k, m = k + 3 := ⟨m - 3, by omega⟩
+      have h1 := (words_block hP (M := 4 * μ ^ m) (by positivity) (ih m (by omega)) 3 v hv).2
+        (h3 v hv)
+      rw [pow_add, μ3]; linarith
+
+omit [Fintype V] [DecidableEq V] in
+lemma state_induction {P : V → Prop} {q : V} (h0 : P q) (hP : ∀ v r, P v → P (f v r))
+    (r : ℕ → Bool) (t : ℕ) : P (state f q r t) := by
+  induction t with
+  | zero => exact h0
+  | succ t ih => exact hP _ _ ih
+
+/-- Con tres estados o menos hay una ley para la que, desde cualquier estado alcanzable, cabe un
+error en tres lecturas. -/
+lemma exists_risk (hV : Fintype.card V ≤ 3) {q : V} {T : ℕ} {ω : Conf} (hω : Correct f g q T ω) :
+    ∃ i, ∀ r t, state f q r t ∈ risk f g i 3 := by
+  by_contra hc
+  push Not at hc
+  obtain ⟨r₀, t₀, ha⟩ := hc false
+  obtain ⟨r₁, t₁, hb⟩ := hc true
+  set a := state f q r₀ t₀ with ha'
+  set b := state f q r₁ t₁ with hb'
+  let Safe : Bool → V → Prop := fun i v => ∀ k, v ∉ risk f g i k
+  have sa : Safe false a := fun k hk => ha (risk_le hV hk)
+  have sb : Safe true b := fun k hk => hb (risk_le hV hk)
+  have step : ∀ i v r, Safe i v → Safe i (f v r) := fun i v r h k hk =>
+    h (k + 1) (mem_risk.2 ⟨r, .inr hk⟩)
+  have out : ∀ i v r, Safe i v → g v r = i := fun i v r h => by
+    by_contra hg
+    exact h 1 (mem_risk.2 ⟨r, .inl hg⟩)
+  have disj : ∀ v, Safe false v → ¬ Safe true v := fun v h h' => by
+    have := (out _ v true h).symm.trans (out _ v true h'); simp at this
+  -- tras el bit común ninguna ley puede estar ya a salvo
+  set c := reading false ω 0 with hc'
+  have hread : ∀ law, reading law ω 0 = c := by
+    intro law; cases law
+    · rfl
+    · rw [hc', reading_false, reading_true]; simp
+  have nv : ∀ i, ¬ Safe i (f q c) := by
+    intro i h
+    have h1 : ∀ t, Safe i (state f q (reading (!i) ω) (t + 1)) := by
+      intro t; induction t with
+      | zero =>
+        show Safe i (f q (reading (!i) ω 0))
+        rw [hread]; exact h
+      | succ t ih => exact step _ _ _ ih
+    have h2 := (out _ _ (reading (!i) ω (T + 1)) (h1 T)).symm.trans (hω (!i) (T + 1) (by omega))
+    cases i <;> simp at h2
+  have nq : ∀ i, ¬ Safe i q := fun i h => nv i (step _ _ _ h)
+  have hab : a ≠ b := fun h => disj a sa (h ▸ sb)
+  have hqa : q ≠ a := fun h => nq false (h ▸ sa)
+  have hqb : q ≠ b := fun h => nq true (h ▸ sb)
+  have all : ∀ x, x = q ∨ x = a ∨ x = b := by
+    intro x
+    have h3 : ({q, a, b} : Finset V).card = 3 := card_eq_three.2 ⟨q, a, b, hqa, hqb, hab, rfl⟩
+    have h4 : ({q, a, b} : Finset V) = univ :=
+      eq_univ_of_card _ (le_antisymm (card_le_univ _) (h3 ▸ hV))
+    have := mem_univ x
+    rw [← h4] at this
+    simpa using this
+  have hqc : f q c = q := by
+    rcases all (f q c) with h | h | h
+    · exact h
+    · exact absurd (h ▸ sa) (nv false)
+    · exact absurd (h ▸ sb) (nv true)
+  -- el otro símbolo solo lleva hacia una de las dos zonas
+  have only : ∀ i, (f q (!c) = q ∨ Safe i (f q (!c))) → ∀ r t,
+      state f q r t = q ∨ Safe i (state f q r t) := by
+    intro i hi r t
+    refine state_induction (P := fun v => v = q ∨ Safe i v) (.inl rfl) ?_ r t
+    rintro v r (rfl | h)
+    · rcases Bool.eq_or_eq_not r c with rfl | rfl
+      · exact .inl hqc
+      · exact hi
+    · exact .inr (step _ _ _ h)
+  rcases all (f q (!c)) with h | h | h
+  · rcases only false (.inl h) r₁ t₁ with h | h
+    · exact hqb h.symm
+    · exact disj b h sb
+  · rcases only false (.inr (h ▸ sa)) r₁ t₁ with h | h
+    · exact hqb h.symm
+    · exact disj b h sb
+  · rcases only true (.inr (h ▸ sb)) r₀ t₀ with h | h
+    · exact hqa h.symm
+    · exact disj a sa h
+
+omit [DecidableEq V] in
+/-- Recuento de ventanas con tres estados o menos. -/
+theorem count_three (hV : Fintype.card V ≤ 3) (q : V) (T : ℕ) (hT : ∃ ω, Correct f g q T ω)
+    {ε : ℝ} (hε : 0 < ε) : ∀ᶠ L : ℕ in atTop,
+      (1 / 2 - Real.logb 2 7 / 6 - ε) * (2 * L + 1) ≤
+        Real.logb 2 (Fintype.card (Win L) / (good f g q T L).card) := by
+  classical
+  obtain ⟨ω, hω⟩ := hT
+  set μ : ℝ := (7 : ℝ) ^ (1 / 3 : ℝ) with hμ
+  have μ1 : 1 ≤ μ := Real.one_le_rpow (by norm_num) (by norm_num)
+  have μ3 : μ ^ 3 = 7 := by
+    rw [hμ, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]; norm_num
+  have μ2 : Real.logb 2 (2 * μ) = 1 + Real.logb 2 7 / 3 := by
+    rw [Real.logb_mul (by norm_num) (by positivity), Real.logb_self_eq_one (by norm_num), hμ,
+      Real.logb_rpow_eq_mul_logb_of_pos (by norm_num)]
+    ring
+  set N : ℝ := (Fintype.card V : ℝ) with hN
+  have N0 : 0 < N := by
+    have : Nonempty V := ⟨q⟩
+    rw [hN]; exact_mod_cast (Fintype.card_pos : 0 < Fintype.card V)
+  have two : ∀ i m v, ((words f g i m v).card : ℝ) ≤ 4 * 2 ^ m := fun i m v =>
+    (card_words_le m v).trans (by linarith [pow_pos (show (0 : ℝ) < 2 by norm_num) m])
+  have seven : ∀ i, (∀ r t, state f q r t ∈ risk f g i 3) → ∀ m v, (∃ r, state f q r T = v) →
+      ((words f g i m v).card : ℝ) ≤ 4 * μ ^ m := by
+    rintro i hi m v ⟨r, rfl⟩
+    refine words_seven (P := fun v => ∀ r t, state f v r t ∈ risk f g i 3) ?_
+      (fun v h => h (fun _ => false) 0) μ1 μ3 m _ ?_
+    · intro v b h r t
+      have h1 := h (fun s => if s = 0 then b else r (s - 1)) (1 + t)
+      rw [state_add] at h1
+      simpa [state] using h1
+    · intro r' t
+      have h1 := hi (fun s => if s < T then r s else r' (s - T)) (T + t)
+      rw [state_add] at h1
+      have e : ∀ u ≤ T, state f q (fun s => if s < T then r s else r' (s - T)) u = state f q r u := by
+        intro u; induction u with
+        | zero => intro _; rfl
+        | succ u ih =>
+          intro hu
+          show f (state f q _ u) _ = f (state f q r u) (r u)
+          rw [ih (by omega)]; simp [show u < T by omega]
+      rw [e T le_rfl] at h1
+      simpa using h1
+  have hcard : ∀ L, T ≤ L → ((good f g q T L).card : ℝ) ≤
+      2 ^ (2 * L + 1) * ((2 ^ T * 2 ^ T * (N * 4) * (N * 4)) * (2 * μ) ^ (L + 1)) := by
+    intro L hL
+    have grow : (2 * μ) ^ (L + 1 - T) ≤ (2 * μ) ^ (L + 1) :=
+      pow_le_pow_right₀ (by linarith) (by omega)
+    have fin : 2 ^ T * 2 ^ T * (N * 4) * (N * 4) * (2 * μ) ^ (L + 1 - T) ≤
+        2 ^ T * 2 ^ T * (N * 4) * (N * 4) * (2 * μ) ^ (L + 1) :=
+      mul_le_mul_of_nonneg_left grow (by positivity)
+    obtain ⟨i, hi⟩ := exists_risk hV hω
+    cases i
+    · refine (good_card q T (by norm_num) μ1 (seven false hi) (fun m v _ => two true m v) L).trans
+        (mul_le_mul_of_nonneg_left (le_trans (le_of_eq ?_) fin) (by positivity))
+      rw [mul_pow]; ring
+    · refine (good_card q T (by norm_num) (by norm_num) (fun m v _ => two false m v)
+        (seven true hi) L).trans
+        (mul_le_mul_of_nonneg_left (le_trans (le_of_eq ?_) fin) (by positivity))
+      rw [mul_pow]; ring
+  have Gpos : ∀ L, (0 : ℝ) < (good f g q T L).card := fun L => by
+    exact_mod_cast card_pos.2 ⟨_, restr_mem_good hω L⟩
+  filter_upwards [log_count (by positivity) (by linarith) Gpos hcard hε] with L hL
+  rw [μ2] at hL
+  refine le_trans (le_of_eq ?_) hL
+  ring
+
+end
+
+lemma three_pos : 0 < 1 / 2 - Real.logb 2 7 / 6 := by
+  have h1 : Real.logb 2 7 < 3 := by
+    rw [Real.logb_lt_iff_lt_rpow (by norm_num) (by norm_num)]; norm_num
+  linarith
+
+/-- **Tres estados no bastan.** Con a lo sumo tres estados preparados, aunque la actualización sea
+libre y el plazo aleatorio, toda preparación correcta cuesta al menos `1/2 - log₂ 7 / 6 > 0` bits
+por celda. La constante no es la óptima. -/
+theorem three_states {n : ℕ} (hn : n ≤ 3) (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool)
+    (q : Fin n) (ν : Measure Conf) [IsProbabilityMeasure ν]
+    (hν : ∀ᵐ ω ∂ν, ∃ T, Correct f g q T ω) :
+    ((1 / 2 - Real.logb 2 7 / 6 : ℝ) : EReal) ≤
+      liminf (fun L : ℕ => ((D ν L / (2 * L + 1) : ℝ) : EReal)) atTop :=
+  liminf_of_eventually ν fun _ h => density_of_count f g q
+    (fun T hT _ h => count_three (by simpa using hn) q T hT h) ν hν h
+
+/-- **Cuatro estados bastan.** Hay una máquina y una preparación correctas desde `t = 1` cuya
+divergencia total está acotada en todas las ventanas. -/
+theorem four_states {n : ℕ} (hn : 4 ≤ n) :
+    ∃ (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool) (q : Fin n) (ν : Measure Conf),
+      IsProbabilityMeasure ν ∧ (∀ᵐ ω ∂ν, Correct f g q 1 ω) ∧ ∃ C : ℝ, ∀ L, D ν L ≤ C := by
+  let s : ℕ → Fin n := fun k => if h : k < n then ⟨k, h⟩ else ⟨0, by omega⟩
+  have hs : ∀ k < 4, (s k).1 = k := fun k hk => by simp [s, show k < n by omega]
+  let f : Fin n → Bool → Fin n := fun v r =>
+    if v.1 = 0 then s 1 else if v.1 = 1 then (if r then s 3 else s 2) else v
+  let g : Fin n → Bool → Bool := fun v r => if v.1 = 1 then r else decide (v.1 = 3)
+  let y : Bool → Fin n → ℝ := fun i v =>
+    if v.1 = 1 then 1 else if v.1 = (if i then 3 else 2) then 2 else 0
+  obtain ⟨ν, hν, hc, C, hC⟩ := attain f g (s 0) false y (fun _ => 2) (fun _ => by norm_num)
+    (fun i v => by simp only [y]; split_ifs <;> norm_num)
+    (fun i v hv => by
+      by_cases h1 : v.1 = 1
+      · cases i <;> simp [op, f, g, y, h1, hs]
+      · have h2 : v.1 = (if i then 3 else 2) := by
+          by_contra h2; simp [y, h1, h2] at hv
+        cases i <;> simp at h2 <;> simp [op, f, g, y, h2])
+    (fun i => by simp [y, f, hs])
+  refine ⟨f, g, s 0, ν, hν, hc, C + 1, fun L => (hC L).trans (le_of_eq ?_)⟩
+  have : Real.logb 2 (2 * 2) = 2 := by
+    rw [Real.logb_mul (by norm_num) (by norm_num), Real.logb_self_eq_one (by norm_num)]; norm_num
+  rw [this]; ring
+
+/-- Divergencia acotada implica densidad cero. -/
+lemma density_zero {V : Type*} (f : V → Bool → V) (g : V → Bool → Bool) (q : V) (ν : Measure Conf)
+    [IsProbabilityMeasure ν] (hν : ∀ᵐ ω ∂ν, ∃ T, Correct f g q T ω) {C : ℝ}
+    (hC : ∀ L, D ν L ≤ C) : Tendsto (fun L : ℕ => D ν L / (2 * L + 1)) atTop (𝓝 0) := by
+  refine tendsto_order.2 ⟨fun c hc => ?_, fun c hc => ?_⟩
+  · have h1 : ∀ T, (∃ ω, Correct f g q T ω) → ∀ ε : ℝ, 0 < ε → ∀ᶠ L : ℕ in atTop,
+        ((0 : ℝ) - ε) * (2 * L + 1) ≤
+          Real.logb 2 (Fintype.card (Win L) / (good f g q T L).card) := by
+      rintro T ⟨ω, hω⟩ ε hε
+      refine Eventually.of_forall fun L => ?_
+      have h2 : (0 : ℝ) < (good f g q T L).card := by
+        exact_mod_cast card_pos.2 ⟨_, restr_mem_good hω L⟩
+      have h3 : ((good f g q T L).card : ℝ) ≤ Fintype.card (Win L) := by
+        exact_mod_cast card_le_univ _
+      have h4 := Real.logb_nonneg (b := 2) (by norm_num) ((one_le_div h2).2 h3)
+      have h5 : 0 ≤ ε * (2 * L + 1) := by positivity
+      linarith
+    filter_upwards [density_of_count f g q h1 ν hν (half_pos (neg_pos.2 hc))] with L hL
+    linarith
+  · obtain ⟨N, hN⟩ := exists_nat_gt (C / c)
+    filter_upwards [eventually_ge_atTop N] with L hL
+    have h1 : (N : ℝ) ≤ L := by exact_mod_cast hL
+    have h2 := (div_lt_iff₀ hc).1 (hN.trans_le h1)
+    have h3 : 0 ≤ (L : ℝ) * c := by positivity
+    rw [div_lt_iff₀ (by positivity)]
+    linarith [hC L, show c * (2 * (L : ℝ) + 1) = L * c + L * c + c by ring]
+
+/-- **Umbral de cuatro estados.** Una máquina preparada de `n` estados, con actualización libre y
+plazo aleatorio, puede acertar con densidad de divergencia cero si y solo si `n ≥ 4`. -/
+theorem threshold (n : ℕ) :
+    (∃ (f : Fin n → Bool → Fin n) (g : Fin n → Bool → Bool) (q : Fin n) (ν : Measure Conf),
+      IsProbabilityMeasure ν ∧ (∀ᵐ ω ∂ν, ∃ T, Correct f g q T ω) ∧
+      liminf (fun L : ℕ => ((D ν L / (2 * L + 1) : ℝ) : EReal)) atTop = 0) ↔ 4 ≤ n := by
+  constructor
+  · rintro ⟨f, g, q, ν, hν, hc, h0⟩
+    by_contra hn
+    have h1 := three_states (by omega) f g q ν hc
+    rw [h0] at h1
+    exact absurd (by exact_mod_cast h1) (not_le.2 three_pos)
+  · intro hn
+    obtain ⟨f, g, q, ν, hν, hc, C, hC⟩ := four_states hn
+    have hc' : ∀ᵐ ω ∂ν, ∃ T, Correct f g q T ω := hc.mono fun _ h => ⟨1, h⟩
+    refine ⟨f, g, q, ν, hν, hc', ?_⟩
+    have := (continuous_coe_real_ereal.tendsto _).comp (density_zero f g q ν hc' hC)
+    exact this.liminf_eq
+
 end E10
 
 #print axioms E10.spectral
@@ -1781,3 +2169,6 @@ end E10
 #print axioms E10.δ_doubling
 #print axioms E10.δ_tendsto_zero
 #print axioms E10.δ_pos
+#print axioms E10.three_states
+#print axioms E10.four_states
+#print axioms E10.threshold
